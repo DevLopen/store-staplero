@@ -14,7 +14,7 @@ export const MAIL_LANGS: MailLang[] = ["de", "en", "uk", "pl"];
 export const MAIL_LOCALES: Record<MailLang, string> = { de: "de-DE", en: "en-GB", uk: "uk-UA", pl: "pl-PL" };
 
 export type TemplateKind = "booking" | "online-access" | "online-purchase" | "account-welcome" | "seat-invite" | "common"
-    | "seat-block" | "seats-reminder" | "seat-invite-reminder";
+    | "seat-block" | "seats-reminder" | "seat-invite-reminder" | "company-access";
 export type Content = Record<string, any>;
 
 export interface ItemField { key: string; label: string; type: "text" | "textarea" | "bool" | "number" }
@@ -197,6 +197,23 @@ export const FIELDS: Record<TemplateKind, FieldDef[]> = {
         { key: "closing", label: "Abschluss", type: "textarea" },
         { key: "renewed", label: "Hinweis: neuer Link", type: "textarea", hint: "Der Link aus der ersten Einladung funktioniert danach nicht mehr" },
     ],
+    "company-access": [
+        { key: "subject", label: "Betreff", type: "text" },
+        { key: "preheader", label: "Vorschautext (Posteingang)", type: "text" },
+        { key: "headline", label: "Überschrift", type: "text" },
+        { key: "intro", label: "Einleitung", type: "textarea" },
+        { key: "seatsLabel", label: "Ticket: Plätze", type: "text" },
+        { key: "fromLabel", label: "Ticket: Gültig ab", type: "text" },
+        { key: "toLabel", label: "Ticket: Gültig bis", type: "text" },
+        { key: "courseLine", label: "Ticket: Zeile Kurs", type: "text", hint: "Variable: {course}" },
+        { key: "cta", label: "Button", type: "text", hint: "Führt in den Firmenbereich (persönlicher Link)" },
+        { key: "linkNote", label: "Hinweis zum Link", type: "textarea", hint: "Variable: {to}" },
+        { key: "stepsTitle", label: "Schritte: Überschrift", type: "text" },
+        { key: "steps", label: "Schritte", type: "list", item: [{ key: "text", label: "Text", type: "text" }] },
+        { key: "panelNote", label: "Text nach den Schritten", type: "textarea", optional: true },
+        { key: "fallback", label: "Link zum Kopieren: Text", type: "text" },
+        { key: "help", label: "Fragen / weitere Plätze", type: "textarea" },
+    ],
     common: [
         { key: "docTitle", label: "Titel (Browser/Vorschau)", type: "text" },
         { key: "eyebrow", label: "Kennzeichnung oben", type: "text" },
@@ -319,6 +336,14 @@ export const PLACEHOLDERS: Record<TemplateKind, Array<{ key: string; label: stri
         { key: "total", label: "Anzahl Plätze" },
         { key: "until", label: "Plätze vergeben bis" },
         { key: "orderNumber", label: "Bestellnummer" },
+    ],
+    "company-access": [
+        { key: "name", label: "Ansprechperson (Vor- und Nachname)" },
+        { key: "company", label: "Firma" },
+        { key: "seats", label: "Anzahl Plätze" },
+        { key: "course", label: "Kurs" },
+        { key: "from", label: "Gültig ab" },
+        { key: "to", label: "Gültig bis" },
     ],
 };
 
@@ -1262,6 +1287,83 @@ const seatInviteReminder: Record<MailLang, Content> = {
     },
 };
 
+// ─── Firmenzugang: Mail an die Ansprechperson (2026-12-03) ───────────────────
+
+const companyAccess: Record<MailLang, Content> = {
+    de: {
+        subject: "Ihr Firmenzugang bei STAPLERO: {seats} Plätze für {company}",
+        preheader: "Öffnen Sie den Firmenbereich und drucken Sie die Zugangskarten für Ihre Mitarbeiter.",
+        headline: "Ihr Firmenzugang ist bereit",
+        intro: "Guten Tag {name}, für die **{company}** haben wir {seats} Plätze im Kurs „{course}“ eingerichtet. Jeder Platz hat einen eigenen Zugangscode.",
+        seatsLabel: "Plätze", fromLabel: "Gültig ab", toLabel: "Gültig bis", courseLine: "Kurs: {course}",
+        cta: "Firmenbereich öffnen",
+        linkNote: "Der Link ist persönlich und meldet Sie direkt an. Bitte leiten Sie ihn nicht weiter. Er gilt bis {to}.",
+        stepsTitle: "So geht es weiter",
+        steps: [
+            { text: "Öffnen Sie den Firmenbereich und drucken Sie die Zugangskarten." },
+            { text: "Geben Sie jedem Mitarbeiter eine Karte mit seinem Code." },
+            { text: "Der Mitarbeiter scannt den QR-Code, trägt seinen Namen ein und startet den Kurs in seiner Sprache." },
+        ],
+        panelNote: "Im Firmenbereich sehen Sie jederzeit, welche Codes eingelöst sind und wer den Kurs abgeschlossen hat. Der Kurs steht auf Deutsch, Englisch, Polnisch und Ukrainisch bereit.",
+        fallback: "Falls der Button nicht funktioniert, kopieren Sie diesen Link in den Browser:",
+        help: "Sie brauchen weitere Plätze oder haben eine Frage? Schreiben Sie uns an [info@staplero.de](mailto:info@staplero.de).",
+    },
+    en: {
+        subject: "Your company access at STAPLERO: {seats} places for {company}",
+        preheader: "Open the company area and print the access cards for your employees.",
+        headline: "Your company access is ready",
+        intro: "Hello {name}, we have set up {seats} places in the course “{course}” for **{company}**. Each place has its own access code.",
+        seatsLabel: "Places", fromLabel: "Valid from", toLabel: "Valid until", courseLine: "Course: {course}",
+        cta: "Open company area",
+        linkNote: "The link is personal and signs you in directly. Please do not forward it. It is valid until {to}.",
+        stepsTitle: "What happens next",
+        steps: [
+            { text: "Open the company area and print the access cards." },
+            { text: "Give each employee one card with their code." },
+            { text: "The employee scans the QR code, enters their name and starts the course in their language." },
+        ],
+        panelNote: "In the company area you can see at any time which codes have been used and who has completed the course. The course is available in German, English, Polish and Ukrainian.",
+        fallback: "If the button does not work, copy this link into your browser:",
+        help: "Need more places or have a question? Write to us at [info@staplero.de](mailto:info@staplero.de).",
+    },
+    pl: {
+        subject: "Dostęp firmowy w STAPLERO: {seats} miejsc dla {company}",
+        preheader: "Otwórz panel firmy i wydrukuj karty z kodami dla pracowników.",
+        headline: "Dostęp firmowy jest gotowy",
+        intro: "Dzień dobry {name}, dla firmy **{company}** przygotowaliśmy {seats} miejsc w kursie „{course}”. Każde miejsce ma własny kod dostępu.",
+        seatsLabel: "Miejsca", fromLabel: "Ważny od", toLabel: "Ważny do", courseLine: "Kurs: {course}",
+        cta: "Otwórz panel firmy",
+        linkNote: "Link jest osobisty i loguje od razu. Prosimy go nie przekazywać dalej. Jest ważny do {to}.",
+        stepsTitle: "Co dalej",
+        steps: [
+            { text: "Otwórz panel firmy i wydrukuj karty z kodami." },
+            { text: "Daj każdemu pracownikowi jedną kartę z jego kodem." },
+            { text: "Pracownik skanuje kod QR, wpisuje imię i nazwisko i zaczyna kurs w swoim języku." },
+        ],
+        panelNote: "W panelu firmy w każdej chwili widać, które kody zostały użyte i kto ukończył kurs. Kurs jest dostępny po niemiecku, angielsku, polsku i ukraińsku.",
+        fallback: "Jeśli przycisk nie działa, skopiuj ten link do przeglądarki:",
+        help: "Potrzebujesz więcej miejsc albo masz pytanie? Napisz do nas na [info@staplero.de](mailto:info@staplero.de).",
+    },
+    uk: {
+        subject: "Доступ для компанії в STAPLERO: {seats} місць для {company}",
+        preheader: "Відкрийте розділ компанії та роздрукуйте картки з кодами для працівників.",
+        headline: "Доступ для компанії готовий",
+        intro: "Вітаємо, {name}! Для компанії **{company}** ми підготували {seats} місць у курсі «{course}». Кожне місце має власний код доступу.",
+        seatsLabel: "Місця", fromLabel: "Діє з", toLabel: "Діє до", courseLine: "Курс: {course}",
+        cta: "Відкрити розділ компанії",
+        linkNote: "Посилання особисте й одразу виконує вхід. Будь ласка, не пересилайте його. Воно діє до {to}.",
+        stepsTitle: "Що далі",
+        steps: [
+            { text: "Відкрийте розділ компанії та роздрукуйте картки з кодами." },
+            { text: "Дайте кожному працівникові одну картку з його кодом." },
+            { text: "Працівник сканує QR-код, вводить ім’я та прізвище і починає курс своєю мовою." },
+        ],
+        panelNote: "У розділі компанії ви будь-коли бачите, які коди використано і хто завершив курс. Курс доступний німецькою, англійською, польською та українською.",
+        fallback: "Якщо кнопка не працює, скопіюйте це посилання в браузер:",
+        help: "Потрібні додаткові місця або маєте питання? Напишіть нам на [info@staplero.de](mailto:info@staplero.de).",
+    },
+};
+
 // ─── Lista szablonów ─────────────────────────────────────────────────────────
 
 export const BUILTIN_TEMPLATES: TemplateDef[] = [
@@ -1276,6 +1378,7 @@ export const BUILTIN_TEMPLATES: TemplateDef[] = [
     { key: "seat-block", name: "Plätze: Block in Bestätigungen", kind: "seat-block", description: "Liste der Plätze mit Name, E-Mail und Status in Buchungsbestätigung, Online-Kauf und Online-Zugang (bei mehreren Plätzen oder ohne eigene Teilnahme).", languages: LANGS4, defaults: seatBlock },
     { key: "seats-reminder", name: "Erinnerung: freie Plätze (Käufer)", kind: "seats-reminder", description: "An den Käufer, wenn Plätze noch ohne E-Mail sind: 2 Tage nach dem Kauf und 7 Tage vor Ablauf bzw. vor dem Kurstag. Höchstens zwei pro Bestellung.", languages: LANGS4, defaults: seatsReminder },
     { key: "seat-invite-reminder", name: "Erinnerung: Einladung noch nicht angenommen", kind: "seat-invite-reminder", description: "An die eingeladene Person, 5 Tage nach der Einladung, einmal pro Einladung. Mit neuem Link (der alte funktioniert danach nicht mehr).", languages: LANGS4, defaults: seatInviteReminder },
+    { key: "company-access", name: "Firmenzugang: Zugang für die Ansprechperson", kind: "company-access", description: "Wenn im Admin eine Firma angelegt wird oder der Link erneut gesendet wird. Mit persönlichem Link zum Firmenbereich, ohne Codes. Sprache: wie bei der Firma eingestellt.", languages: LANGS4, defaults: companyAccess },
     { key: "booking-common", name: "Buchung: gemeinsame Texte", kind: "common", description: "Texte, die alle Buchungsbestätigungen teilen: Buttons, Anfahrt Berlin, Teilnehmer, Hilfe.", languages: LANGS4, defaults: { de: commonDe, en: commonEn, uk: commonUk, pl: commonPl } },
 ];
 

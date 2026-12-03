@@ -52,6 +52,12 @@ const sendMail = async (payload: SendPayload, attempts = 4): Promise<void> => {
         console.log(`✉️  [MAIL_DRY_RUN] an ${payload.to} "${payload.subject}" → ${file}`);
         return;
     }
+    // Adresy w domenie .invalid (konta z kodu firmowego, dane testowe) nigdy nie są dostarczane: nie wysyłamy (bez odbić)
+    const rcpts = ([] as unknown[]).concat(payload.to as any).map((x) => String(x).trim());
+    if (rcpts.length && rcpts.every((r) => /\.invalid>?$/i.test(r))) {
+        console.log(`✉️  [skip .invalid] an ${rcpts.join(", ")} "${payload.subject}"`);
+        return;
+    }
     for (let attempt = 1; ; attempt++) {
         let error: any;
         try {
@@ -770,6 +776,68 @@ export const sendSeatInviteEmail = async (data: SeatInviteMailData, language?: s
     await sendMail({ from: FROM_EMAIL, to: data.to, subject, html });
 };
 
+// ─── Firmenzugang: Zugang für die Ansprechperson (Szablon „company-access”) ──
+
+export interface CompanyAccessMailData {
+    to: string;
+    name: string;      // Vorname Nachname osoby kontaktowej
+    company: string;
+    seats: number;
+    course: string;
+    validFrom: Date;
+    validTo: Date;
+    url: string;       // osobisty link do panelu firmy (token tylko w mailu)
+}
+
+/** Mail z linkiem do panelu firmy. Kodów w mailu nie ma (decyzja Q7). Wartości z admina są escapowane (fmt). */
+export const renderCompanyAccessEmail = (T: Content, lang: MailLang, d: CompanyAccessMailData): { subject: string; html: string } => {
+    const D = dateFmt(lang);
+    const num = (x: Date) => x.toLocaleDateString(MAIL_LOCALES[lang], { timeZone: BERLIN_TZ, day: "2-digit", month: "2-digit", year: "numeric" });
+    const vars = { name: d.name, company: d.company, seats: d.seats, course: d.course, from: D.plain(d.validFrom), to: D.plain(d.validTo) };
+    const F = (t: unknown) => fmt(t, vars);
+    const safeUrl = escapeHtml(d.url);
+    const stepsList: any[] = Array.isArray(T.steps) ? T.steps : [];
+    const heroHtml = `
+      ${heroText(F(T.intro).replace(/<strong>/g, '<strong style="color:#ffffff;">'))}
+      ${heroTicket(
+          [
+              { label: F(T.seatsLabel), title: String(d.seats) },
+              { label: F(T.fromLabel), title: num(d.validFrom) },
+              { label: F(T.toLabel), title: num(d.validTo) },
+          ],
+          F(T.courseLine),
+      )}
+      ${heroButton(safeUrl, F(T.cta))}
+      <p style="margin:14px 0 0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#a8a8a8;">${F(T.linkNote)}</p>
+    `;
+    const bodyHtml = `
+      ${sectionTitle(F(T.stepsTitle), undefined, { first: true })}
+      ${numberedList(stepsList.map((x) => F(x.text)).filter(Boolean))}
+      <div style="height:18px;line-height:18px;font-size:0;">&nbsp;</div>
+      ${String(T.panelNote || "").trim() ? p(F(T.panelNote)) : ""}
+      ${p(F(T.help))}
+      ${p(`${F(T.fallback)}<br><a href="${safeUrl}" style="color:#111111;word-break:break-all;">${safeUrl}</a>`, { small: true, muted: true })}
+    `;
+    return {
+        subject: fmtPlain(T.subject, vars),
+        html: layout({
+            title: fmtPlain(T.headline, vars),
+            preheader: fmtPlain(T.preheader, vars),
+            headline: F(T.headline),
+            heroHtml,
+            bodyHtml,
+            lang,
+        }),
+    };
+};
+
+export const sendCompanyAccessEmail = async (data: CompanyAccessMailData, language?: string | null): Promise<void> => {
+    const lang = pickLanguage(language);
+    const T = await resolveContent("company-access", lang);
+    const { subject, html } = renderCompanyAccessEmail(T, lang, data);
+    await sendMail({ from: FROM_EMAIL, to: data.to, subject, html });
+};
+
 // ─── Podgląd i test z panelu ─────────────────────────────────────────────────
 
 /** Przykładowe miejsca do podglądu: kupujący + zaproszona osoba + wolne miejsce (albo bez kupującego) */
@@ -832,6 +900,12 @@ export const renderTemplatePreview = async (key: string, lang: MailLang, content
             practical: { startDate: start.toISOString().slice(0, 10), endDate: addDays(start, 1).toISOString().slice(0, 10), location: "Berlin", address: "Neuköllnische Allee 80, 12057 Berlin" },
             onlineExpiresAt: addDays(new Date(), 30), linkExpiresAt: addDays(new Date(), 30),
             url: `${FRONTEND_URL}/einladung/VORSCHAU`,
+        });
+    }
+    if (t.kind === "company-access") {
+        return renderCompanyAccessEmail(await merged(key, l), l, {
+            to, name: "Anna Beispiel", company: "Beispiel Logistik GmbH", seats: 12, course: "Staplerschein Theorie",
+            validFrom: new Date(), validTo: addDays(new Date(), 90), url: `${FRONTEND_URL}/firma/VORSCHAU`,
         });
     }
     if (t.kind === "seats-reminder") {
