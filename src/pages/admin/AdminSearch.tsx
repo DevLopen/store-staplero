@@ -17,10 +17,10 @@ const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 const SEARCH_D = "M4 11a7 7 0 1 0 14 0a7 7 0 1 0-14 0m16 9-3.5-3.5";
 const CAL_D = "M6 5h12a2.5 2.5 0 0 1 2.5 2.5v10A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5v-10A2.5 2.5 0 0 1 6 5zM3.5 10h17M8 3v4M16 3v4";
 const CLOCK_D = "M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 7.5V12l3 2";
-const SCOPES = ["Alle", "Bestellungen", "Teilnehmer", "Termine", "Produkte", "Benutzer", "Zertifikate", "Bereiche"] as const;
+const SCOPES = ["Alle", "Bestellungen", "Firmen", "Teilnehmer", "Termine", "Produkte", "Benutzer", "Zertifikate", "Bereiche"] as const;
 type Scope = typeof SCOPES[number];
 const SCOPE_GROUPS: Record<Scope, string[]> = {
-    Alle: [], Bestellungen: ["Bestellungen"], Teilnehmer: ["Teilnehmer"], Termine: ["Termine", "Standorte"], Produkte: ["Produkte"],
+    Alle: [], Bestellungen: ["Bestellungen"], Firmen: ["Firmen"], Teilnehmer: ["Teilnehmer"], Termine: ["Termine", "Standorte"], Produkte: ["Produkte"],
     Benutzer: ["Benutzer"], Zertifikate: ["Zertifikate"], Bereiche: ["Bereiche", "Fragenkatalog"],
 };
 const LANG: Record<string, string> = { de: "Deutsch", en: "Englisch", pl: "Polnisch", uk: "Ukrainisch", ru: "Russisch", tr: "Türkisch", ar: "Arabisch" };
@@ -88,11 +88,12 @@ export default function AdminSearch({ nav, onSelect, open, setOpen }: {
                 if (ac.signal.aborted) return;
                 fixed.current = { products: p?.products || [], places: Array.isArray(l) ? l : [] };
             }
-            const [o, pa, u, c] = await Promise.all([
+            const [o, pa, u, c, fi] = await Promise.all([
                 safe(get(`/orders?limit=5&search=${s}`, ac.signal)),
                 safe(get(`/admin/practical-courses/participants/all?limit=5&search=${s}`, ac.signal)),
                 safe(get(`/auth/users?limit=5&search=${s}`, ac.signal)),
                 safe(get(`/certificates/admin/all?limit=5&search=${s}`, ac.signal)),
+                safe(get(`/firmen/admin?search=${encodeURIComponent(term)}`, ac.signal)),
             ]);
             if (ac.signal.aborted) return;
             const low = term.toLowerCase();
@@ -103,6 +104,12 @@ export default function AdminSearch({ nav, onSelect, open, setOpen }: {
             };
             (o?.orders || []).forEach((x: any) => add("orders", "Bestellungen", x._id, `#${x.orderNumber}`,
                 [x.userName, x.userEmail, date(x.createdAt)].filter(Boolean).join(" · "), x.orderNumber));
+            // Firmen: Treffer öffnet die Firma direkt im Panel rechts (/admin?firma=…#firmen)
+            (fi?.companies || []).slice(0, 5).forEach((x: any) => hits.push({
+                key: `Firmen-${x.id}`, group: "Firmen", title: x.name, icon: by("firmen").icon, section: "firmen", href: `/admin?firma=${x.id}#firmen`,
+                sub: [x.contactName, `${x.used} von ${x.seats} Plätzen belegt`, x.invoiceNumber].filter(Boolean).join(" · "),
+                tag: x.state === "active" ? "Aktiv" : x.state === "planned" ? "Geplant" : x.state === "expired" ? "Abgelaufen" : "Inaktiv",
+            }));
             (pa?.participants || []).forEach((x: any) => add("participants", "Teilnehmer", x._id, x.userName || x.userEmail,
                 [x.userEmail, x.locationName, date(x.startDate)].filter(Boolean).join(" · "), x.userEmail || x.userName));
             // Termine aus den Standorten (kommende), gesucht nach Datum, Monat, Stadt und Sprache

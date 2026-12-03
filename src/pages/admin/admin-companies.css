@@ -1,0 +1,59 @@
+/* Firmen (Firmenzugang): lista jak Bestellungen (ao-*), panel z prawej. Klasy afz-*; system w admin-theme.css i admin-sheet.css. */
+.afz-ph { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; }
+.afz-ph > div { display: grid; gap: var(--s1); }
+.afz-head, .afz-row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 150px 200px 110px 16px; }
+.afz-row { min-height: 64px; }
+.afz-row .ao-who small { display: block; }
+.afz-course { font-size: 13.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.afz-seats { display: grid; gap: 5px; font-size: 13px; color: var(--mute); }
+.afz-seats b { color: var(--ink); font-weight: 600; }
+.afz-track { display: block; height: 6px; border-radius: 980px; background: rgba(118, 118, 128, .16); overflow: hidden; }
+.afz-track i { display: block; height: 100%; border-radius: 980px; background: linear-gradient(90deg, #FFB347, #F39200); }
+.afz-valid { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.afz-free { font-size: 13px; font-weight: 500; color: var(--mute); }
+
+/* panel firmy w adminie */
+.afz-acts { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.afz-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+.afz-stat { padding: 14px var(--s4); display: grid; gap: 4px; align-content: start; min-width: 0; }
+.afz-stat small { font-size: 12.5px; color: var(--mute); }
+.afz-stat b { font-size: 20px; line-height: 26px; font-weight: 680; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.afz-stat b span { font-size: 13.5px; font-weight: 500; color: var(--mute); letter-spacing: 0; }
+.afz-stat .afz-track { margin-top: 4px; }
+.afz-s { font-size: 12.5px; color: var(--mute); }
+.afz-wrap { white-space: normal !important; }
+.afz-sf { max-width: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.adm-sh-sec-hd:has(.afz-sf) { flex-wrap: wrap; min-width: 0; }
+.afz-sf::-webkit-scrollbar { display: none; }
+.afz-sf button { font-size: 12.5px; padding: 0 10px; height: 28px; }
+.adm-sh-list.afz-seats-list > li { display: grid; grid-template-columns: 104px 128px minmax(0, 1fr) auto; gap: var(--s3); min-height: 56px; }
+.afz-code { font-family: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 600; font-size: 14.5px; letter-spacing: .04em; color: var(--ink); white-space: nowrap; }
+.afz-seats-list li.used .afz-code { color: var(--mute); }
+.afz-nb { font-weight: 500 !important; }
+.afz-sa { display: flex; gap: 6px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
+.afz-lock { font-size: 12.5px; color: var(--mute); }
+.afz-note { white-space: pre-wrap; }
+.afz-form { display: grid; gap: var(--s5); }
+.afz-langs { flex-wrap: wrap; }
+
+@media (max-width: 860px) {
+  .afz-row { grid-template-columns: minmax(0, 1fr) auto 16px; grid-template-areas: "who st go" "seats valid go"; }
+  .afz-row .ao-who { grid-area: who; } .afz-row .ao-st { grid-area: st; justify-self: end; } .afz-row .adm-sh-go { grid-area: go; }
+  .afz-row .afz-seats { grid-area: seats; } .afz-row .afz-valid { grid-area: valid; justify-self: end; text-align: right; font-size: 12.5px; color: var(--mute); }
+  .afz-row .afz-course, .afz-row .afz-vf { display: none; }
+  .afz-row .ao-who small { display: block; }
+}
+@media (max-width: 680px) {
+  .afz .ao-bar .adm-seg { overflow-x: auto; scrollbar-width: none; } .afz .ao-bar .adm-seg button { flex: none; padding: 0 10px; }
+  .afz-ph .adm-btn { width: 100%; height: 44px; }
+  .afz-sf { width: 100%; } .afz-sf button { flex: none; }
+  .afz-stats { grid-template-columns: minmax(0, 1fr); }
+  .afz-acts .adm-btn { flex: 1 1 100%; height: 44px; }
+  .adm-sh-list.afz-seats-list > li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; padding-top: 12px; padding-bottom: 12px; }
+  .afz-seats-list .adm-sh-li-t { grid-column: 1 / -1; }
+  .afz-seats-list .afz-sa { grid-column: 1 / -1; justify-content: stretch; }
+  .afz-seats-list .afz-sa .adm-btn:not(.ico) { flex: 1; height: 40px; }
+  .afz-seats-list .afz-sa .adm-btn.ico { width: 40px; height: 40px; }
+  .afz-code { font-size: 16px; }
+  .afz-sst { justify-self: end; }
+}

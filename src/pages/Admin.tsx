@@ -22,6 +22,7 @@ import AdminCertificates from "@/components/admin/AdminCertificates";
 import AdminParticipants from "@/components/admin/AdminParticipants";
 import AdminOrders from "@/components/admin/AdminOrders";
 import AdminUsers from "@/components/admin/AdminUsers";
+import AdminCompanies from "@/pages/admin/AdminCompanies";
 import AdminProducts from "@/components/admin/AdminProducts";
 import AdminInbox from "@/components/admin/AdminInbox";
 import AdminEmailTemplates from "@/components/admin/AdminEmailTemplates";
@@ -71,7 +72,7 @@ const Admin = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   // sekcja panelu z adresu (#orders, #products, …), żeby odświeżenie i link z innej strony trafiały w to samo miejsce
   const routerLocation = useLocation();
-  const SECTIONS: AdminSection[] = ["mails", "vorlagen", "products", "courses", "content", "tests", "locations", "orders", "users", "certificates", "participants", "stats"];
+  const SECTIONS: AdminSection[] = ["firmen", "mails", "vorlagen", "products", "courses", "content", "tests", "locations", "orders", "users", "certificates", "participants", "stats"];
   const sectionOf = (h: string): AdminSection => (SECTIONS.includes(h.slice(1) as AdminSection) ? (h.slice(1) as AdminSection) : "orders");
   const [section, setSection] = useState<AdminSection>(() => sectionOf(routerLocation.hash));
   useEffect(() => { setSection(sectionOf(routerLocation.hash)); }, [routerLocation.hash]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -1319,6 +1320,10 @@ const Admin = () => {
               </TabsContent>
 
               {/* Users Tab */}
+              <TabsContent value="firmen">
+                <AdminCompanies />
+              </TabsContent>
+
               <TabsContent value="users">
                 <AdminUsers />
               </TabsContent>

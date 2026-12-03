@@ -12,7 +12,7 @@ import AdminSearch from "./AdminSearch";
 import { WORDMARK_VIEWBOX, WORDMARK_LETTERS, WORDMARK_RAMP } from "./stapleroWordmark";
 import "./admin-theme.css";
 
-export type AdminSection = "mails" | "vorlagen" | "kurse" | "products" | "courses" | "content" | "tests" | "fragen" | "locations" | "orders" | "users" | "certificates" | "participants" | "stats";
+export type AdminSection = "firmen" | "mails" | "vorlagen" | "kurse" | "products" | "courses" | "content" | "tests" | "fragen" | "locations" | "orders" | "users" | "certificates" | "participants" | "stats";
 
 // okrąg jako ścieżka (ikony przyjmują jedną ścieżkę)
 const o = (cx: number, cy: number, r: number) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`;
@@ -39,14 +39,16 @@ export const I: Record<string, string> = {
     side: "M5.5 4.5h13A2.5 2.5 0 0 1 21 7v10a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17V7a2.5 2.5 0 0 1 2.5-2.5zM9 4.5v15",
     x: "M6 6l12 12M18 6 6 18",
     grid: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
+    firm: "M4 21V5.5A1.5 1.5 0 0 1 5.5 4h8A1.5 1.5 0 0 1 15 5.5V21M15 10h3.5a1.5 1.5 0 0 1 1.5 1.5V21M2.5 21h19M7.5 8h4M7.5 12h4M7.5 16h4",
 };
 
 type NavItem = { id: AdminSection; label: string; icon: string };
-// kolejność grup: decyzja właściciela 3.12 (Verkauf na górze); Firmen dochodzi dopiero w kroku Firmen
+// kolejność grup: decyzja właściciela 3.12 (Verkauf na górze); Firmen (Firmenzugang z kodami) w grupie Verkauf
 const GROUPS: { title: string; archive?: boolean; items: NavItem[] }[] = [
     { title: "Verkauf", items: [
         { id: "orders", label: "Bestellungen", icon: I.bag },
         { id: "products", label: "Produkte", icon: I.box },
+        { id: "firmen", label: "Firmen", icon: I.firm },
     ] },
     { title: "Ausbildung", items: [
         { id: "locations", label: "Standorte & Termine", icon: I.pin },
