@@ -5,6 +5,11 @@ import { signAuthToken, verifyAuthToken } from "../config/jwt";
 import crypto from "crypto";
 import emailService from "../services/email.service";
 import { normalizeEmail, findUserByEmail } from "../utils/email";
+import { resolveName, joinName } from "../utils/name";
+import Order from "../models/Order";
+import { UserCourse } from "../models/UserCourse";
+import LearningCourse from "../models/LearningCourse";
+import Course from "../models/Course";
 
 // Jeden komunikat dla nieznanego konta i złego hasła: nie zdradzamy, które adresy są w bazie.
 const LOGIN_FAILED = "E-Mail oder Passwort ist falsch.";
@@ -132,18 +137,28 @@ export const getAllUsers = async (req: Request, res: Response) => {
             User.countDocuments(filter),
         ]);
 
+        // Online-Zugänge aus UserCourse (aktuelles Modell); purchasedCourses am Benutzer ist ein Altfeld
+        const ids = users.map(u => String(u._id));
+        const acc = await UserCourse.aggregate([
+            { $match: { userId: { $in: ids } } },
+            { $group: { _id: "$userId", total: { $sum: 1 }, active: { $sum: { $cond: [{ $and: [{ $eq: ["$status", "active"] }, { $gt: ["$expiresAt", new Date()] }] }, 1, 0] } } } },
+        ]);
+        const accBy = new Map(acc.map((a: any) => [String(a._id), a]));
         const usersWithStats = users.map(user => ({
             id: user._id,
             name: user.name,
+            firstName: resolveName(user).firstName,
+            lastName: resolveName(user).lastName,
             email: user.email,
+            language: user.language,
             isAdmin: user.isAdmin,
             phone: user.phone,
             address: user.address,
             city: user.city,
             postalCode: user.postalCode,
             createdAt: user.createdAt,
-            purchasedCoursesCount: user.purchasedCourses?.length || 0,
-            activeCourses: user.purchasedCourses?.filter((c: any) => c.status === "active").length || 0,
+            purchasedCoursesCount: accBy.get(String(user._id))?.total ?? (user.purchasedCourses?.length || 0),
+            activeCourses: accBy.get(String(user._id))?.active ?? (user.purchasedCourses?.filter((c: any) => c.status === "active").length || 0),
         }));
 
         res.json({
@@ -154,6 +169,118 @@ export const getAllUsers = async (req: Request, res: Response) => {
         });
     } catch (err) {
         res.status(500).json({ message: "Server error", error: err });
+    }
+};
+
+// ─── Admin: Benutzer ansehen und bearbeiten ─────────────────────────────────────
+// Nur Stammdaten. Passwort und Rolle (isAdmin) sind hier bewusst NICHT änderbar: Felder stehen auf einer festen Liste,
+// alles andere im Body wird ignoriert. Admin-Rechte vergibt nur scripts/setAdmin.ts.
+const OBJECT_ID_RE = /^[a-f\d]{24}$/i;
+const ADMIN_USER_LIMITS = { phone: 40, address: 120, city: 80, postalCode: 12 } as const;
+const cleanText = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "");
+
+// Antwort ohne Passwort-Hash und Reset-Token (Whitelist statt "-password")
+const adminUserView = (u: any) => {
+    const split = resolveName({ firstName: u.firstName, lastName: u.lastName, name: u.name });
+    return {
+        id: String(u._id),
+        name: u.name,
+        firstName: split.firstName,
+        lastName: split.lastName,
+        email: u.email,
+        phone: u.phone || "",
+        address: u.address || "",
+        city: u.city || "",
+        postalCode: u.postalCode || "",
+        language: u.language || "",
+        isAdmin: u.isAdmin === true,
+        createdAt: u.createdAt,
+        updatedAt: u.updatedAt,
+    };
+};
+
+const ltext = (t: any): string => (t && typeof t === "object" ? t.de || t.en || Object.values(t)[0] || "" : typeof t === "string" ? t : "");
+
+/** GET /api/auth/users/:id (Admin) — Stammdaten + Bestellungen + Online-Zugänge des Benutzers */
+export const getUserAdmin = async (req: Request, res: Response) => {
+    const { id } = req.params;
+    if (!OBJECT_ID_RE.test(id)) return res.status(404).json({ message: "Benutzer nicht gefunden" });
+    try {
+        const user = await User.findById(id).select("-password -passwordResetTokenHash -passwordResetExpires -purchasedCourses").lean();
+        if (!user) return res.status(404).json({ message: "Benutzer nicht gefunden" });
+        const [orders, accesses] = await Promise.all([
+            Order.find({ userId: String(user._id) }).sort({ createdAt: -1 }).limit(50)
+                .select("orderNumber status totalAmount createdAt paidAt type items.courseName").lean(),
+            UserCourse.find({ userId: String(user._id) }).sort({ createdAt: -1 }).limit(50).lean(),
+        ]);
+        const ids = [...new Set(accesses.map((a: any) => a.courseId).filter((c: string) => OBJECT_ID_RE.test(c)))];
+        const [lcs, olds] = await Promise.all([
+            LearningCourse.find({ _id: { $in: ids } }).select("slug draft.title published.title").lean(),
+            Course.find({ _id: { $in: ids } }).select("title").lean(),
+        ]);
+        const names = new Map<string, string>();
+        for (const c of lcs as any[]) names.set(String(c._id), ltext(c.published?.title) || ltext(c.draft?.title) || c.slug);
+        for (const c of olds as any[]) names.set(String(c._id), c.title);
+        res.json({
+            user: adminUserView(user),
+            orders: orders.map((o: any) => ({
+                id: String(o._id), orderNumber: o.orderNumber, status: o.status, type: o.type,
+                total: o.totalAmount, createdAt: o.createdAt, paidAt: o.paidAt,
+                items: (o.items || []).map((i: any) => i.courseName),
+            })),
+            courses: accesses.map((a: any) => ({
+                id: String(a._id), courseId: a.courseId, title: names.get(String(a.courseId)) || "Online-Kurs",
+                status: a.status, expiresAt: a.expiresAt, purchaseDate: a.purchaseDate, orderNumber: a.orderNumber, revokedAt: a.revokedAt,
+            })),
+        });
+    } catch (err) {
+        console.error("[admin] getUserAdmin", err);
+        res.status(500).json({ message: "Serverfehler" });
+    }
+};
+
+/** PATCH /api/auth/users/:id (Admin) { firstName, lastName, email, phone, address, city, postalCode, language } */
+export const updateUserAdmin = async (req: Request, res: Response) => {
+    const { id } = req.params;
+    if (!OBJECT_ID_RE.test(id)) return res.status(404).json({ message: "Benutzer nicht gefunden" });
+    const b = req.body || {};
+    const firstName = cleanNamePart(b.firstName);
+    const lastName = cleanNamePart(b.lastName);
+    const email = normalizeEmail(b.email);
+    if (!firstName) return res.status(400).json({ field: "firstName", message: "Bitte den Vornamen angeben." });
+    if (!lastName) return res.status(400).json({ field: "lastName", message: "Bitte den Nachnamen angeben." });
+    if (firstName.length > MAX_NAME_PART) return res.status(400).json({ field: "firstName", message: `Höchstens ${MAX_NAME_PART} Zeichen.` });
+    if (lastName.length > MAX_NAME_PART) return res.status(400).json({ field: "lastName", message: `Höchstens ${MAX_NAME_PART} Zeichen.` });
+    if (!email || email.length > 254 || !EMAIL_RE.test(email)) return res.status(400).json({ field: "email", message: "Bitte eine gültige E-Mail-Adresse angeben." });
+    const extra: Record<string, string> = {};
+    for (const k of Object.keys(ADMIN_USER_LIMITS) as (keyof typeof ADMIN_USER_LIMITS)[]) {
+        const v = cleanText(b[k]);
+        if (v.length > ADMIN_USER_LIMITS[k]) return res.status(400).json({ field: k, message: `Höchstens ${ADMIN_USER_LIMITS[k]} Zeichen.` });
+        extra[k] = v;
+    }
+    const langRaw = b.language === "" || b.language == null ? "" : String(b.language);
+    if (langRaw && !pickLang(langRaw)) return res.status(400).json({ field: "language", message: "Unbekannte Sprache." });
+    try {
+        const user = await User.findById(id);
+        if (!user) return res.status(404).json({ message: "Benutzer nicht gefunden" });
+        // E-Mail eindeutig ohne Groß-/Kleinschreibung
+        const other = await findUserByEmail(email, "_id");
+        if (other && String(other._id) !== String(user._id)) {
+            return res.status(409).json({ field: "email", message: "Diese E-Mail-Adresse gehört bereits zu einem anderen Konto." });
+        }
+        user.firstName = firstName;
+        user.lastName = lastName;
+        user.name = joinName(firstName, lastName);
+        user.email = email;
+        for (const [k, v] of Object.entries(extra)) (user as any)[k] = v || undefined;
+        (user as any).language = langRaw ? pickLang(langRaw) : undefined;
+        await user.save();
+        console.log(`[admin] Benutzer ${user._id} geändert von ${(req as any).user?.email}`);
+        res.json({ user: adminUserView(user.toObject()) });
+    } catch (err: any) {
+        if (err?.code === 11000) return res.status(409).json({ field: "email", message: "Diese E-Mail-Adresse gehört bereits zu einem anderen Konto." });
+        console.error("[admin] updateUserAdmin", err);
+        res.status(500).json({ message: "Serverfehler" });
     }
 };
 

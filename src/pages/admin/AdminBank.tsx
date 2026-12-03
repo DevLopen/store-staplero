@@ -1,3 +1,4 @@
+import { useSearchHandoff } from "@/pages/admin/adminUi";
 /**
  * Panel admina: katalog pytań. Lista z wyszukiwarką i filtrem modułów (poprawne odpowiedzi zaznaczone, do weryfikacji),
  * edytor pytania (treść w 4 językach, rodzaj odpowiedzi, zdjęcie lub film, widoczność) i dodawanie nowych pytań.
@@ -77,6 +78,7 @@ export default function AdminBank() {
 
 function List({ bank }: { bank: Bank }) {
     const [text, setText] = useState(() => sessionStorage.getItem("ab-text") ?? "");
+    useSearchHandoff("fragen", setText);
     const [topic, setTopic] = useState(() => sessionStorage.getItem("ab-topic") ?? "");
     const [state, setState] = useState(() => sessionStorage.getItem("ab-state") ?? "");
     useEffect(() => { try { sessionStorage.setItem("ab-text", text); sessionStorage.setItem("ab-topic", topic); sessionStorage.setItem("ab-state", state); } catch { /* ignorujemy */ } }, [text, topic, state]);
@@ -90,7 +92,7 @@ function List({ bank }: { bank: Bank }) {
     const active = bank.questions.filter(q => !q.hidden && !q.wait).length;
     return <main className="ab-page">
         <div className="ab-head">
-            <div><p className="ab-eyebrow">Fragenkatalog</p><h1>{bank.title.de}</h1>
+            <div><h1>{bank.title.de}</h1>
                 <p className="ab-muted">{bank.questions.length} Fragen, davon {active} im Katalog sichtbar. Richtige Antworten sind grün markiert.</p></div>
             <Link className="ab-btn p" to="/admin/fragen/neu">+ Neue Frage</Link>
         </div>

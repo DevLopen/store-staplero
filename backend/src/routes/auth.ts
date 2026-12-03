@@ -1,5 +1,5 @@
 import express from "express";
-import { register, login, me, getAllUsers, forgotPassword, validateResetToken, resetPassword } from "../controllers/authController";
+import { register, login, me, getAllUsers, getUserAdmin, updateUserAdmin, forgotPassword, validateResetToken, resetPassword } from "../controllers/authController";
 import { forgotPasswordRateLimiter, resetPasswordRateLimiter, loginRateLimiter, registerRateLimiter } from "../middleware/rateLimiter";
 import { protect, admin } from "../middleware/authMiddleware";
 
@@ -16,5 +16,8 @@ router.post("/reset-password", resetPasswordRateLimiter, resetPassword);
 
 // ⚠️ NOWA ROUTE - wymaga autoryzacji i uprawnień admina
 router.get("/users", protect, admin, getAllUsers);
+// Admin: Benutzer ansehen / Stammdaten ändern (ohne Passwort und ohne Rolle)
+router.get("/users/:id", protect, admin, getUserAdmin);
+router.patch("/users/:id", protect, admin, updateUserAdmin);
 
 export default router;

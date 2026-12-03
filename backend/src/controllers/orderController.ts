@@ -78,10 +78,17 @@ export const getAllOrders = async (req: Request, res: Response) => {
             ];
         }
 
-        const [orders, total] = await Promise.all([
+        // Liczniki statusów przy tym samym wyszukiwaniu (bez filtra statusu): lista domyślnie pokazuje „Bezahlt”,
+        // a liczba oczekujących na płatność ma być widoczna obok.
+        const countFilter: any = { ...filter };
+        delete countFilter.status;
+        const [orders, total, byStatus] = await Promise.all([
             Order.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limitNum),
             Order.countDocuments(filter),
+            Order.aggregate([{ $match: countFilter }, { $group: { _id: "$status", n: { $sum: 1 } } }]),
         ]);
+        const counts: Record<string, number> = { all: 0 };
+        for (const r of byStatus) { counts[String(r._id)] = r.n; counts.all += r.n; }
 
         // Faktycznie zapisani uczestnicy dla zamówień z tej strony (jedno zapytanie)
         const registeredByOrder = new Map<string, any[]>();
@@ -133,6 +140,9 @@ export const getAllOrders = async (req: Request, res: Response) => {
                 postalCode: order.userDetails.postalCode,
             },
             type: order.type,
+            language: order.language,
+            paymentFailedAt: order.paymentFailedAt,
+            invoiceCreatedAt: order.invoiceCreatedAt,
             buyerParticipates: order.buyerParticipates !== false,
             invoiceNumber: order.invoiceNumber,
             billingAddressDifferent: order.billingAddressDifferent,
@@ -150,6 +160,7 @@ export const getAllOrders = async (req: Request, res: Response) => {
             total,
             page: pageNum,
             totalPages: Math.ceil(total / limitNum),
+            counts,
         });
     } catch (err) {
         console.error("❌ Error fetching orders:", err);
@@ -193,6 +204,10 @@ export const getOrderById = async (req: Request, res: Response) => {
 export const updateOrderStatus = async (req: Request, res: Response) => {
     try {
         const { status } = req.body;
+        // tylko wartości ze schematu (findByIdAndUpdate nie uruchamia walidatorów)
+        if (!["pending", "paid", "cancelled", "expired"].includes(String(status))) {
+            return res.status(400).json({ message: "Unbekannter Status" });
+        }
         const order = await Order.findByIdAndUpdate(
             req.params.id,
             { status },

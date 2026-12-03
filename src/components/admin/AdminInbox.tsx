@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Search, RefreshCw, Send, Sparkles, Archive, ArrowLeft, Paperclip, Inbox, Loader2, RotateCcw, Phone, Building2, Mail, User, PenLine } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import AdmSheet, { SheetSection } from "@/pages/admin/AdmSheet";
 import { useToast } from "@/hooks/use-toast";
 import "./admin-inbox.css";
 
@@ -80,6 +80,7 @@ export default function AdminInbox() {
     const saveTimer = useRef<number>();
     const [styleOpen, setStyleOpen] = useState(false);
     const [styleText, setStyleText] = useState("");
+    const [styleBase, setStyleBase] = useState("");   // zapisany stan: „Nicht gespeichert” w panelu
     const [styleMeta, setStyleMeta] = useState<{ updatedAt?: string; updatedBy?: string }>({});
     const [styleBusy, setStyleBusy] = useState(false);
     const [analyzing, setAnalyzing] = useState(false);
@@ -94,7 +95,7 @@ export default function AdminInbox() {
         setStyleOpen(true);
         loadHistory();
         const r = await fetch(`${API}/inbox/settings/style`, { headers: authH() }).catch(() => null);
-        if (r?.ok) { const d = await r.json(); setStyleText(d.text || ""); setStyleMeta(d); }
+        if (r?.ok) { const d = await r.json(); setStyleText(d.text || ""); setStyleBase(d.text || ""); setStyleMeta(d); }
     };
     useEffect(() => { loadHistory(); }, [loadHistory]);
     // synchronizacja trwa kilka minut: częściej odświeżamy status i listę
@@ -152,7 +153,7 @@ export default function AdminInbox() {
         setStyleBusy(true);
         const r = await fetch(`${API}/inbox/settings/style`, { method: "PUT", headers: authH(), body: JSON.stringify({ text: styleText }) }).catch(() => null);
         setStyleBusy(false);
-        if (r?.ok) { setStyleOpen(false); toast({ title: "Schreibstil gespeichert", description: "Gilt für alle neuen Entwürfe." }); }
+        if (r?.ok) { setStyleBase(styleText); setStyleOpen(false); toast({ title: "Schreibstil gespeichert", description: "Gilt für alle neuen Entwürfe." }); }
         else toast({ title: "Speichern fehlgeschlagen", variant: "destructive" });
     };
 
@@ -389,31 +390,32 @@ export default function AdminInbox() {
                 </div>
             </>}
         </section>
-        <Dialog open={styleOpen} onOpenChange={setStyleOpen}>
-            <DialogContent className="sm:max-w-[640px]">
-                <DialogHeader>
-                    <DialogTitle>Schreibstil der KI</DialogTitle>
-                    <DialogDescription>
-                        Wie sollen Entwürfe klingen? Die KI liest diesen Text bei jedem Entwurf. Zusätzlich nimmt sie die ähnlichsten früheren Antworten als Vorbild: aus dem Ordner „Gesendet“ und aus diesem Panel.
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="ib-hist">
-                    <span>{syncRunning && <Loader2 className="ib-i ib-spin" />}{historyLine()}</span>
-                    <div>
-                        <button type="button" className="ib-btn ghost" disabled={analyzing} onClick={analyze}>
+        {/* Schreibstil: panel z prawej (AdmSheet) zamiast okna */}
+        <AdmSheet open={styleOpen} onClose={() => setStyleOpen(false)} dirty={styleText !== styleBase} busy={styleBusy}
+            title="Schreibstil der KI" sub="Gilt für alle neuen Entwürfe"
+            footer={<>
+                <button type="button" className="adm-btn o" onClick={() => setStyleOpen(false)}>Abbrechen</button>
+                <button type="button" className="adm-btn p" disabled={styleBusy || styleText === styleBase} onClick={saveStyle}>{styleBusy && <Loader2 className="ib-i ib-spin" />}Speichern</button>
+            </>}>
+            <p className="adm-sh-note">Wie sollen Entwürfe klingen? Die KI liest diesen Text bei jedem Entwurf. Zusätzlich nimmt sie die ähnlichsten früheren Antworten als Vorbild: aus dem Ordner „Gesendet“ und aus diesem Panel.</p>
+            <SheetSection title="Anweisungen">
+                <div className="adm-f">
+                    <textarea aria-label="Schreibstil" className="border-input ib-style-in" value={styleText} onChange={e => setStyleText(e.target.value)} rows={14}
+                        placeholder={"Zum Beispiel:\nKurz, höchstens 5 Sätze.\nAnrede \"Hallo <Vorname>,\" statt \"Guten Tag\".\nBei Terminfragen immer auch die Telefonnummer nennen.\nKeine Entschuldigungen, lieber direkt die Lösung."} />
+                    {styleMeta.updatedAt && <small>Zuletzt geändert {fmtFull(styleMeta.updatedAt)}{styleMeta.updatedBy ? ` von ${styleMeta.updatedBy}` : ""}</small>}
+                </div>
+            </SheetSection>
+            <SheetSection title="Vorbilder aus dem Postfach">
+                <div className="ib-hist-s">
+                    <p className="adm-sh-note">{syncRunning && <Loader2 className="ib-i ib-spin" />} {historyLine()}</p>
+                    <div className="ib-hist-a">
+                        <button type="button" className="adm-btn o s" disabled={analyzing} onClick={analyze}>
                             {analyzing ? <Loader2 className="ib-i ib-spin" /> : <Sparkles className="ib-i" />}Aus gesendeten E-Mails erstellen
                         </button>
-                        {history?.imap && !syncRunning && <button type="button" className="ib-btn ghost" onClick={reimport}><RefreshCw className="ib-i" />Postfach neu synchronisieren</button>}
+                        {history?.imap && !syncRunning && <button type="button" className="adm-btn q s" onClick={reimport}><RefreshCw className="ib-i" />Postfach neu synchronisieren</button>}
                     </div>
                 </div>
-                <textarea className="ib-style-ta" value={styleText} onChange={e => setStyleText(e.target.value)} rows={12}
-                    placeholder={"Zum Beispiel:\nKurz, höchstens 5 Sätze.\nAnrede \"Hallo <Vorname>,\" statt \"Guten Tag\".\nBei Terminfragen immer auch die Telefonnummer nennen.\nKeine Entschuldigungen, lieber direkt die Lösung."} />
-                <div className="ib-style-foot">
-                    <span>{styleMeta.updatedAt ? `Zuletzt geändert ${fmtFull(styleMeta.updatedAt)}${styleMeta.updatedBy ? ` von ${styleMeta.updatedBy}` : ""}` : ""}</span>
-                    <button type="button" className="ib-btn ghost" onClick={() => setStyleOpen(false)}>Abbrechen</button>
-                    <button type="button" className="ib-btn primary" disabled={styleBusy} onClick={saveStyle}>{styleBusy && <Loader2 className="ib-i ib-spin" />}Speichern</button>
-                </div>
-            </DialogContent>
-        </Dialog>
+            </SheetSection>
+        </AdmSheet>
     </div>;
 }

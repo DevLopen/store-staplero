@@ -1,63 +1,85 @@
-import { Avatar, Tile } from "@/pages/admin/adminUi";
-import { useState, useEffect, useCallback } from "react";
-import { Search, Eye, ShoppingBag, ChevronLeft, ChevronRight, RefreshCw, Filter, Users, CheckCircle, AlertTriangle, Loader2, Mail, Ticket } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+/**
+ * Bestellungen (krok „panel z prawej”, 3.12): lista domyślnie „Bezahlt”, od najnowszych, z licznikiem oczekujących na płatność.
+ * Szczegóły zamówienia w panelu z prawej (AdmSheet), adres /admin?bestellung=<Nr>#orders.
+ * Logika akcji bez zmian: status, Kursdetails erneut senden, fehlende Teilnehmer eintragen, Platz freigeben, Zugang entziehen.
+ */
+import { useSearchHandoff, Avatar } from "@/pages/admin/adminUi";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
+import { Search, ChevronLeft, ChevronRight, RefreshCw, Loader2, Mail, User as UserIcon } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
     AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
     AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useConfirm } from "@/components/ConfirmDialog";
+import AdmSheet, { KV, SheetSection, useSheetParam } from "@/pages/admin/AdmSheet";
+import "./admin-orders.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
+// Statusy jak w modelu Order (pending | paid | cancelled | expired); „completed” tylko dla starych rekordów
 const STATUS_LABELS: Record<string, string> = {
     pending:   "Ausstehend",
     paid:      "Bezahlt",
-    completed: "Abgeschlossen",
     cancelled: "Storniert",
+    expired:   "Abgelaufen",
+    completed: "Abgeschlossen",
 };
-const STATUS_COLORS: Record<string, string> = {
-    pending:   "bg-yellow-100 text-yellow-700",
-    paid:      "bg-blue-100 text-blue-700",
-    completed: "bg-green-100 text-green-700",
-    cancelled: "bg-red-100 text-red-700",
-};
+const STATUS_TONE: Record<string, string> = { pending: "warn", paid: "", completed: "", cancelled: "bad", expired: "none" };
+const EDITABLE_STATUS = ["pending", "paid", "cancelled", "expired"];
+const LANG_LABEL: Record<string, string> = { de: "Deutsch", en: "Englisch", pl: "Polnisch", uk: "Ukrainisch" };
 
-const fmtDate = (s: string) => new Date(s).toLocaleDateString("de-DE");
+const FILTERS: { id: string; label: string }[] = [
+    { id: "paid", label: "Bezahlt" },
+    { id: "pending", label: "Ausstehend" },
+    { id: "cancelled", label: "Storniert" },
+    { id: "", label: "Alle" },
+];
+
+const fmtDate = (s?: string) => (s ? new Date(s).toLocaleDateString("de-DE") : "");
+const fmtDateTime = (s?: string) => (s ? new Date(s).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "");
+const fmtEur = (n: number) => n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
 
 // Miejsca (OrderSeat) zamówienia
-const SEAT_STATUS: Record<string, { label: string; cls: string }> = {
-    open:    { label: "Frei",        cls: "bg-muted text-muted-foreground" },
-    invited: { label: "Eingeladen",  cls: "bg-yellow-100 text-yellow-700" },
-    claimed: { label: "Belegt",      cls: "bg-green-100 text-green-700" },
-    revoked: { label: "Widerrufen",  cls: "bg-red-100 text-red-700" },
-    expired: { label: "Abgelaufen",  cls: "bg-red-100 text-red-700" },
+const SEAT_STATUS: Record<string, { label: string; tone: string }> = {
+    open:    { label: "Frei",       tone: "none" },
+    invited: { label: "Eingeladen", tone: "warn" },
+    claimed: { label: "Belegt",     tone: "" },
+    revoked: { label: "Widerrufen", tone: "bad" },
+    expired: { label: "Abgelaufen", tone: "bad" },
 };
 type Seat = {
     id: string; seatIndex: number; kind: "online" | "practical"; status: string;
     email: string | null; firstName: string | null; lastName: string | null;
     expiresAt: string | null; claimedByUserId: string | null;
 };
-const fmtEur  = (n: number) => n.toFixed(2) + " €";
-const fmtDateTime = (s: string) => new Date(s).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" });
 const SEAT_ERR: Record<string, string> = {
     SEAT_STATE: "Der Platz ist nicht mehr belegt. Bitte neu laden.",
     ORDER_NOT_PAID: "Nur bei bezahlten Bestellungen möglich.",
     NOT_FOUND: "Nicht gefunden.",
 };
+const oid = (o: any) => String(o?._id || o?.id || "");
+const isPaid = (o: any) => o?.status === "paid" || o?.status === "completed";
+const buyerName = (o: any) => [o.customerInfo?.firstName, o.customerInfo?.lastName].filter(Boolean).join(" ") || o.userName || o.user?.name || "–";
+
+const Chevron = () => <svg className="adm-sh-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>;
+const St = ({ s }: { s: string }) => <span className={`adm-st ${STATUS_TONE[s] ?? "none"}`}>{STATUS_LABELS[s] || s}</span>;
 
 const AdminOrders = () => {
+    const navigate = useNavigate();
+    const confirmAsk = useConfirm();
     const [orders,      setOrders]      = useState<any[]>([]);
     const [loading,     setLoading]     = useState(true);
     const [search,      setSearch]      = useState("");
-    const [status,      setStatus]      = useState("");
+    useSearchHandoff("orders", setSearch);
+    // domyślnie opłacone (decyzja właściciela 3.12); „Alle” jednym kliknięciem, oczekujące z licznikiem
+    const [status,      setStatus]      = useState("paid");
+    const [counts,      setCounts]      = useState<Record<string, number>>({});
     const [page,        setPage]        = useState(1);
     const [totalPages,  setTotalPages]  = useState(1);
     const [total,       setTotal]       = useState(0);
-    const [detail,      setDetail]      = useState<any | null>(null);
-    const [updating,    setUpdating]    = useState<string | null>(null);
+    const [updating,    setUpdating]    = useState(false);
     const [syncing,     setSyncing]     = useState(false);
     const [syncMsg,     setSyncMsg]     = useState<{ ok: boolean; text: string } | null>(null);
     const [resending,   setResending]   = useState(false);
@@ -68,33 +90,57 @@ const AdminOrders = () => {
     const [acting,      setActing]      = useState(false);
     const [actionMsg,   setActionMsg]   = useState<{ ok: boolean; text: string } | null>(null);
 
+    // otwarte zamówienie w adresie (numer zamówienia), żeby odświeżenie i Wstecz działały
+    const [openNr, openSheet, closeSheet] = useSheetParam("bestellung");
+    const [extra, setExtra] = useState<any | null>(null);   // zamówienie spoza bieżącej strony listy
+    const [notFound, setNotFound] = useState(false);
+
     const authH = () => ({
         "Content-Type": "application/json",
         Authorization: `Bearer ${localStorage.getItem("token")}`,
     });
 
+    const listUrl = useCallback((p: number) => {
+        const q = new URLSearchParams({ page: String(p), limit: "20", ...(search && { search }), ...(status && { status }) });
+        return `${API}/orders?${q}`;
+    }, [search, status]);
+
     const fetch_ = useCallback(async () => {
         setLoading(true);
         try {
-            const p = new URLSearchParams({
-                page: String(page), limit: "20",
-                ...(search && { search }),
-                ...(status && { status }),
-            });
-            const res = await fetch(`${API}/orders?${p}`, { headers: authH() });
+            const res = await fetch(listUrl(page), { headers: authH() });
             if (res.ok) {
                 const d = await res.json();
                 setOrders(d.orders || []);
                 setTotal(d.total || 0);
                 setTotalPages(d.totalPages || 1);
+                setCounts(d.counts || {});
             }
-        } catch {} finally { setLoading(false); }
-    }, [page, search, status]);
+        } catch { /* leer */ } finally { setLoading(false); }
+    }, [listUrl, page]);
 
     useEffect(() => { fetch_(); }, [fetch_]);
+    useEffect(() => { setPage(1); }, [search, status]);
+
+    const detail = useMemo(() => {
+        if (!openNr) return null;
+        return orders.find(o => String(o.orderNumber) === openNr) || (extra && String(extra.orderNumber) === openNr ? extra : null);
+    }, [openNr, orders, extra]);
+
+    // link z odświeżenia / z innej sekcji: zamówienia nie ma na tej stronie listy → dociągnij po numerze (bez filtra statusu)
+    useEffect(() => {
+        setNotFound(false);
+        if (!openNr || loading || orders.some(o => String(o.orderNumber) === openNr) || (extra && String(extra.orderNumber) === openNr)) return;
+        let off = false;
+        fetch(`${API}/orders?${new URLSearchParams({ search: openNr, limit: "10" })}`, { headers: authH() })
+            .then(r => (r.ok ? r.json() : Promise.reject()))
+            .then(d => { if (off) return; const hit = (d.orders || []).find((o: any) => String(o.orderNumber) === openNr); if (hit) setExtra(hit); else setNotFound(true); })
+            .catch(() => { if (!off) setNotFound(true); });
+        return () => { off = true; };
+    }, [openNr, loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Miejsca ładujemy przy otwarciu szczegółów zamówienia
-    const detailId = detail ? String(detail._id || detail.id) : null;
+    const detailId = detail ? oid(detail) : null;
     const [seatsReload, setSeatsReload] = useState(0);
     useEffect(() => {
         setSeats(null);
@@ -107,11 +153,11 @@ const AdminOrders = () => {
             .catch(() => { if (!cancelled) setSeatsError(true); });
         return () => { cancelled = true; };
     }, [detailId, seatsReload]);
-    useEffect(() => { setActionMsg(null); setConfirm(null); }, [detailId]);
+    useEffect(() => { setActionMsg(null); setConfirm(null); setSyncMsg(null); setResendMsg(null); }, [detailId]);
 
     const patchOrder = (id: string, patch: Record<string, any>) => {
-        setOrders((prev) => prev.map((o) => (String(o._id || o.id) === id ? { ...o, ...patch } : o)));
-        setDetail((d: any) => (d && String(d._id || d.id) === id ? { ...d, ...patch } : d));
+        setOrders((prev) => prev.map((o) => (oid(o) === id ? { ...o, ...patch } : o)));
+        setExtra((d: any) => (d && oid(d) === id ? { ...d, ...patch } : d));
     };
 
     // Zugang entziehen / belegten Platz freigeben (Erstattungen macht der Inhaber selbst in Stripe)
@@ -142,38 +188,35 @@ const AdminOrders = () => {
         }
     };
 
-    useEffect(() => { setPage(1); }, [search, status]);
-
-    const updateStatus = async (id: string, newStatus: string) => {
-        setUpdating(id);
+    // Ręczna zmiana statusu (bez Stripe i bez maili) — z pytaniem, bo wpływa na listy i liczniki
+    const updateStatus = async (o: any, newStatus: string) => {
+        if (newStatus === o.status) return;
+        const ok = await confirmAsk({
+            title: `Status auf „${STATUS_LABELS[newStatus]}“ setzen?`,
+            description: "Nur die Anzeige im Panel ändert sich. Es wird keine Zahlung ausgelöst, keine E-Mail gesendet und kein Zugang vergeben oder entzogen.",
+            confirmLabel: "Status ändern", cancelLabel: "Abbrechen", destructive: false,
+        });
+        if (!ok) return;
+        setUpdating(true);
         try {
-            await fetch(`${API}/orders/${id}/status`, {
-                method: "PUT",
-                headers: authH(),
-                body: JSON.stringify({ status: newStatus }),
-            });
-            setOrders(prev => prev.map(o => o._id === id || o.id === id ? { ...o, status: newStatus } : o));
-        } catch {} finally { setUpdating(null); }
+            const res = await fetch(`${API}/orders/${oid(o)}/status`, { method: "PUT", headers: authH(), body: JSON.stringify({ status: newStatus }) });
+            // zamówienie zostaje otwarte, nawet jeśli po zmianie wypada z bieżącego filtra listy
+            if (res.ok) { setExtra({ ...o, status: newStatus }); patchOrder(oid(o), { status: newStatus }); fetch_(); }
+        } catch { /* leer */ } finally { setUpdating(false); }
     };
 
     // Dopisuje brakujących uczestników do opłaconego zamówienia (idempotentne) i odświeża listę
     const syncParticipants = async (order: any) => {
         setSyncing(true); setSyncMsg(null);
         try {
-            const res = await fetch(`${API}/orders/${order._id || order.id}/sync-participants`, {
-                method: "POST", headers: authH(),
-            });
+            const res = await fetch(`${API}/orders/${oid(order)}/sync-participants`, { method: "POST", headers: authH() });
             const d = await res.json();
             if (!res.ok) throw new Error(d.message || "Fehler");
             setSyncMsg({ ok: true, text: d.message });
-
-            const p = new URLSearchParams({ page: String(page), limit: "20", ...(search && { search }), ...(status && { status }) });
-            const listRes = await fetch(`${API}/orders?${p}`, { headers: authH() });
+            const listRes = await fetch(`${API}/orders?${new URLSearchParams({ search: String(order.orderNumber), limit: "10" })}`, { headers: authH() });
             if (listRes.ok) {
-                const list = await listRes.json();
-                setOrders(list.orders || []);
-                const fresh = (list.orders || []).find((o: any) => (o._id || o.id) === (order._id || order.id));
-                if (fresh) setDetail(fresh);
+                const fresh = ((await listRes.json()).orders || []).find((x: any) => oid(x) === oid(order));
+                if (fresh) patchOrder(oid(order), fresh);
             }
         } catch (e: any) {
             setSyncMsg({ ok: false, text: e.message });
@@ -184,405 +227,116 @@ const AdminOrders = () => {
     const resendConfirmation = async (order: any) => {
         setResending(true); setResendMsg(null);
         try {
-            const id = order._id || order.id;
-            const res = await fetch(`${API}/orders/${id}/resend-confirmation`, { method: "POST", headers: authH() });
+            const res = await fetch(`${API}/orders/${oid(order)}/resend-confirmation`, { method: "POST", headers: authH() });
             const d = await res.json();
             if (!res.ok) throw new Error(d.message || "Fehler");
             setResendMsg({ ok: true, text: d.message });
-            const patch = { confirmationEmailSentAt: d.confirmationEmailSentAt, confirmationEmailError: undefined };
-            setDetail((prev: any) => (prev ? { ...prev, ...patch } : prev));
-            setOrders(prev => prev.map(o => (o._id || o.id) === id ? { ...o, ...patch } : o));
+            patchOrder(oid(order), { confirmationEmailSentAt: d.confirmationEmailSentAt, confirmationEmailError: undefined });
         } catch (e: any) {
             setResendMsg({ ok: false, text: e.message });
         } finally { setResending(false); }
     };
 
     // Kontrola zapisu uczestników: ile powinno być vs ile faktycznie jest w kursie
-    const participantsBadge = (o: any) => {
-        if (o.type !== "practical") return <span className="text-xs text-muted-foreground">–</span>;
+    const people = (o: any) => {
+        if (o.type !== "practical") return <span className="ao-mute">Online</span>;
         const expected = o.expectedParticipants || 0;
         const registered = o.registeredParticipants || 0;
-        const isPaid = o.status === "paid" || o.status === "completed";
-        const missing = isPaid && registered < expected;
-        return (
-            <span className={`inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full font-medium ${
-                missing ? "bg-red-100 text-red-700" : "bg-muted text-foreground"
-            }`}>
-                <Users className="w-3 h-3" />
-                {isPaid ? `${registered}/${expected}` : expected}
-            </span>
-        );
+        if (!isPaid(o)) return <span className="ao-mute">{expected} {expected === 1 ? "Person" : "Personen"}</span>;
+        return registered < expected
+            ? <span className="adm-st bad">{registered}/{expected} eingetragen</span>
+            : <span className="ao-mute">{registered}/{expected} eingetragen</span>;
     };
 
+    const pending = counts.pending || 0;
+
     return (
-        <div className="space-y-5">
-            {/* Header */}
-            <div className="flex items-center justify-between flex-wrap gap-3">
-                <div>
-                    <h2 className="text-xl font-bold">Bestellungen</h2>
-                    <p className="text-sm text-muted-foreground">{total} gesamt</p>
-                </div>
-                <Button variant="outline" size="sm" onClick={fetch_}>
-                    <RefreshCw className="w-3.5 h-3.5 mr-1.5" /> Aktualisieren
-                </Button>
+        <div className="ao">
+            <div className="adm-ph">
+                <h1>Bestellungen</h1>
+                <p>
+                    <b>{counts.paid ?? 0}</b> bezahlt
+                    {" · "}
+                    {pending > 0
+                        ? <button type="button" className="ao-pend" onClick={() => setStatus("pending")}><b>{pending}</b> warten auf Zahlung</button>
+                        : <>keine offenen Zahlungen</>}
+                    {" · "}<b>{counts.all ?? 0}</b> gesamt
+                </p>
             </div>
 
-            {/* Filters */}
-            <div className="flex flex-wrap gap-3">
-                <div className="relative flex-1 min-w-[200px]">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <input
-                        type="text" placeholder="Name, E-Mail oder Bestellnr. suchen…"
-                        value={search} onChange={e => setSearch(e.target.value)}
-                        className="w-full bg-background border border-border rounded-xl pl-9 pr-4 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-                    />
+            <div className="ao-bar">
+                <div className="adm-seg" role="group" aria-label="Status filtern">
+                    {FILTERS.map(f => {
+                        const n = f.id ? counts[f.id] : counts.all;
+                        return <button key={f.id || "all"} type="button" aria-pressed={status === f.id} onClick={() => setStatus(f.id)}>
+                            {f.label}{n !== undefined && <span className="n">{n}</span>}
+                        </button>;
+                    })}
                 </div>
-                <Select value={status || "all"} onValueChange={v => setStatus(v === "all" ? "" : v)}>
-                    <SelectTrigger className="w-44">
-                        <Filter className="w-3.5 h-3.5 mr-2" />
-                        <SelectValue placeholder="Alle Status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">Alle Status</SelectItem>
-                        <SelectItem value="pending">Ausstehend</SelectItem>
-                        <SelectItem value="paid">Bezahlt</SelectItem>
-                        <SelectItem value="completed">Abgeschlossen</SelectItem>
-                        <SelectItem value="cancelled">Storniert</SelectItem>
-                    </SelectContent>
-                </Select>
+                <label className="ao-search">
+                    <Search aria-hidden="true" />
+                    <input type="search" placeholder="Name, E-Mail oder Bestellnr." value={search} onChange={e => setSearch(e.target.value)} aria-label="Bestellungen durchsuchen" />
+                </label>
+                <button type="button" className="adm-btn o ico" onClick={fetch_} aria-label="Aktualisieren" title="Aktualisieren">
+                    <RefreshCw />
+                </button>
             </div>
 
-            {/* Table */}
-            <Card>
-                <CardContent className="p-0">
-                    {loading ? (
-                        <div className="flex justify-center py-12">
-                            <div className="w-7 h-7 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-                        </div>
-                    ) : orders.length === 0 ? (
-                        <div className="text-center py-12 text-muted-foreground">
-                            <ShoppingBag className="w-10 h-10 mx-auto mb-3 opacity-30" />
-                            <p className="text-sm">Keine Bestellungen gefunden</p>
-                        </div>
-                    ) : (
-                        <div className="overflow-x-auto">
-                            <table className="w-full">
-                                <thead>
-                                <tr className="border-b border-border bg-muted/30">
-                                    {["Bestellung", "Kunde", "Datum", "Teilnehmer", "Betrag", "Status", "Aktionen"].map(h => (
-                                        <th key={h} className="text-left text-xs font-bold text-muted-foreground uppercase tracking-wide px-4 py-3">{h}</th>
-                                    ))}
-                                </tr>
-                                </thead>
-                                <tbody>
-                                {orders.map(o => (
-                                    <tr key={o._id || o.id} className="border-b border-border last:border-0 hover:bg-muted/20">
-                                        <td className="px-4 py-3 font-mono text-sm font-semibold">
-                                            #{o.orderNumber || o.id}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            <div className="flex items-start gap-2.5"><Avatar name={o.userName || o.user?.name || "?"} />
-                                            <div><p className="text-sm font-medium">{o.userName || o.user?.name}</p>
-                                            <p className="text-xs text-muted-foreground">{o.userEmail || o.user?.email}</p>
-                                            {o.customerInfo?.address && (
-                                                <p className="text-xs text-muted-foreground">
-                                                    {o.customerInfo.address}, {o.customerInfo.postalCode} {o.customerInfo.city}
-                                                </p>
-                                            )}
-                                        </div></div>
-                                        </td>
-                                        <td className="px-4 py-3 text-sm text-muted-foreground">
-                                            {fmtDate(o.createdAt)}
-                                        </td>
-                                        <td className="px-4 py-3">{participantsBadge(o)}</td>
-                                        <td className="px-4 py-3 font-semibold text-sm">
-                                            {fmtEur(o.totalAmount || o.total || 0)}
-                                        </td>
-                                        <td className="px-4 py-3">
-                                                <span className={`text-xs px-2 py-1 rounded-full font-medium ${STATUS_COLORS[o.status] || "bg-muted text-muted-foreground"}`}>
-                                                    {STATUS_LABELS[o.status] || o.status}
-                                                </span>
-                                        </td>
-                                        <td className="px-4 py-3">
-                                            <div className="flex items-center gap-2">
-                                                <Button variant="ghost" size="icon" className="h-7 w-7"
-                                                        onClick={() => setDetail(o)}>
-                                                    <Eye className="w-3.5 h-3.5" />
-                                                </Button>
-                                                <Select
-                                                    value={o.status}
-                                                    onValueChange={v => updateStatus(o._id || o.id, v)}>
-                                                    <SelectTrigger className="h-7 w-32 text-xs" disabled={updating === (o._id || o.id)}>
-                                                        <SelectValue />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {Object.entries(STATUS_LABELS).map(([v, l]) => (
-                                                            <SelectItem key={v} value={v}>{l}</SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))}
-                                </tbody>
-                            </table>
-                        </div>
-                    )}
-                </CardContent>
-            </Card>
+            <div className="adm-card ao-list" aria-busy={loading || undefined}>
+                <div className="ao-head" aria-hidden="true">
+                    <span>Bestellung</span><span>Kunde</span><span>Teilnehmer</span><span className="r">Betrag</span><span>Status</span><span />
+                </div>
+                {loading && orders.length === 0 ? (
+                    [0, 1, 2, 3].map(i => <div key={i} className="ao-row sk"><span className="adm-sk" style={{ height: 14, width: "70%" }} /><span className="adm-sk" style={{ height: 14, width: "80%" }} /></div>)
+                ) : orders.length === 0 ? (
+                    <div className="adm-empty">
+                        <p>{search ? "Keine Treffer für diese Suche" : status === "paid" ? "Keine bezahlten Bestellungen" : status === "pending" ? "Keine Bestellung wartet auf Zahlung" : status === "cancelled" ? "Keine stornierten Bestellungen" : "Keine Bestellungen"}{status ? " in diesem Filter." : "."}</p>
+                        {status && <button type="button" className="adm-btn o" onClick={() => setStatus("")}>Alle Bestellungen zeigen</button>}
+                    </div>
+                ) : orders.map(o => {
+                    const sel = openNr === String(o.orderNumber);
+                    return <button key={oid(o)} type="button" className="ao-row" aria-current={sel || undefined} onClick={() => openSheet(String(o.orderNumber))}>
+                        <span className="ao-nr"><b>#{o.orderNumber || o.id}</b><small>{fmtDate(o.createdAt)}</small></span>
+                        <span className="ao-who">
+                            <Avatar name={buyerName(o)} />
+                            <span><b>{buyerName(o)}</b><small>{o.userEmail || o.customerInfo?.email}</small></span>
+                        </span>
+                        <span className="ao-ppl">{people(o)}</span>
+                        <span className="ao-sum">{fmtEur(o.totalAmount || o.total || 0)}</span>
+                        <span className="ao-st"><St s={o.status} /></span>
+                        <Chevron />
+                    </button>;
+                })}
+            </div>
 
-            {/* Pagination */}
             {totalPages > 1 && (
-                <div className="flex items-center justify-between">
-                    <p className="text-xs text-muted-foreground">Seite {page} von {totalPages} · {total} Bestellungen</p>
-                    <div className="flex gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setPage(p => p-1)} disabled={page <= 1}>
-                            <ChevronLeft className="w-4 h-4" />
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={() => setPage(p => p+1)} disabled={page >= totalPages}>
-                            <ChevronRight className="w-4 h-4" />
-                        </Button>
+                <div className="ao-pages">
+                    <span>Seite {page} von {totalPages} · {total} Bestellungen</span>
+                    <div>
+                        <button type="button" className="adm-btn o ico s" onClick={() => setPage(p => p - 1)} disabled={page <= 1} aria-label="Vorherige Seite"><ChevronLeft /></button>
+                        <button type="button" className="adm-btn o ico s" onClick={() => setPage(p => p + 1)} disabled={page >= totalPages} aria-label="Nächste Seite"><ChevronRight /></button>
                     </div>
                 </div>
             )}
 
-            {/* Order detail dialog */}
-            {detail && (
-                <Dialog open onOpenChange={() => { setDetail(null); setSyncMsg(null); setResendMsg(null); }}>
-                    <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-                        <DialogHeader>
-                            <DialogTitle>Bestellung #{detail.orderNumber || detail.id}</DialogTitle>
-                        </DialogHeader>
-                        <div className="space-y-3 text-sm">
-                            <div className="grid grid-cols-2 gap-3">
-                                {[
-                                    ["Kunde", detail.userName || detail.user?.name || "–"],
-                                    ["E-Mail", detail.userEmail || detail.user?.email || "–"],
-                                    ["Telefon", detail.customerInfo?.phone || "–"],
-                                    ["Datum", fmtDate(detail.createdAt)],
-                                    ["Betrag", fmtEur(detail.totalAmount || detail.total || 0)],
-                                    ["Status", STATUS_LABELS[detail.status] || detail.status],
-                                    ["Bezahlt am", detail.paidAt ? fmtDate(detail.paidAt) : "–"],
-                                    ["Rechnung", detail.invoiceNumber || "–"],
-                                ].map(([l, v]) => (
-                                    <div key={l} className="bg-muted/30 rounded-lg p-3">
-                                        <p className="text-xs text-muted-foreground mb-1">{l}</p>
-                                        <p className="font-semibold">{v}</p>
-                                    </div>
-                                ))}
-
-                                {(detail.status === "paid" || detail.status === "completed") && (
-                                    <div className="bg-muted/30 rounded-lg p-3 col-span-2 flex items-center justify-between gap-3">
-                                        <div>
-                                            <p className="text-xs text-muted-foreground mb-1">Kursdetails an Kunden (Termin, Uhrzeit, Anfahrt)</p>
-                                            {detail.confirmationEmailSentAt ? (
-                                                <p className="font-semibold">
-                                                    Gesendet am {new Date(detail.confirmationEmailSentAt).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" })}
-                                                </p>
-                                            ) : detail.confirmationEmailError ? (
-                                                <p className="font-semibold text-red-700">Fehlgeschlagen: {detail.confirmationEmailError}</p>
-                                            ) : (
-                                                <p className="font-semibold text-muted-foreground">Keine Angabe (Bestellung vor dem Update)</p>
-                                            )}
-                                            {resendMsg && (
-                                                <p className={`text-xs mt-1 ${resendMsg.ok ? "text-green-700" : "text-red-700"}`}>{resendMsg.text}</p>
-                                            )}
-                                        </div>
-                                        <Button size="sm" variant="outline" onClick={() => resendConfirmation(detail)} disabled={resending}>
-                                            {resending ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <Mail className="w-3.5 h-3.5 mr-1.5" />}
-                                            {detail.confirmationEmailSentAt ? "Kursdetails erneut senden" : "Kursdetails per E-Mail senden"}
-                                        </Button>
-                                    </div>
-                                )}
-
-                                {detail.accessRevokedAt && (
-                                    <div className="bg-muted/30 rounded-lg p-3 col-span-2">
-                                        <p className="text-xs text-muted-foreground mb-1">Zugang entzogen</p>
-                                        <p className="font-semibold">{fmtDateTime(detail.accessRevokedAt)}{detail.accessRevokedBy ? ` · ${detail.accessRevokedBy}` : ""}</p>
-                                    </div>
-                                )}
-
-                                {actionMsg && (
-                                    <p className={`col-span-2 text-xs rounded-lg px-3 py-2 ${actionMsg.ok ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>{actionMsg.text}</p>
-                                )}
-
-                                {(detail.customerInfo?.address || detail.customerInfo?.city) && (
-                                    <div className="bg-muted/30 rounded-lg p-3 col-span-2">
-                                        <p className="text-xs text-muted-foreground mb-1">Adresse</p>
-                                        <p className="font-semibold">
-                                            {[
-                                                detail.customerInfo?.address,
-                                                detail.customerInfo?.postalCode && detail.customerInfo?.city
-                                                    ? `${detail.customerInfo.postalCode} ${detail.customerInfo.city}`
-                                                    : detail.customerInfo?.city,
-                                            ].filter(Boolean).join(", ")}
-                                        </p>
-                                    </div>
-                                )}
-                            </div>
-                            {detail.items?.length > 0 && (
-                                <div>
-                                    <p className="font-semibold mb-2">Artikel</p>
-                                    {detail.items.map((item: any, i: number) => {
-                                        const qty = item.quantity || 1;
-                                        return (
-                                            <div key={i} className="flex justify-between gap-3 text-sm py-1.5 border-b border-border last:border-0">
-                                                <span>
-                                                    {item.name || item.courseName}
-                                                    {qty > 1 && <span className="text-muted-foreground"> × {qty}</span>}
-                                                </span>
-                                                <span className="font-semibold whitespace-nowrap">
-                                                    {qty > 1 && (
-                                                        <span className="text-xs text-muted-foreground font-normal mr-2">
-                                                            {qty} × {fmtEur(item.price || 0)}
-                                                        </span>
-                                                    )}
-                                                    {fmtEur((item.price || 0) * qty)}
-                                                </span>
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            )}
-
-                            {detail.type === "practical" && detail.practicalCourseDetails && (
-                                <div className="bg-muted/30 rounded-lg p-3">
-                                    <p className="text-xs text-muted-foreground mb-1">Termin</p>
-                                    <p className="font-semibold">
-                                        {detail.practicalCourseDetails.locationName}
-                                        {detail.practicalCourseDetails.locationAddress && (
-                                            <span className="font-normal text-muted-foreground"> · {detail.practicalCourseDetails.locationAddress}</span>
-                                        )}
-                                    </p>
-                                    <p>
-                                        {fmtDate(detail.practicalCourseDetails.startDate)}
-                                        {detail.practicalCourseDetails.endDate !== detail.practicalCourseDetails.startDate &&
-                                            ` – ${fmtDate(detail.practicalCourseDetails.endDate)}`}
-                                        {detail.practicalCourseDetails.time && ` · ${detail.practicalCourseDetails.time}`}
-                                    </p>
-                                </div>
-                            )}
-
-                            {/* ── Plätze (OrderSeat) ── */}
-                            <div>
-                                <p className="font-semibold mb-2 flex items-center gap-2">
-                                    <Ticket className="w-4 h-4" />
-                                    Plätze{seats && seats.length > 0 && ` (${seats.filter((s) => s.status === "claimed").length}/${seats.length} belegt)`}
-                                </p>
-                                {detail.buyerParticipates === false && (
-                                    <p className="text-xs text-muted-foreground mb-2">Käufer nimmt nicht selbst teil.</p>
-                                )}
-                                {seatsError ? (
-                                    <p className="text-xs text-red-700">Plätze konnten nicht geladen werden.</p>
-                                ) : seats === null ? (
-                                    <p className="text-xs text-muted-foreground flex items-center gap-1.5"><Loader2 className="w-3.5 h-3.5 animate-spin" /> Lädt …</p>
-                                ) : seats.length === 0 ? (
-                                    <p className="text-xs text-muted-foreground">
-                                        {detail.status === "pending" ? "Plätze entstehen nach der Zahlung." : "Keine Plätze (Bestellung vor dem Update)."}
-                                    </p>
-                                ) : (
-                                    <ul className="divide-y divide-border rounded-lg border border-border">
-                                        {seats.map((s) => {
-                                            const st = SEAT_STATUS[s.status] || { label: s.status, cls: "bg-muted text-muted-foreground" };
-                                            const name = [s.firstName, s.lastName].filter(Boolean).join(" ");
-                                            return (
-                                                <li key={s.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2">
-                                                    <span className="w-14 shrink-0 text-xs text-muted-foreground">Platz {s.seatIndex + 1}</span>
-                                                    <span className="min-w-0 flex-1">
-                                                        <span className="block truncate font-medium">
-                                                            {name || <span className="text-muted-foreground font-normal">Ohne Namen</span>}
-                                                            {s.claimedByUserId && s.claimedByUserId === String(detail.userId) && (
-                                                                <span className="text-xs text-muted-foreground font-normal"> (Käufer)</span>
-                                                            )}
-                                                        </span>
-                                                        <span className="block truncate text-xs text-muted-foreground">
-                                                            {s.email || "Keine E-Mail"} · {s.kind === "online" ? "Online" : "Praxis"}
-                                                            {s.expiresAt && ` · bis ${fmtDate(s.expiresAt)}`}
-                                                        </span>
-                                                    </span>
-                                                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${st.cls}`}>{st.label}</span>
-                                                    {s.status === "claimed" && detail.status === "paid" && (
-                                                        <Button size="sm" variant="outline" className="shrink-0 h-7 px-2.5 text-xs"
-                                                                onClick={() => setConfirm({ kind: "reset", seat: s })}
-                                                                aria-label={`Platz ${s.seatIndex + 1} freigeben`}>
-                                                            Freigeben
-                                                        </Button>
-                                                    )}
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                )}
-                            </div>
-
-                            {detail.type === "practical" && (
-                                <div>
-                                    <div className="flex items-center justify-between mb-2">
-                                        <p className="font-semibold flex items-center gap-2">
-                                            <Users className="w-4 h-4" />
-                                            Teilnehmer ({detail.registeredParticipants}/{detail.expectedParticipants} eingetragen)
-                                        </p>
-                                        {(detail.status === "paid" || detail.status === "completed") &&
-                                            detail.registeredParticipants < detail.expectedParticipants && (
-                                            <Button size="sm" variant="outline" onClick={() => syncParticipants(detail)} disabled={syncing}>
-                                                {syncing ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5 mr-1.5" />}
-                                                Fehlende eintragen
-                                            </Button>
-                                        )}
-                                    </div>
-                                    {syncMsg && (
-                                        <p className={`text-xs rounded-lg px-3 py-2 mb-2 ${syncMsg.ok ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}`}>
-                                            {syncMsg.text}
-                                        </p>
-                                    )}
-                                    {detail.status === "pending" && (
-                                        <p className="text-xs text-muted-foreground mb-2">
-                                            Die Teilnehmer werden nach erfolgreicher Zahlung automatisch in den Kurs eingetragen.
-                                        </p>
-                                    )}
-                                    {(detail.participants || []).map((p: any) => {
-                                        const isPaid = detail.status === "paid" || detail.status === "completed";
-                                        return (
-                                            <div key={p.seatIndex} className="flex items-center justify-between text-sm py-1.5 border-b border-border last:border-0">
-                                                <span>
-                                                    {p.firstName} {p.lastName}
-                                                    {p.isBuyer && <span className="text-xs text-muted-foreground"> (Käufer)</span>}
-                                                </span>
-                                                {p.registered ? (
-                                                    <span className="inline-flex items-center gap-1 text-xs text-green-600">
-                                                        <CheckCircle className="w-3.5 h-3.5" /> Im Kurs eingetragen
-                                                    </span>
-                                                ) : isPaid ? (
-                                                    <span className="inline-flex items-center gap-1 text-xs text-red-600">
-                                                        <AlertTriangle className="w-3.5 h-3.5" /> Nicht eingetragen
-                                                    </span>
-                                                ) : (
-                                                    <span className="text-xs text-muted-foreground">Ausstehend</span>
-                                                )}
-                                            </div>
-                                        );
-                                    })}
-                                </div>
-                            )}
-
-                            {/* ── Zugang entziehen ── */}
-                            {["paid", "expired", "cancelled"].includes(detail.status) && !!detail.paidAt && !detail.accessRevokedAt && (
-                                <div className="rounded-lg border border-red-200 p-3 flex flex-wrap items-center justify-between gap-3">
-                                    <div className="min-w-0 flex-1">
-                                        <p className="font-semibold">Zugang entziehen</p>
-                                        <p className="text-xs text-muted-foreground">Alle Plätze und Einladungen ungültig, Online-Zugänge beendet, Teilnehmer storniert. Zum Beispiel nach einer Erstattung in Stripe.</p>
-                                    </div>
-                                    <Button size="sm" variant="outline" className="text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
-                                            onClick={() => setConfirm({ kind: "revoke" })}>
-                                        Zugang entziehen
-                                    </Button>
-                                </div>
-                            )}
-                        </div>
-                    </DialogContent>
-                </Dialog>
-            )}
+            {/* ── Szczegóły zamówienia: panel z prawej ── */}
+            <AdmSheet open={!!openNr && (!!detail || notFound)} onClose={closeSheet} size="l"
+                title={detail ? `Bestellung #${detail.orderNumber}` : "Bestellung"}
+                sub={detail ? `${buyerName(detail)} · ${fmtDateTime(detail.createdAt)}` : undefined}
+                aside={detail ? <St s={detail.status} /> : undefined}
+                footer={<>
+                    {detail && isPaid(detail) && (
+                        <button type="button" className="adm-btn o" onClick={() => resendConfirmation(detail)} disabled={resending} aria-busy={resending || undefined}>
+                            {resending ? <Loader2 className="ao-spin" /> : <Mail />}{detail.confirmationEmailSentAt ? "Kursdetails erneut senden" : "Kursdetails senden"}
+                        </button>
+                    )}
+                    <button type="button" className="adm-btn o" onClick={closeSheet}>Schließen</button>
+                </>}>
+                {notFound && !detail ? <p className="adm-sh-note">Bestellung #{openNr} wurde nicht gefunden.</p> : detail && <OrderBody
+                    o={detail} seats={seats} seatsError={seatsError} updating={updating} syncing={syncing} syncMsg={syncMsg} resendMsg={resendMsg} actionMsg={actionMsg}
+                    onStatus={v => updateStatus(detail, v)} onSync={() => syncParticipants(detail)} onConfirm={setConfirm}
+                    onUser={() => navigate(`/admin?benutzer=${detail.userId}#users`)} />}
+            </AdmSheet>
 
             <AlertDialog open={!!confirm} onOpenChange={(o) => { if (!o && !acting) setConfirm(null); }}>
                 <AlertDialogContent>
@@ -601,7 +355,7 @@ const AdminOrders = () => {
                         <AlertDialogAction
                             onClick={(e) => { e.preventDefault(); runConfirmed(); }}
                             disabled={acting}
-                            className="bg-red-600 hover:bg-red-500 text-white">
+                            className="bg-destructive text-destructive-foreground">
                             {acting && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
                             {confirm?.kind === "reset" ? "Platz freigeben" : "Zugang entziehen"}
                         </AlertDialogAction>
@@ -611,5 +365,141 @@ const AdminOrders = () => {
         </div>
     );
 };
+
+type Msg = { ok: boolean; text: string } | null;
+function OrderBody({ o, seats, seatsError, updating, syncing, syncMsg, resendMsg, actionMsg, onStatus, onSync, onConfirm, onUser }: {
+    o: any; seats: Seat[] | null; seatsError: boolean; updating: boolean; syncing: boolean; syncMsg: Msg; resendMsg: Msg; actionMsg: Msg;
+    onStatus: (s: string) => void; onSync: () => void; onConfirm: (c: { kind: "revoke" } | { kind: "reset"; seat: Seat }) => void; onUser: () => void;
+}) {
+    const ci = o.customerInfo || {};
+    const paid = isPaid(o);
+    const pcd = o.practicalCourseDetails;
+    const ba = o.billingAddressDifferent ? o.billingAddress : null;
+    const addr = [ci.address, [ci.postalCode, ci.city].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    const claimed = seats ? seats.filter(s => s.status === "claimed").length : 0;
+
+    return <>
+        {actionMsg && <p className={`adm-sh-msg ${actionMsg.ok ? "ok" : "bad"}`} role="status">{actionMsg.text}</p>}
+
+        <SheetSection title="Zahlung">
+            <div className="ao-pay">
+                <div className="ao-pay-sum"><small>Betrag</small><b>{fmtEur(o.totalAmount || o.total || 0)}</b></div>
+                <div className="adm-f ao-pay-st">
+                    <label htmlFor="ao-status">Status</label>
+                    <Select value={EDITABLE_STATUS.includes(o.status) ? o.status : undefined} onValueChange={onStatus} disabled={updating}>
+                        <SelectTrigger id="ao-status"><SelectValue placeholder={STATUS_LABELS[o.status] || o.status} /></SelectTrigger>
+                        <SelectContent>{EDITABLE_STATUS.map(v => <SelectItem key={v} value={v}>{STATUS_LABELS[v]}</SelectItem>)}</SelectContent>
+                    </Select>
+                </div>
+            </div>
+            <KV rows={[
+                ["Bestellt am", fmtDateTime(o.createdAt)],
+                ["Bezahlt am", o.paidAt ? fmtDateTime(o.paidAt) : ""],
+                ...(o.paymentFailedAt && !paid ? [["Zahlung fehlgeschlagen", fmtDateTime(o.paymentFailedAt)] as [string, string]] : []),
+                ...(o.invoiceNumber ? [["Rechnung", <>{o.invoiceNumber}{o.invoiceCreatedAt && <span className="ao-mute"> · {fmtDate(o.invoiceCreatedAt)}</span>}</>] as [string, JSX.Element]] : []),
+                ...(o.expiresAt ? [["Online-Zugang bis", fmtDate(o.expiresAt)] as [string, string]] : []),
+                ...(o.accessRevokedAt ? [["Zugang entzogen", `${fmtDateTime(o.accessRevokedAt)}${o.accessRevokedBy ? ` · ${o.accessRevokedBy}` : ""}`] as [string, string]] : []),
+            ]} />
+        </SheetSection>
+
+        <SheetSection title="Kunde" action={o.userId && <button type="button" className="adm-btn q s" onClick={onUser}><UserIcon />Benutzerkonto</button>}>
+            <KV rows={[
+                ["Vorname", ci.firstName],
+                ["Nachname", ci.lastName],
+                ["E-Mail", (o.userEmail || ci.email) && <a href={`mailto:${o.userEmail || ci.email}`}>{o.userEmail || ci.email}</a>],
+                ["Telefon", ci.phone && <a href={`tel:${String(ci.phone).replace(/\s+/g, "")}`}>{ci.phone}</a>],
+                ["Adresse", addr],
+                ["Sprache", LANG_LABEL[o.language] || o.language],
+            ]} />
+        </SheetSection>
+
+        {ba && <SheetSection title="Rechnungsadresse">
+            <KV rows={[
+                ...(ba.isCompany ? [["Firma", ba.company] as [string, string]] : []),
+                [ba.isCompany ? "Ansprechpartner" : "Name", ba.name],
+                ...(ba.vatId ? [["USt-IdNr.", ba.vatId] as [string, string]] : []),
+                ["Adresse", [ba.address, [ba.postalCode, ba.city].filter(Boolean).join(" ")].filter(Boolean).join(", ")],
+            ]} />
+        </SheetSection>}
+
+        {o.items?.length > 0 && <SheetSection title="Positionen" flush>
+            <ul className="adm-sh-list">
+                {o.items.map((it: any, i: number) => {
+                    const qty = it.quantity || 1;
+                    return <li key={i}>
+                        <span className="adm-sh-li-t"><b>{it.name || it.courseName}</b>{qty > 1 && <small>{qty} × {fmtEur(it.price || 0)}</small>}</span>
+                        <span className="adm-sh-li-v">{fmtEur((it.price || 0) * qty)}</span>
+                    </li>;
+                })}
+            </ul>
+            <div className="adm-sh-sum"><span>Summe</span><b>{fmtEur(o.totalAmount || o.total || 0)}</b></div>
+        </SheetSection>}
+
+        {o.type === "practical" && pcd && <SheetSection title="Termin">
+            <KV rows={[
+                ["Ort", <>{pcd.locationName}{pcd.locationAddress && <span className="ao-mute"> · {pcd.locationAddress}</span>}</>],
+                ["Datum", `${fmtDate(pcd.startDate)}${pcd.endDate && pcd.endDate !== pcd.startDate ? ` – ${fmtDate(pcd.endDate)}` : ""}`],
+                ["Uhrzeit", pcd.time],
+            ]} />
+        </SheetSection>}
+
+        <SheetSection flush title={<>Plätze{seats && seats.length > 0 && <span className="ao-mute"> · {claimed} von {seats.length} belegt</span>}</>}>
+            {o.buyerParticipates === false && <p className="adm-sh-note ao-pad">Der Käufer nimmt nicht selbst teil.</p>}
+            {seatsError ? <p className="adm-sh-msg bad ao-pad">Plätze konnten nicht geladen werden.</p>
+                : seats === null ? <p className="adm-sh-note ao-pad"><Loader2 className="ao-spin" /> Lädt …</p>
+                : seats.length === 0 ? <p className="adm-sh-note ao-pad">{o.status === "pending" ? "Plätze entstehen nach der Zahlung." : "Keine Plätze (Bestellung vor dem Update)."}</p>
+                : <ul className="adm-sh-list">
+                    {seats.map(s => {
+                        const st = SEAT_STATUS[s.status] || { label: s.status, tone: "none" };
+                        const name = [s.firstName, s.lastName].filter(Boolean).join(" ");
+                        return <li key={s.id}>
+                            <span className="ao-seat">Platz {s.seatIndex + 1}</span>
+                            <span className="adm-sh-li-t">
+                                <b>{name || <span className="ao-mute">Ohne Namen</span>}{s.claimedByUserId && s.claimedByUserId === String(o.userId) && <span className="ao-mute"> (Käufer)</span>}</b>
+                                <small>{s.email || "Keine E-Mail"} · {s.kind === "online" ? "Online" : "Praxis"}{s.expiresAt && ` · bis ${fmtDate(s.expiresAt)}`}</small>
+                            </span>
+                            <span className={`adm-st ${st.tone}`}>{st.label}</span>
+                            {s.status === "claimed" && o.status === "paid" && (
+                                <button type="button" className="adm-btn o s" onClick={() => onConfirm({ kind: "reset", seat: s })} aria-label={`Platz ${s.seatIndex + 1} freigeben`}>Freigeben</button>
+                            )}
+                        </li>;
+                    })}
+                </ul>}
+        </SheetSection>
+
+        {o.type === "practical" && <SheetSection flush
+            title={<>Teilnehmerliste<span className="ao-mute"> · {o.registeredParticipants ?? 0} von {o.expectedParticipants ?? 0} eingetragen</span></>}
+            action={paid && (o.registeredParticipants ?? 0) < (o.expectedParticipants ?? 0) && (
+                <button type="button" className="adm-btn o s" onClick={onSync} disabled={syncing} aria-busy={syncing || undefined}>
+                    {syncing ? <Loader2 className="ao-spin" /> : <RefreshCw />}Fehlende eintragen
+                </button>
+            )}>
+            {syncMsg && <p className={`adm-sh-msg ao-pad ${syncMsg.ok ? "ok" : "bad"}`}>{syncMsg.text}</p>}
+            {o.status === "pending" && <p className="adm-sh-note ao-pad">Die Teilnehmer werden nach erfolgreicher Zahlung automatisch in den Kurs eingetragen.</p>}
+            {(o.participants || []).length > 0 && <ul className="adm-sh-list">
+                {(o.participants || []).map((p: any) => <li key={p.seatIndex}>
+                    <span className="adm-sh-li-t"><b>{[p.firstName, p.lastName].filter(Boolean).join(" ") || p.name}{p.isBuyer && <span className="ao-mute"> (Käufer)</span>}</b></span>
+                    {p.registered ? <span className="adm-st">Eingetragen</span>
+                        : paid ? <span className="adm-st bad">Nicht eingetragen</span>
+                        : <span className="adm-st none">Ausstehend</span>}
+                </li>)}
+            </ul>}
+        </SheetSection>}
+
+        {paid && <SheetSection title="Kursdetails per E-Mail">
+            {o.confirmationEmailSentAt ? <p className="adm-sh-note">An den Kunden gesendet am <b className="ao-ink">{fmtDateTime(o.confirmationEmailSentAt)}</b> (Termin, Uhrzeit, Anfahrt oder Online-Zugang).</p>
+                : o.confirmationEmailError ? <p className="adm-sh-msg bad">Fehlgeschlagen: {o.confirmationEmailError}</p>
+                : <p className="adm-sh-note">Keine Angabe (Bestellung vor dem Update).</p>}
+            {resendMsg && <p className={`adm-sh-msg ${resendMsg.ok ? "ok" : "bad"}`} role="status">{resendMsg.text}</p>}
+        </SheetSection>}
+
+        {["paid", "expired", "cancelled"].includes(o.status) && !!o.paidAt && !o.accessRevokedAt && <SheetSection title="Zugang entziehen">
+            <div className="ao-danger">
+                <p className="adm-sh-note">Alle Plätze und Einladungen werden ungültig, Online-Zugänge enden, Teilnehmer werden storniert. Zum Beispiel nach einer Erstattung in Stripe.</p>
+                <button type="button" className="adm-btn d" onClick={() => onConfirm({ kind: "revoke" })}>Zugang entziehen</button>
+            </div>
+        </SheetSection>}
+    </>;
+}
 
 export default AdminOrders;

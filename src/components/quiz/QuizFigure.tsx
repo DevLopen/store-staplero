@@ -1,7 +1,7 @@
 import type { QuizFigure as QuizFigureKey } from "@/seo/staplerQuiz.seo";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { FIGURE_TEXT } from "@/i18n/staplerQuiz.i18n";
-import plaketteImage from "@/assets/quiz-plakette.jpg";
+import plaketteImage from "@/assets/quiz-plakette.webp";
 import rampeImage from "@/assets/quiz-rampe.jpg";
 
 // Rysunki przeniesione z quizu klienta; kolory z motywu strony (foreground / primary / border).

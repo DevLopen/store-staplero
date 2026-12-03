@@ -1,0 +1,103 @@
+/* Panel z prawej (AdmSheet.tsx): plan szkła nad treścią, jak panel terminu w Standorte & Termine.
+   Szkło 14 px, sekcje = biały materiał 10 px, kontrolki 6 px. Wjazd 260 ms z prawej, wyjazd 180 ms; bez ruchu przy prefers-reduced-motion. */
+.adm-sh-scrim { position: fixed; inset: 0; z-index: 50; background: rgba(29, 37, 54, .16); }
+.adm-sh-scrim[data-state="open"] { animation: adm-sh-fade var(--t-mid) var(--ease); }
+.adm-sh-scrim[data-state="closed"] { animation: adm-sh-fade 160ms ease-in reverse forwards; }
+
+body.adm-theme [role="dialog"].adm-sh { position: fixed; z-index: 50; top: 10px; right: 10px; bottom: 10px; width: min(var(--sh-w), calc(100vw - 20px));
+  display: flex; flex-direction: column; overflow: hidden; padding: 0; gap: 0; border-radius: 14px !important; color: var(--ink);
+  background: var(--glass-sheen), var(--glass-strong) !important; -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: var(--sh-pop) !important; outline: none; }
+.adm-sh.m { --sh-w: 600px; } .adm-sh.l { --sh-w: 760px; } .adm-sh.xl { --sh-w: 1040px; }
+.adm-sh[data-state="open"] { animation: adm-sh-in 260ms var(--ease); }
+.adm-sh[data-state="closed"] { animation: adm-sh-out 180ms ease-in forwards; }
+@keyframes adm-sh-in { from { transform: translateX(32px); opacity: 0; } }
+@keyframes adm-sh-out { to { transform: translateX(32px); opacity: 0; } }
+@keyframes adm-sh-fade { from { opacity: 0; } }
+
+/* nagłówek: tytuł 17, podtytuł 13, status, zamknięcie */
+.adm-sh-hd { display: flex; align-items: center; gap: var(--s3); padding: 14px 12px 14px var(--s5); border-bottom: 1px solid var(--line); flex: none; min-height: 68px; }
+.adm-sh-lead { flex: none; display: grid; }
+.adm-sh-t { min-width: 0; flex: 1; }
+body.adm-theme .adm-sh-t h2 { margin: 0; font-size: var(--fs-title) !important; line-height: 24px; font-weight: 650 !important; letter-spacing: -.018em !important;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-sh-t p { margin: 1px 0 0; font-size: 13px; line-height: 18px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-sh-aside { flex: none; display: flex; align-items: center; gap: var(--s2); }
+.adm-sh-x { flex: none; width: 34px; height: 34px; border: 0; border-radius: 6px; background: none; display: grid; place-items: center; color: var(--ink-2); cursor: pointer;
+  transition: background var(--t-fast), color var(--t-fast); }
+.adm-sh-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.adm-sh-x:hover { background: var(--hover); color: var(--ink); } .adm-sh-x:active { background: var(--press); }
+
+/* treść: przewijana, sekcje co 20 px */
+.adm-sh-bd { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s5); display: grid; gap: var(--s5); align-content: start; }
+.adm-sh-sec { display: grid; gap: var(--s2); min-width: 0; }
+.adm-sh-sec-hd { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-height: 28px; padding: 0 2px; }
+body.adm-theme .adm-sh-sec-hd h3 { margin: 0; font-size: 13px !important; line-height: 18px; font-weight: 600 !important; color: var(--ink-2); letter-spacing: 0 !important; }
+.adm-sh-box { background: var(--mat); border-radius: 10px; box-shadow: var(--sh-card); padding: var(--s4); min-width: 0; }
+.adm-sh-box.flush { padding: 0; }
+.adm-sh-note { margin: 0; font-size: 13px; line-height: 19px; color: var(--mute); }
+.adm-sh-msg { margin: 0; font-size: 13px; line-height: 19px; }
+.adm-sh-msg.ok { color: var(--ok); } .adm-sh-msg.bad { color: var(--bad); }
+
+/* etykieta: wartość */
+.adm-kv { margin: 0; display: grid; }
+.adm-kv > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--s3); padding: 9px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.adm-kv > div:first-child { border-top: 0; padding-top: 0; } .adm-kv > div:last-child { padding-bottom: 0; }
+.adm-kv dt { font-size: 13px; color: var(--mute); }
+.adm-kv dd { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink); min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.adm-kv dd a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
+.adm-kv dd a:hover { text-decoration-color: var(--ink); }
+.adm-kv-none { color: #8A91A0; }
+
+/* listy w panelu (pozycje, miejsca, zamówienia użytkownika) */
+.adm-sh-list { list-style: none; margin: 0; padding: 0; }
+.adm-sh-list > li { display: flex; align-items: center; gap: var(--s3); min-height: 52px; padding: 8px var(--s4); border-top: 1px solid var(--line); }
+.adm-sh-list > li:first-child { border-top: 0; }
+.adm-sh-li-t { min-width: 0; flex: 1; display: grid; gap: 1px; }
+.adm-sh-li-t b { font-size: 14px; font-weight: 600; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-sh-li-t small { font-size: 12.5px; line-height: 17px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.adm-sh-li-v { flex: none; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.adm-sh-li-v small { display: block; font-size: 12px; font-weight: 400; color: var(--mute); }
+button.adm-sh-li { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--s3); width: 100%; cursor: pointer; border-radius: 8px; padding: 0; }
+.adm-sh-list > li:has(> button.adm-sh-li) { padding: 0; }
+.adm-sh-list > li > button.adm-sh-li { min-height: 52px; padding: 8px var(--s4); border-radius: 0; transition: background var(--t-fast); }
+.adm-sh-list > li > button.adm-sh-li:hover { background: rgba(29, 37, 54, .035); }
+.adm-sh-list > li > button.adm-sh-li:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.adm-sh-go { width: 16px; height: 16px; flex: none; color: #A0A6B2; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.adm-sh-sum { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); padding: 12px var(--s4); border-top: 1px solid var(--line); font-size: 14px; }
+.adm-sh-sum b { font-size: 17px; font-weight: 680; letter-spacing: -.018em; font-variant-numeric: tabular-nums; }
+
+/* formularz w panelu: siatka 2 kolumn */
+.adm-sh-fg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+.adm-sh-fg > .w { grid-column: 1 / -1; }
+.adm-sh-fg .adm-f > small.err { color: var(--bad); }
+
+/* stopka: stan po lewej, akcje po prawej; przyklejona */
+.adm-sh-ft { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: 12px var(--s5);
+  border-top: 1px solid var(--line); background: rgba(255, 255, 255, .55); }
+.adm-sh-state { min-width: 0; }
+body.adm-theme .adm-sh-state .adm-st { color: var(--mute) !important; font-size: 12.5px !important; }
+.adm-sh-acts { display: flex; align-items: center; gap: var(--s2); margin-left: auto; }
+
+/* przy otwartym panelu na telefonie pasek kart znika (panel jest pełnoekranowy) */
+body:has(.adm-sh) .adm-tabbar { visibility: hidden; }
+
+@media (max-width: 680px) {
+  body.adm-theme [role="dialog"].adm-sh { inset: 0; width: 100%; border-radius: 0 !important; background: #F7F8FA !important; }
+  .adm-sh[data-state="open"] { animation-name: adm-sh-in-m; } .adm-sh[data-state="closed"] { animation-name: adm-sh-out-m; }
+  .adm-sh-hd { padding: calc(8px + env(safe-area-inset-top)) 6px 8px var(--s4); min-height: 60px; }
+  .adm-sh-x { width: 44px; height: 44px; }
+  .adm-sh-bd { padding: var(--s4) 12px var(--s6); gap: var(--s4); }
+  .adm-sh-box { padding: 14px; }
+  .adm-kv > div { grid-template-columns: 108px minmax(0, 1fr); gap: 10px; }
+  .adm-sh-fg { grid-template-columns: minmax(0, 1fr); }
+  .adm-sh-list > li, .adm-sh-list > li > button.adm-sh-li { padding-left: 14px; padding-right: 14px; }
+  .adm-sh-ft { padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); flex-wrap: wrap; }
+  .adm-sh-state:empty { display: none; }
+  .adm-sh-acts { flex: 1; } .adm-sh-acts > .adm-btn { flex: 1; height: 44px; }
+}
+@keyframes adm-sh-in-m { from { transform: translateY(24px); opacity: 0; } }
+@keyframes adm-sh-out-m { to { transform: translateY(24px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .adm-sh, .adm-sh-scrim { animation: none !important; } }
+.adm-sh .ao-ink { color: var(--ink); font-weight: 600; }
+/* panele Standorte & Termine (AdminPlaces) w AdmSheet: przewija i odsuwa .adm-sh-bd */
+.adm-sh-bd > .ap-in-sheet { padding: 0; overflow: visible; flex: none; }

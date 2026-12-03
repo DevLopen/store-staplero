@@ -125,3 +125,7 @@
   .ib-rows { max-height: none; }
   .ib-seg button { font-size: 12px; }
 }
+/* Schreibstil w panelu z prawej (AdmSheet) */
+body.adm-theme .adm-f textarea.ib-style-in { min-height: 260px; }
+.ib-hist-s { display: grid; gap: var(--s3); }
+.ib-hist-a { display: flex; flex-wrap: wrap; gap: var(--s2); }

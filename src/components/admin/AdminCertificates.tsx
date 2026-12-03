@@ -1,3 +1,4 @@
+import { useSearchHandoff } from "@/pages/admin/adminUi";
 import { Avatar, Tile } from "@/pages/admin/adminUi";
 import { useState, useEffect, useCallback } from "react";
 import {
@@ -41,6 +42,7 @@ const AdminCertificates = () => {
     const [stats, setStats] = useState<Stats | null>(null);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState("");
+    useSearchHandoff("certificates", setSearch);
     const [typeFilter, setTypeFilter] = useState<"" | "online" | "practical">("");
     const [revokedFilter, setRevokedFilter] = useState<"" | "false" | "true">("");
     const [page, setPage] = useState(1);

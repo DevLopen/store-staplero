@@ -1,7 +1,10 @@
-import { Avatar, Tile } from "@/pages/admin/adminUi";
 import { adminBanks, adminLearningCourses } from "@/learning/api";
-import { applyDateSelection, dateKey } from "@/pages/admin/productDates";
-import { useEffect, useState, useCallback } from "react";
+import { dateKey } from "@/pages/admin/productDates";
+import ProductTermine from "@/pages/admin/ProductTermine";
+import { useEffect, useState, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
+import { ADM_NEW } from "@/pages/admin/AdminShell";
+import "@/pages/admin/admin-products.css";
 import {
   DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors, DragEndEvent,
 } from "@dnd-kit/core";
@@ -10,18 +13,12 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
-  Plus, Edit, Trash2, Save, Loader2, ImagePlus, X, Star, StarOff,
-  BookOpen, Forklift, RefreshCw, BellRing, Check as CheckIcon, Mail, Send, GripVertical,
+  Plus, Trash2, Loader2, ImagePlus, Image as ImageIcon, Star, MonitorPlay, Forklift, RefreshCw, Send, GripVertical, ChevronLeft, ChevronRight,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { apiUpload } from "@/api/http";
@@ -36,6 +33,11 @@ import {
 import { useConfirm, confirmDelete } from "@/components/ConfirmDialog";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
+/** Kwota po niemiecku: „349 €”, „279,99 €” (grosze tylko wtedy, gdy są) */
+const eur = (v: number) => new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR", minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 }).format(v);
+const typing = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+const overlayOpen = () => !!document.querySelector('[role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"]');
 
 const LANGS: { code: keyof LocalizedText; label: string }[] = [
   { code: "de", label: "Deutsch" },
@@ -130,20 +132,21 @@ function SortableProduct({ id, children }: { id: string; children: (handle: Reac
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   const handle = (
     <button
+      type="button"
       {...attributes}
       {...listeners}
-      className="touch-none cursor-grab active:cursor-grabbing p-1 -ml-1 text-muted-foreground hover:text-foreground"
-      title="Ziehen, um die Reihenfolge zu ändern"
+      className="pr-tool pr-grip"
+      title="Ziehen, um die Reihenfolge im Shop zu ändern"
       aria-label="Reihenfolge ändern"
     >
-      <GripVertical className="w-4 h-4" />
+      <GripVertical />
     </button>
   );
   return (
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={isDragging ? "relative z-10 opacity-70" : undefined}
+      className={isDragging ? "pr-slot is-drag" : "pr-slot"}
     >
       {children(handle)}
     </div>
@@ -155,8 +158,6 @@ const AdminProducts = () => {
   const confirm = useConfirm();
 
   const [products, setProducts] = useState<Product[]>([]);
-  // wybór terminów w produkcie: tylko zmiany użytkownika (klucz miejsce|termin → w produkcie tak/nie)
-  const [dateSel, setDateSel] = useState<Record<string, boolean>>({});
   const [loading, setLoading] = useState(true);
   const [locations, setLocations] = useState<LocationOption[]>([]);
   const [courses, setCourses] = useState<CourseOption[]>([]);
@@ -172,6 +173,15 @@ const AdminProducts = () => {
   const [activeLang, setActiveLang] = useState<keyof LocalizedText>("de");
   const [isSaving, setIsSaving] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  // edycja = pełny widok w sekcji (isDialogOpen zostaje jako nazwa stanu, logika zapisu bez zmian)
+  const [tried, setTried] = useState(false);
+  const [imgOk, setImgOk] = useState("");   // adres obrazka, który się nie wczytał (podgląd pokazuje wtedy symbol)
+  const snapshot = useRef("");
+  const listScroll = useRef(0);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [crumb, setCrumb] = useState<HTMLElement | null>(null);
+  useEffect(() => { setSlot(document.getElementById("adm-actions")); setCrumb(document.getElementById("adm-crumb")); }, []);
+  const dirty = isDialogOpen && JSON.stringify(form) !== snapshot.current;
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -212,11 +222,15 @@ const AdminProducts = () => {
 
   useEffect(() => { loadProducts(); }, [loadProducts]);
 
-  useEffect(() => {
+  const loadLocations = useCallback(() => {
     fetch(`${API_URL}/locations`)
       .then((res) => res.json())
       .then((data) => setLocations(Array.isArray(data) ? data : []))
       .catch(() => setLocations([]));
+  }, []);
+
+  useEffect(() => {
+    loadLocations();
 
     // Online-Kurse (alt und neu) und Fragenkataloge: alle geben nach Zahlung Zugang über UserCourse (courseId)
     Promise.all([
@@ -279,20 +293,25 @@ const AdminProducts = () => {
     }
   };
 
-  const openCreateDialog = () => {
-    setDateSel({});
-    setEditingId(null);
-    setForm(emptyForm());
+  const openEditor = (id: string | null, f: ProductForm) => {
+    listScroll.current = window.scrollY;
+    snapshot.current = JSON.stringify(f);
+    setEditingId(id);
+    setForm(f);
     setActiveLang("de");
+    setTried(false);
     setIsDialogOpen(true);
+    window.scrollTo({ top: 0 });
   };
-
-  const openEditDialog = (product: Product) => {
-    setDateSel({});
-    setEditingId(product._id);
-    setForm(productToForm(product));
-    setActiveLang("de");
-    setIsDialogOpen(true);
+  const openCreateDialog = () => openEditor(null, emptyForm());
+  const openEditDialog = (product: Product) => openEditor(product._id, productToForm(product));
+  const leaveEditor = () => {
+    setIsDialogOpen(false);
+    requestAnimationFrame(() => window.scrollTo({ top: listScroll.current }));
+  };
+  const closeEditor = async () => {
+    if (dirty && !(await confirm({ title: "Änderungen verwerfen?", description: "Die Änderungen an diesem Produkt wurden noch nicht gespeichert.", confirmLabel: "Verwerfen", cancelLabel: "Weiter bearbeiten" }))) return;
+    leaveEditor();
   };
 
   const updateLocalized = (
@@ -330,6 +349,7 @@ const AdminProducts = () => {
   };
 
   const handleSave = async () => {
+    setTried(true);
     if (!form.title.de && !form.title.en && !form.title.pl && !form.title.uk) {
       toast({ title: "Fehler", description: "Bitte geben Sie mindestens einen Titel ein", variant: "destructive" });
       return;
@@ -374,15 +394,23 @@ const AdminProducts = () => {
 
       if (editingId) {
         await adminUpdateProduct(editingId, payload);
-        if (form.type === "normal") await applyDateSelection(editingId, dateSel, products);
         toast({ title: "Gespeichert", description: "Produkt wurde aktualisiert" });
       } else {
-        const created = await adminCreateProduct(payload);
-        if (form.type === "normal" && created?._id) await applyDateSelection(created._id, dateSel, products);
+        const created: any = await adminCreateProduct(payload);
+        const newId = created?._id ?? created?.product?._id;
+        // neue Präsenzschulung: Editor bleibt offen, damit direkt Termine angelegt werden können
+        if (form.type === "normal" && newId) {
+          toast({ title: "Erstellt", description: "Jetzt können Sie Termine anlegen." });
+          await loadProducts();
+          snapshot.current = JSON.stringify(form);
+          setEditingId(newId);
+          setTried(false);
+          return;
+        }
         toast({ title: "Erstellt", description: "Produkt wurde erstellt" });
       }
 
-      setIsDialogOpen(false);
+      leaveEditor();
       loadProducts();
     } catch (err: any) {
       toast({ title: "Fehler", description: err.message || "Speichern fehlgeschlagen", variant: "destructive" });
@@ -396,6 +424,7 @@ const AdminProducts = () => {
     try {
       await adminDeleteProduct(product._id);
       toast({ title: "Gelöscht", description: "Produkt wurde entfernt" });
+      if (isDialogOpen) leaveEditor();
       loadProducts();
     } catch (err: any) {
       toast({ title: "Fehler", description: err.message || "Löschen fehlgeschlagen", variant: "destructive" });
@@ -411,220 +440,251 @@ const AdminProducts = () => {
     }
   };
 
-  return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div>
-          <h2 className="text-xl font-bold">Produkte (Kurse & Schulungen)</h2>
-          <p className="text-sm text-muted-foreground">
-            {products.length} Produkte insgesamt · Reihenfolge im Shop per Ziehen am Griff ändern
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={loadProducts}>
-            <RefreshCw className="w-3.5 h-3.5 mr-1.5" /> Aktualisieren
-          </Button>
-          <Button size="sm" onClick={openCreateDialog}>
-            <Plus className="w-4 h-4 mr-1.5" /> Neues Produkt
-          </Button>
-        </div>
-      </div>
+  // skróty: N = nowy produkt (lista), Esc = zamknij edycję, Strg+S = zapisz
+  const keys = useRef({ open: isDialogOpen, close: closeEditor, save: handleSave, create: openCreateDialog });
+  keys.current = { open: isDialogOpen, close: closeEditor, save: handleSave, create: openCreateDialog };
+  useEffect(() => {
+    const onNew = () => { if (!keys.current.open) keys.current.create(); };
+    const onKey = (e: KeyboardEvent) => {
+      if (!keys.current.open || overlayOpen()) return;
+      if (e.key === "Escape") {
+        if (typing(e.target)) { (e.target as HTMLElement).blur(); return; }
+        e.preventDefault(); keys.current.close();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); keys.current.save(); }
+    };
+    window.addEventListener(ADM_NEW, onNew);
+    // faza przechwytywania: lista rozwijana lub okno jest jeszcze otwarte, gdy sprawdzamy overlayOpen (Esc zamyka najpierw je)
+    window.addEventListener("keydown", onKey, true);
+    return () => { window.removeEventListener(ADM_NEW, onNew); window.removeEventListener("keydown", onKey, true); };
+  }, []);
 
-      {loading ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="w-6 h-6 animate-spin text-primary" />
-        </div>
-      ) : products.length === 0 ? (
-        <Card>
-          <CardContent className="py-16 text-center text-muted-foreground">
-            Noch keine Produkte vorhanden.
-            <div className="mt-4">
-              <Button onClick={openCreateDialog}>
-                <Plus className="w-4 h-4 mr-1.5" /> Erstes Produkt hinzufügen
-              </Button>
+  /* ── dane pochodne do kart i podglądu ── */
+  const today = new Date().toISOString().slice(0, 10);
+  const titleOf = (p: Product) => p.title.de || p.title.en || p.title.pl || p.title.uk || "(ohne Titel)";
+  const courseName = (id?: string) => courses.find((c) => c._id === id)?.title ?? "";
+  /** kommende Termine eines Produkts (wie im Shop): Termin ohne Zuordnung gilt für alle Produkte des Standorts */
+  const datesOf = (p: Product) => locations.filter((l) => p.locationIds?.includes(l._id)).flatMap((l) =>
+    (l.dates ?? []).filter((d) => (d.endDate || d.startDate) >= today && (!d.productIds?.length || d.productIds.includes(p._id))));
+  const subOf = (p: Product) => p.type === "online"
+    ? "Online-Zugang"
+    : ["Praxis", p.durationDays ? `${p.durationDays} ${p.durationDays === 1 ? "Tag" : "Tage"}` : "", locations.filter((l) => p.locationIds?.includes(l._id)).map((l) => l.city).join(", ")].filter(Boolean).join(" · ");
+  const activeCount = products.filter((p) => p.status === "active").length;
+
+  const waiting = notifyRequests.filter((r) => !r.notified);
+  const notified = notifyRequests.filter((r) => r.notified);
+  const notifyList = notifyTab === "waiting" ? waiting : notified;
+  const fmt = (d?: string) => (d ? new Date(d).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) : "");
+  const fmtShort = (d: string) => new Date(d).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+  const fmtD = (x: string) => new Date(x + "T12:00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
+
+  /* Termine der gewählten Standorte im Editor. Haken = der Kunde sieht den Termin bei diesem Produkt. */
+  const pid = editingId ?? "__new__";
+  const nameOf = (id: string) => products.find((p) => p._id === id)?.title.de ?? "";
+  const dateRows = form.type !== "normal" ? [] : locations.filter((l) => form.locationIds.includes(l._id)).flatMap((l) =>
+    (l.dates ?? []).filter((d) => (d.endDate || d.startDate) >= today).map((d) => ({ ...d, loc: l })))
+    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+  const isOn = (r: (typeof dateRows)[number]) => !r.productIds?.length || r.productIds.includes(pid);
+  /* Termin an einem Ort angelegt, den das Produkt noch nicht hatte: der Ort ist auf dem Server schon im Produkt (kein „ungespeichert“) */
+  const placeAdded = (placeId: string) => {
+    setForm((p) => (p.locationIds.includes(placeId) ? p : { ...p, locationIds: [...p.locationIds, placeId] }));
+    try {
+      const snap = JSON.parse(snapshot.current);
+      if (!snap.locationIds.includes(placeId)) { snap.locationIds = [...snap.locationIds, placeId]; snapshot.current = JSON.stringify(snap); }
+    } catch { /* leer */ }
+    loadProducts();
+  };
+  const onRows = dateRows.filter(isOn);
+
+  const pvTitle = form.title[activeLang] || form.title.de || form.title.en || form.title.pl || form.title.uk;
+  const pvShort = form.shortDescription[activeLang] || form.shortDescription.de;
+  const pvPromo = form.isPromoActive && form.promoPrice !== "" && Number(form.promoPrice) < Number(form.price);
+  const headTitle = form.title.de || form.title.en || form.title.pl || form.title.uk || (editingId ? "(ohne Titel)" : "Neues Produkt");
+  const termine = form.type === "normal" && (
+    <ProductTermine key={editingId ?? "new"} productId={editingId} name={headTitle} durationDays={Number(form.durationDays) > 0 ? Number(form.durationDays) : undefined}
+      locationIds={form.locationIds} savedLocationIds={products.find((p) => p._id === editingId)?.locationIds ?? []} products={products} onChanged={loadLocations} onPlaceAdded={placeAdded} />
+  );
+
+  /* ── lista ── */
+  const list = (
+    <div className="pr">
+      {slot && createPortal(
+        <>
+          <button type="button" className="adm-tb" onClick={() => { loadProducts(); loadNotifyRequests(); }} aria-label="Aktualisieren" title="Aktualisieren">
+            <RefreshCw className={loading ? "pr-spin" : undefined} />
+          </button>
+          <button type="button" className="adm-btn p" onClick={openCreateDialog}>
+            <Plus /> Neues Produkt <kbd className="adm-key">N</kbd>
+          </button>
+        </>, slot)}
+
+      <header className="adm-ph">
+        <h1>Produkte</h1>
+        <p>
+          {loading && !products.length ? "Wird geladen" : <>
+            <b>{products.length}</b> {products.length === 1 ? "Produkt" : "Produkte"}, davon <b>{activeCount}</b> aktiv im Shop
+            {products.length > 1 && <span className="pr-hint"> · Reihenfolge im Shop: am Griff ziehen</span>}
+          </>}
+        </p>
+      </header>
+
+      {loading && !products.length ? (
+        <div className="pr-grid" aria-busy="true" aria-label="Produkte werden geladen">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="pr-card pr-skel" aria-hidden="true">
+              <span className="adm-sk" style={{ width: 40, height: 40 }} />
+              <span className="adm-sk" style={{ width: "62%", height: 18, marginTop: 14 }} />
+              <span className="adm-sk" style={{ width: "40%", height: 13, marginTop: 8 }} />
+              <span className="adm-sk" style={{ width: "30%", height: 26, marginTop: 16 }} />
+              <span className="adm-sk" style={{ width: "100%", height: 13, marginTop: 22 }} />
             </div>
-          </CardContent>
-        </Card>
-      ) : (
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={products.map((p) => p._id)} strategy={rectSortingStrategy}>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {products.map((product, index) => (
-            <SortableProduct key={product._id} id={product._id}>
-            {(handle) => (
-            <Card className="h-full">
-              <CardContent className="p-4 flex gap-4">
-                <div className="flex flex-col items-center gap-1 shrink-0">
-                  {handle}
-                  <span className="text-xs font-semibold text-muted-foreground" title="Position im Shop">{index + 1}</span>
-                </div>
-                <Tile color={product.type === "online" ? "indigo" : "orange"} size={56}>
-                  {product.type === "online" ? <BookOpen /> : <Forklift />}
-                </Tile>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="font-semibold text-foreground truncate">
-                        {product.title.de || product.title.en || "(ohne Titel)"}
-                      </h3>
-                      <p className="text-xs text-muted-foreground">/schulungen/{product.slug}</p>
-                    </div>
-                    <button onClick={() => toggleFeatured(product)} title="Auf Startseite anzeigen">
-                      {product.featured ? (
-                        <Star className="w-4 h-4 text-primary fill-primary shrink-0" />
-                      ) : (
-                        <StarOff className="w-4 h-4 text-muted-foreground shrink-0" />
-                      )}
-                    </button>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    <Badge variant={product.status === "active" ? "default" : "secondary"}>
-                      {product.status === "active" ? "Aktiv" : "Entwurf"}
-                    </Badge>
-                    <Badge variant="outline">{product.type === "online" ? "Online" : "Praxis / Standort"}</Badge>
-                    {product.isPromoActive && <Badge className="bg-orange-500 hover:bg-orange-500">Aktion</Badge>}
-                  </div>
-
-                  <div className="flex items-baseline gap-2 mt-2">
-                    {product.isPromoActive && product.promoPrice != null && (
-                      <span className="text-sm text-muted-foreground line-through">€{product.price.toFixed(2)}</span>
-                    )}
-                    <span className="font-bold text-foreground">
-                      €{(product.isPromoActive && product.promoPrice != null ? product.promoPrice : product.price).toFixed(2)}
-                    </span>
-                    <span className="text-xs text-muted-foreground">netto</span>
-                  </div>
-
-                  <div className="flex gap-2 mt-3">
-                    <Button variant="outline" size="sm" onClick={() => openEditDialog(product)}>
-                      <Edit className="w-3.5 h-3.5 mr-1.5" /> Bearbeiten
-                    </Button>
-                    <Button variant="outline" size="sm" onClick={() => handleDelete(product)}>
-                      <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            )}
-            </SortableProduct>
           ))}
         </div>
-        </SortableContext>
+      ) : products.length === 0 ? (
+        <div className="adm-card adm-empty">
+          <span className="adm-empty-ic"><Forklift /></span>
+          <h2>Noch keine Produkte</h2>
+          <p>Ein Produkt ist eine Schulung vor Ort oder ein Online-Zugang, so wie er im Shop erscheint.</p>
+          <button type="button" className="adm-btn p" onClick={openCreateDialog}><Plus /> Erstes Produkt anlegen</button>
+        </div>
+      ) : (
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext items={products.map((p) => p._id)} strategy={rectSortingStrategy}>
+            <div className="pr-grid">
+              {products.map((product) => {
+                const promo = product.isPromoActive && product.promoPrice != null;
+                const dates = product.type === "normal" ? datesOf(product) : [];
+                const langs = [...new Set(dates.flatMap((d) => d.languages ?? []))].map((x) => x.toUpperCase());
+                const linked = product.type === "online" ? courseName(product.courseId) : product.includesOnlineAccess ? courseName(product.linkedCourseId) : "";
+                return (
+                  <SortableProduct key={product._id} id={product._id}>
+                    {(handle) => (
+                      <article className="pr-card" data-status={product.status}>
+                        <div className="pr-card-top">
+                          <span className="pr-ico" aria-hidden="true">{product.type === "online" ? <MonitorPlay /> : <Forklift />}</span>
+                          <span className="pr-tools">
+                            <button
+                              type="button" className="pr-tool" aria-pressed={product.featured}
+                              onClick={() => toggleFeatured(product)}
+                              aria-label="Auf Startseite hervorheben"
+                              title={product.featured ? "Wird auf der Startseite hervorgehoben" : "Auf Startseite hervorheben"}
+                            >
+                              <Star />
+                            </button>
+                            {handle}
+                          </span>
+                        </div>
+                        <h2 className="pr-name">
+                          <button type="button" className="pr-open" onClick={() => openEditDialog(product)}>{titleOf(product)}</button>
+                        </h2>
+                        <p className="pr-sub">{subOf(product)}</p>
+                        <p className="pr-price">
+                          <b>{eur(promo ? product.promoPrice! : product.price)}</b>
+                          {promo && <><s>{eur(product.price)}</s><span>Aktion</span></>}
+                          <span>netto, {product.priceUnit === "monthly" ? "pro Monat" : "pro Person"}</span>
+                        </p>
+                        <div className="pr-facts">
+                          <span className={`adm-st ${product.status === "active" ? "ok" : "none"}`}>{product.status === "active" ? "Aktiv im Shop" : "Entwurf, nicht sichtbar"}</span>
+                          {product.type === "normal"
+                            ? <span className="pr-fact"><b>{dates.length}</b> {dates.length === 1 ? "Termin" : "Termine"}{langs.length ? ` · ${langs.join(", ")}` : ""}{linked ? " · inkl. Online-Kurs" : ""}</span>
+                            : <span className="pr-fact" title={linked}>{linked || "Kein Kurs verknüpft"}</span>}
+                          <ChevronRight className="pr-go" aria-hidden="true" />
+                        </div>
+                      </article>
+                    )}
+                  </SortableProduct>
+                );
+              })}
+            </div>
+          </SortableContext>
         </DndContext>
       )}
 
-      {/* ── Notify requests (powiadom mnie o nowych terminach) ─────────────────── */}
-      <Card>
-        <CardContent className="p-5">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
-              <BellRing className="w-5 h-5 text-primary" />
-              <h3 className="font-semibold text-foreground">Anfragen: Benachrichtigung bei neuen Terminen</h3>
-            </div>
+      {/* ── Anfragen: Benachrichtigung bei neuen Terminen ── */}
+      <section className="adm-card pr-nf">
+        <div className="pr-nf-hd">
+          <div>
+            <h2>Anfragen: Benachrichtigung bei neuen Terminen</h2>
+            <p>Sobald Sie beim Standort einen Termin mit freien Plätzen anlegen, bekommen alle Wartenden automatisch eine E-Mail.</p>
           </div>
-          <p className="text-xs text-muted-foreground mb-4">
-            Sobald Sie beim Standort einen Termin mit freien Plätzen anlegen, bekommen alle Wartenden automatisch eine E-Mail.
+          <div className="adm-seg" role="group" aria-label="Anfragen filtern">
+            <button type="button" aria-pressed={notifyTab === "waiting"} onClick={() => setNotifyTab("waiting")}>Wartet<span className="n">{waiting.length}</span></button>
+            <button type="button" aria-pressed={notifyTab === "notified"} onClick={() => setNotifyTab("notified")}>Benachrichtigt<span className="n">{notified.length}</span></button>
+          </div>
+        </div>
+        {notifyLoading && !notifyRequests.length ? (
+          <div className="pr-nf-list" aria-busy="true">
+            {[0, 1].map((i) => <div key={i} className="pr-nf-row"><span className="adm-sk" style={{ width: "70%", height: 14 }} /><span className="adm-sk" style={{ width: "50%", height: 13 }} /><span /></div>)}
+          </div>
+        ) : notifyList.length === 0 ? (
+          <p className="pr-nf-none">
+            <span className="adm-st none">{notifyTab === "waiting" ? "Niemand wartet gerade auf einen Termin" : "Noch niemand benachrichtigt"}</span>
           </p>
+        ) : (
+          <div className="pr-nf-list">
+            {notifyList.map((r) => (
+              <div key={r._id} className="pr-nf-row">
+                <div className="pr-nf-who">
+                  <b>{r.email}</b>
+                  <span>{r.productTitle} · {r.locationCity || "alle Standorte"}</span>
+                </div>
+                <div className="pr-nf-when">
+                  {r.notified ? (
+                    <span className="adm-st ok">
+                      {r.notifiedManually ? "Manuell erledigt" : "E-Mail gesendet"}{r.notifiedAt ? ` am ${fmt(r.notifiedAt)}` : ""}
+                      {r.notifiedDates?.length ? ` · ${r.notifiedDates.map((d) => `${d.locationCity} ${fmtShort(d.startDate)}`).join(", ")}` : ""}
+                    </span>
+                  ) : <span>Wartet seit {fmt(r.createdAt)}</span>}
+                  {!r.notified && r.lastError && <span className="pr-nf-err" title={r.lastError}>Versand fehlgeschlagen: {r.lastError}</span>}
+                </div>
+                <div className="pr-nf-act">
+                  {!r.notified && (
+                    <>
+                      <button type="button" className="adm-btn o s" onClick={() => handleSendNotifyRequest(r._id)} disabled={sendingNotifyId === r._id} aria-busy={sendingNotifyId === r._id || undefined} title="Jetzt mit aktuellen Terminen benachrichtigen">
+                        {sendingNotifyId === r._id ? <Loader2 className="pr-spin" /> : <Send />} Termine senden
+                      </button>
+                      <button type="button" className="adm-btn q s" onClick={() => handleMarkNotified(r._id)} title="Ohne E-Mail als erledigt markieren">Erledigt</button>
+                    </>
+                  )}
+                  <button type="button" className="adm-btn q s ico" onClick={() => handleDeleteNotifyRequest(r._id)} aria-label={`Anfrage von ${r.email} löschen`} title="Anfrage löschen"><Trash2 /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
 
-          {(() => {
-            const waiting = notifyRequests.filter((r) => !r.notified);
-            const notified = notifyRequests.filter((r) => r.notified);
-            const list = notifyTab === "waiting" ? waiting : notified;
-            const fmt = (d?: string) => (d ? new Date(d).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" }) : "");
-            const fmtShort = (d: string) => new Date(d).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" });
+  if (!isDialogOpen) return list;
 
-            return (
-              <>
-                <Tabs value={notifyTab} onValueChange={(v) => setNotifyTab(v as "waiting" | "notified")} className="mb-3">
-                  <TabsList>
-                    <TabsTrigger value="waiting">Wartet ({waiting.length})</TabsTrigger>
-                    <TabsTrigger value="notified">Benachrichtigt ({notified.length})</TabsTrigger>
-                  </TabsList>
-                </Tabs>
+  /* ── edycja: pełny widok z sekcjami i podglądem (zapis bez zmian: handleSave) ── */
+  const invalid = (bad: boolean) => (tried && bad ? true : undefined);
+  return (
+    <div className="pr pr-editor">
+      {crumb && createPortal(<><ChevronRight aria-hidden="true" /><span>{headTitle}</span></>, crumb)}
+      {slot && createPortal(
+        <>
+          {dirty && <span className="adm-st none pr-dirty">Nicht gespeichert</span>}
+          <button type="button" className="adm-btn q pr-cancel" onClick={closeEditor}>Abbrechen <kbd className="adm-key">Esc</kbd></button>
+          <button type="button" className="adm-btn p" onClick={handleSave} disabled={isSaving} aria-busy={isSaving || undefined}>
+            {isSaving && <Loader2 className="pr-spin" />} Speichern
+          </button>
+        </>, slot)}
 
-                {notifyLoading ? (
-                  <div className="flex justify-center py-6">
-                    <Loader2 className="w-5 h-5 animate-spin text-primary" />
-                  </div>
-                ) : list.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    {notifyTab === "waiting" ? "Niemand wartet gerade auf einen Termin." : "Noch niemand benachrichtigt."}
-                  </p>
-                ) : (
-                  <div className="space-y-2 max-h-96 overflow-y-auto">
-                    {list.map((r) => (
-                      <div key={r._id} className="flex items-center justify-between gap-3 p-3 rounded-lg border border-border text-sm">
-                        <div className="flex items-start gap-2 min-w-0">
-                          <Mail className="w-3.5 h-3.5 text-muted-foreground shrink-0 mt-1" />
-                          <div className="min-w-0">
-                            <p className="font-medium text-foreground truncate">{r.email}</p>
-                            <p className="text-xs text-muted-foreground truncate">
-                              {r.productTitle} · {r.locationCity || "alle Standorte"}
-                            </p>
-                            {r.notified ? (
-                              <p className="text-xs text-green-700 mt-0.5">
-                                {r.notifiedManually
-                                  ? `Manuell erledigt${r.notifiedAt ? ` am ${fmt(r.notifiedAt)}` : ""}`
-                                  : `E-Mail gesendet${r.notifiedAt ? ` am ${fmt(r.notifiedAt)}` : ""}`}
-                                {r.notifiedDates?.length
-                                  ? ` · ${r.notifiedDates.map((d) => `${d.locationCity} ${fmtShort(d.startDate)}`).join(", ")}`
-                                  : ""}
-                              </p>
-                            ) : (
-                              <p className="text-xs text-muted-foreground mt-0.5">Wartet seit {fmt(r.createdAt)}</p>
-                            )}
-                            {!r.notified && r.lastError && (
-                              <p className="text-xs text-destructive mt-0.5 truncate" title={r.lastError}>
-                                Versand fehlgeschlagen: {r.lastError}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          {!r.notified && (
-                            <>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleSendNotifyRequest(r._id)}
-                                disabled={sendingNotifyId === r._id}
-                                title="Jetzt mit aktuellen Terminen benachrichtigen"
-                              >
-                                {sendingNotifyId === r._id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-                              </Button>
-                              <Button variant="outline" size="sm" onClick={() => handleMarkNotified(r._id)} title="Ohne E-Mail als erledigt markieren">
-                                <CheckIcon className="w-3.5 h-3.5" />
-                              </Button>
-                            </>
-                          )}
-                          <Button variant="outline" size="sm" onClick={() => handleDeleteNotifyRequest(r._id)} title="Löschen">
-                            <Trash2 className="w-3.5 h-3.5 text-destructive" />
-                          </Button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </>
-            );
-          })()}
-        </CardContent>
-      </Card>
+      <header className="adm-ph">
+        <button type="button" className="adm-back" onClick={closeEditor}><ChevronLeft aria-hidden="true" />Produkte</button>
+        <h1>{headTitle}</h1>
+        <p>{form.slug ? `/schulungen/${form.slug}` : "Die Adresse entsteht beim Speichern aus dem Titel"}</p>
+      </header>
 
-      {/* ── Create / Edit Dialog ─────────────────────────────────────────────── */}
-      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="adm-sheet max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>{editingId ? "Produkt bearbeiten" : "Neues Produkt"}</DialogTitle>
-          </DialogHeader>
-
-          <div className="space-y-6">
-            {/* Type & basic fields */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label>Produkttyp *</Label>
+      <div className="pr-edit">
+        <div className="pr-col">
+          {editingId && termine}
+          <section className="adm-card pr-sec">
+            <h2>Grunddaten</h2>
+            <div className="pr-fg">
+              <div className="adm-f">
+                <Label>Produkttyp</Label>
                 <Select value={form.type} onValueChange={(v: string) => setForm((p) => ({ ...p, type: v as ProductType }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
@@ -633,111 +693,69 @@ const AdminProducts = () => {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label>URL-Slug (optional)</Label>
-                <Input
-                  value={form.slug}
-                  onChange={(e) => setForm((p) => ({ ...p, slug: e.target.value }))}
-                  placeholder="wird automatisch generiert"
-                />
+              <div className="adm-f">
+                <Label htmlFor="pr-slug">URL-Slug</Label>
+                <Input id="pr-slug" value={form.slug} onChange={(e) => setForm((p) => ({ ...p, slug: e.target.value }))} placeholder="wird automatisch generiert" />
+                <small>Optional, sonst aus dem Titel</small>
+              </div>
+              <div className="adm-f w">
+                <Label>Status</Label>
+                <div className="adm-seg" role="group" aria-label="Status">
+                  <button type="button" aria-pressed={form.status === "active"} onClick={() => setForm((p) => ({ ...p, status: "active" }))}>Aktiv, öffentlich sichtbar</button>
+                  <button type="button" aria-pressed={form.status === "draft"} onClick={() => setForm((p) => ({ ...p, status: "draft" }))}>Entwurf, nicht sichtbar</button>
+                </div>
               </div>
             </div>
+          </section>
 
-            {/* Localized content */}
-            <div className="space-y-3">
-              <Label>Inhalte (mehrsprachig)</Label>
-              <Tabs value={activeLang} onValueChange={(v) => setActiveLang(v as keyof LocalizedText)}>
-                <TabsList className="grid grid-cols-4 w-full max-w-md">
-                  {LANGS.map((l) => (
-                    <TabsTrigger key={l.code} value={l.code}>{l.code.toUpperCase()}</TabsTrigger>
-                  ))}
-                </TabsList>
+          <section className="adm-card pr-sec">
+            <div className="pr-sec-hd">
+              <h2>Inhalte</h2>
+              <div className="adm-seg" role="group" aria-label="Sprache der Inhalte">
                 {LANGS.map((l) => (
-                  <TabsContent key={l.code} value={l.code} className="space-y-3 pt-3">
-                    <div className="space-y-2">
-                      <Label className="text-xs text-muted-foreground">Titel ({l.label})</Label>
-                      <Input
-                        value={form.title[l.code]}
-                        onChange={(e) => updateLocalized("title", l.code, e.target.value)}
-                        placeholder="z.B. Basis-Ausbildung Frontstapler"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs text-muted-foreground">Kurzbeschreibung ({l.label})</Label>
-                      <Input
-                        value={form.shortDescription[l.code]}
-                        onChange={(e) => updateLocalized("shortDescription", l.code, e.target.value)}
-                        placeholder="Kurzer Teaser-Text für die Karte"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs text-muted-foreground">Ausführliche Beschreibung ({l.label})</Label>
-                      <Textarea
-                        rows={5}
-                        value={form.description[l.code]}
-                        onChange={(e) => updateLocalized("description", l.code, e.target.value)}
-                        placeholder="Vollständige Beschreibung für die Detailseite"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs text-muted-foreground">
-                        Vorteile / Leistungen ({l.label}) — eine Zeile pro Punkt
-                      </Label>
-                      <Textarea
-                        rows={4}
-                        value={form.benefits[l.code].join("\n")}
-                        onChange={(e) => updateBenefits(l.code, e.target.value)}
-                        placeholder={"Theorie & Praxis inklusive\nStaplerschein nach DGUV\nZertifikat inklusive"}
-                      />
-                    </div>
-                  </TabsContent>
+                  <button key={l.code} type="button" aria-pressed={activeLang === l.code} onClick={() => setActiveLang(l.code)}
+                    title={form.title[l.code] ? `${l.label}: Titel vorhanden` : `${l.label}: noch kein Titel`}>
+                    <span className="pr-lang-l">{l.label}</span><span className="pr-lang-s">{l.code.toUpperCase()}</span>
+                    <i className={`pr-fill ${form.title[l.code] ? "on" : ""}`} aria-hidden="true" />
+                  </button>
                 ))}
-              </Tabs>
-            </div>
-
-            {/* Image */}
-            <div className="space-y-2">
-              <Label>Titelbild</Label>
-              <div className="flex items-center gap-3">
-                {form.thumbnailUrl ? (
-                  <div className="relative">
-                    <img src={form.thumbnailUrl} alt="" className="w-24 h-24 object-cover rounded-xl border border-border" />
-                    <button
-                      onClick={() => setForm((p) => ({ ...p, thumbnailUrl: "" }))}
-                      className="absolute -top-2 -right-2 bg-destructive text-destructive-foreground rounded-full p-1"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </div>
-                ) : (
-                  <label className="w-24 h-24 border-2 border-dashed border-border rounded-xl flex items-center justify-center cursor-pointer hover:bg-muted/50">
-                    {isUploadingImage ? (
-                      <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-                    ) : (
-                      <ImagePlus className="w-5 h-5 text-muted-foreground" />
-                    )}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={(e) => e.target.files?.[0] && handleImageUpload(e.target.files[0])}
-                    />
-                  </label>
-                )}
               </div>
             </div>
-
-            {/* Pricing */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label>Regulärer Preis (netto, €) *</Label>
-                <Input
-                  type="number" step="0.01" min="0"
-                  value={form.price}
-                  onChange={(e) => setForm((p) => ({ ...p, price: e.target.value }))}
-                />
+            {LANGS.filter((l) => l.code === activeLang).map((l) => (
+              <div key={l.code} className="pr-fg">
+                <div className="adm-f w">
+                  <Label htmlFor="pr-title">Titel ({l.label})</Label>
+                  <Input id="pr-title" value={form.title[l.code]} onChange={(e) => updateLocalized("title", l.code, e.target.value)} placeholder="z.B. Basis-Ausbildung Frontstapler"
+                    aria-invalid={invalid(!form.title.de && !form.title.en && !form.title.pl && !form.title.uk)} />
+                </div>
+                <div className="adm-f w">
+                  <Label htmlFor="pr-short">Kurzbeschreibung ({l.label})</Label>
+                  <Input id="pr-short" value={form.shortDescription[l.code]} onChange={(e) => updateLocalized("shortDescription", l.code, e.target.value)} placeholder="Kurzer Teaser-Text für die Karte" />
+                </div>
+                <div className="adm-f w">
+                  <Label htmlFor="pr-desc">Ausführliche Beschreibung ({l.label})</Label>
+                  <Textarea id="pr-desc" rows={5} value={form.description[l.code]} onChange={(e) => updateLocalized("description", l.code, e.target.value)} placeholder="Vollständige Beschreibung für die Detailseite" />
+                </div>
+                <div className="adm-f w">
+                  <Label htmlFor="pr-ben">Vorteile / Leistungen ({l.label})</Label>
+                  <Textarea id="pr-ben" rows={4} value={form.benefits[l.code].join("\n")} onChange={(e) => updateBenefits(l.code, e.target.value)} placeholder={"Theorie & Praxis inklusive\nStaplerschein nach DGUV\nZertifikat inklusive"} />
+                  <small>Eine Zeile pro Punkt</small>
+                </div>
               </div>
-              <div className="space-y-2">
+            ))}
+          </section>
+
+          <section className="adm-card pr-sec">
+            <h2>Preis</h2>
+            <div className="pr-fg">
+              <div className="adm-f">
+                <Label htmlFor="pr-price">Regulärer Preis (netto)</Label>
+                <span className="adm-unit">
+                  <Input id="pr-price" type="number" step="0.01" min="0" inputMode="decimal" value={form.price} onChange={(e) => setForm((p) => ({ ...p, price: e.target.value }))} aria-invalid={invalid(!form.price)} />
+                  <em>€</em>
+                </span>
+              </div>
+              <div className="adm-f">
                 <Label>Abrechnung</Label>
                 <Select value={form.priceUnit} onValueChange={(v: string) => setForm((p) => ({ ...p, priceUnit: v as "person" | "monthly" }))}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -747,197 +765,157 @@ const AdminProducts = () => {
                   </SelectContent>
                 </Select>
               </div>
-              <div className="space-y-2">
-                <Label>Status</Label>
-                <Select value={form.status} onValueChange={(v: string) => setForm((p) => ({ ...p, status: v as "draft" | "active" }))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="draft">Entwurf (nicht sichtbar)</SelectItem>
-                    <SelectItem value="active">Aktiv (öffentlich sichtbar)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between p-3 border border-border rounded-xl">
-              <div>
-                <Label className="cursor-pointer">Aktionspreis aktiv</Label>
-                <p className="text-xs text-muted-foreground">Zeigt durchgestrichenen Preis + reduzierten Preis (z.B. Pakete)</p>
-              </div>
-              <Switch
-                checked={form.isPromoActive}
-                onCheckedChange={(checked) => setForm((p) => ({ ...p, isPromoActive: checked }))}
-              />
-            </div>
-            {form.isPromoActive && (
-              <div className="space-y-2">
-                <Label>Aktionspreis (netto, €) *</Label>
-                <Input
-                  type="number" step="0.01" min="0"
-                  value={form.promoPrice}
-                  onChange={(e) => setForm((p) => ({ ...p, promoPrice: e.target.value }))}
-                />
-              </div>
-            )}
-
-            <div className="flex items-center justify-between p-3 border border-border rounded-xl">
-              <div>
-                <Label className="cursor-pointer">Auf Startseite hervorheben</Label>
-                <p className="text-xs text-muted-foreground">Erscheint im Karussell auf der Startseite</p>
-              </div>
-              <Switch
-                checked={form.featured}
-                onCheckedChange={(checked) => setForm((p) => ({ ...p, featured: checked }))}
-              />
-            </div>
-
-            {/* Type-specific configuration */}
-            {form.type === "online" ? (
-              <div className="space-y-2">
-                <Label>Verknüpfter Online-Kurs (Inhalt) *</Label>
-                <Select value={form.courseId} onValueChange={(v) => setForm((p) => ({ ...p, courseId: v }))}>
-                  <SelectTrigger><SelectValue placeholder="Kurs wählen" /></SelectTrigger>
-                  <SelectContent>
-                    {courses.map((c) => (
-                      <SelectItem key={c._id} value={c._id}>{c.title}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <p className="text-xs text-muted-foreground">
-                  Der Käufer erhält nach Zahlung automatisch 30 Tage Zugang zu diesem Kurs.
-                </p>
-              </div>
-            ) : (
-              <>
-                <div className="space-y-2">
-                  <Label>Dauer der Schulung (Tage)</Label>
-                  <Input type="number" min={1} max={30} className="max-w-[160px]" value={form.durationDays} placeholder="z. B. 2"
-                    onChange={(e) => setForm((p) => ({ ...p, durationDays: e.target.value }))} />
-                  <p className="text-xs text-muted-foreground">Optional. Beim Anlegen eines Termins wird das Enddatum daraus berechnet.</p>
+              <label className="adm-tg w">
+                <span><b>Aktionspreis</b><small>Der reguläre Preis erscheint im Shop durchgestrichen, daneben der reduzierte Preis (z.B. Pakete)</small></span>
+                <Switch checked={form.isPromoActive} onCheckedChange={(checked) => setForm((p) => ({ ...p, isPromoActive: checked }))} aria-label="Aktionspreis aktiv" />
+              </label>
+              {form.isPromoActive && (
+                <div className="adm-f">
+                  <Label htmlFor="pr-promo">Aktionspreis (netto)</Label>
+                  <span className="adm-unit">
+                    <Input id="pr-promo" type="number" step="0.01" min="0" inputMode="decimal" value={form.promoPrice} onChange={(e) => setForm((p) => ({ ...p, promoPrice: e.target.value }))}
+                      aria-invalid={invalid(!form.promoPrice || Number(form.promoPrice) >= Number(form.price))} />
+                    <em>€</em>
+                  </span>
+                  <small>Muss niedriger sein als der reguläre Preis</small>
                 </div>
+              )}
+              <label className="adm-tg w">
+                <span><b>Auf Startseite hervorheben</b><small>Erscheint im Karussell auf der Startseite</small></span>
+                <Switch checked={form.featured} onCheckedChange={(checked) => setForm((p) => ({ ...p, featured: checked }))} aria-label="Auf Startseite hervorheben" />
+              </label>
+            </div>
+          </section>
 
-                <div className="space-y-2">
-                  <Label>E-Mail-Vorlage (Buchungsbestätigung)</Label>
-                  <Select value={form.emailTemplate || "auto"} onValueChange={(v) => setForm((p) => ({ ...p, emailTemplate: v === "auto" ? "" : v }))}>
-                    <SelectTrigger className="max-w-md"><SelectValue /></SelectTrigger>
+          {form.type === "online" ? (
+            <section className="adm-card pr-sec">
+              <h2>Zugang</h2>
+              <div className="pr-fg">
+                <div className="adm-f w">
+                  <Label>Verknüpfter Online-Kurs (Inhalt)</Label>
+                  <Select value={form.courseId} onValueChange={(v) => setForm((p) => ({ ...p, courseId: v }))}>
+                    <SelectTrigger aria-invalid={invalid(!form.courseId)}><SelectValue placeholder="Kurs wählen" /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="auto">Automatisch nach Kursdauer</SelectItem>
-                      {mailTemplates.map((t) => <SelectItem key={t.key} value={t.key}>{t.name}</SelectItem>)}
+                      {courses.map((c) => <SelectItem key={c._id} value={c._id}>{c.title}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                  <p className="text-xs text-muted-foreground">Texte bearbeiten unter „E-Mail-Vorlagen“. Die E-Mail geht in der Sprache, in der der Kunde gebucht hat.</p>
+                  <small>Der Käufer erhält nach Zahlung automatisch 30 Tage Zugang zu diesem Kurs.</small>
                 </div>
-
-                <div className="space-y-2">
-                  <Label>Verfügbare Standorte</Label>
-                  {locations.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                      Keine Standorte vorhanden. Legen Sie zuerst Standorte im Tab „Standorte" an.
-                    </p>
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                      {locations.map((loc) => (
-                        <label
-                          key={loc._id}
-                          className={`flex items-center gap-2 p-2.5 rounded-lg border cursor-pointer text-sm ${
-                            form.locationIds.includes(loc._id) ? "border-primary bg-primary/5" : "border-border"
-                          }`}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={form.locationIds.includes(loc._id)}
-                            onChange={() => toggleLocation(loc._id)}
-                          />
-                          <span>{loc.city} — {loc.address}</span>
-                        </label>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {form.locationIds.length > 0 && (() => {
-                  // Terminy wybranych miejsc. Zaznaczony = klient widzi go w tym produkcie.
-                  // Termin bez przypisania („alle Schulungen”) jest dziś widoczny w każdym produkcie miejsca.
-                  const today = new Date().toISOString().slice(0, 10);
-                  const pid = editingId ?? "__new__";
-                  const nameOf = (id: string) => products.find((p) => p._id === id)?.title.de ?? "";
-                  const rows = locations.filter((l) => form.locationIds.includes(l._id)).flatMap((l) =>
-                    (l.dates ?? []).filter((d) => (d.endDate || d.startDate) >= today).map((d) => ({ ...d, loc: l })))
-                    .sort((a, b) => a.startDate.localeCompare(b.startDate));
-                  const isOn = (r: (typeof rows)[number]) => {
-                    const k = dateKey(r.loc._id, r.id);
-                    if (k in dateSel) return dateSel[k];
-                    return !r.productIds?.length || r.productIds.includes(pid);
-                  };
-                  const fmtD = (x: string) => new Date(x + "T12:00").toLocaleDateString("de-DE", { weekday: "short", day: "numeric", month: "short" });
-                  const on = rows.filter(isOn).length;
-                  return (
-                    <div className="space-y-2">
-                      <Label>Termine in diesem Produkt ({on} von {rows.length})</Label>
-                      <p className="text-xs text-muted-foreground">Haken = der Termin erscheint bei diesem Produkt im Shop. Andere Produkte am selben Ort behalten ihre Termine.</p>
-                      {rows.length === 0 ? <p className="text-sm text-muted-foreground">Noch keine kommenden Termine an diesem Ort. Termine legen Sie unter „Standorte &amp; Termine“ an.</p> : (
-                        <div className="pd-list">
-                          {rows.map((r) => {
-                            const k = dateKey(r.loc._id, r.id), checked = isOn(r);
-                            const others = (r.productIds ?? []).filter((x) => x !== pid && x !== "-").map(nameOf).filter(Boolean);
-                            return (
-                              <label key={k} className={`pd-row ${checked ? "on" : ""}`}>
-                                <input type="checkbox" checked={checked} onChange={(e) => setDateSel((m) => ({ ...m, [k]: e.target.checked }))} />
-                                <span className="pd-when"><b>{fmtD(r.startDate)}{r.endDate && r.endDate !== r.startDate ? ` – ${fmtD(r.endDate)}` : ""}</b><small>{r.loc.city} · {r.time}</small></span>
-                                <span className="pd-lang">{(r.languages ?? []).map((x) => <span key={x}>{x.toUpperCase()}</span>)}</span>
-                                <span className="pd-info">{!r.productIds?.length ? "bisher bei allen Produkten" : others.length ? `auch bei: ${others.join(", ")}` : ""}</span>
-                                <span className={`pd-free ${r.availableSpots === 0 ? "bad" : r.availableSpots <= 3 ? "warn" : ""}`}>{r.availableSpots === 0 ? "ausgebucht" : `${r.availableSpots} frei`}</span>
-                              </label>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
-
-                <div className="flex items-center justify-between p-3 border border-border rounded-xl">
-                  <div>
-                    <Label className="cursor-pointer">Paket: inkl. Zugang zum Online-Kurs</Label>
-                    <p className="text-xs text-muted-foreground">
-                      Für Pakete (z.B. Theorie online + Praxis vor Ort) — der Käufer erhält zusätzlich Zugriff auf den gewählten Online-Kurs.
-                    </p>
+              </div>
+            </section>
+          ) : (
+            <>
+              <section className="adm-card pr-sec">
+                <h2>Schulung</h2>
+                <div className="pr-fg">
+                  <div className="adm-f">
+                    <Label htmlFor="pr-days">Dauer der Schulung (Tage)</Label>
+                    <Input id="pr-days" type="number" min={1} max={30} inputMode="numeric" value={form.durationDays} placeholder="z. B. 2" onChange={(e) => setForm((p) => ({ ...p, durationDays: e.target.value }))} />
+                    <small>Optional. Beim Anlegen eines Termins wird das Enddatum daraus berechnet.</small>
                   </div>
-                  <Switch
-                    checked={form.includesOnlineAccess}
-                    onCheckedChange={(checked) => setForm((p) => ({ ...p, includesOnlineAccess: checked }))}
-                  />
-                </div>
-
-                {form.includesOnlineAccess && (
-                  <div className="space-y-2">
-                    <Label>Online-Kurs, der mitgegeben wird *</Label>
-                    <Select value={form.linkedCourseId} onValueChange={(v) => setForm((p) => ({ ...p, linkedCourseId: v }))}>
-                      <SelectTrigger><SelectValue placeholder="Kurs wählen" /></SelectTrigger>
+                  <div className="adm-f">
+                    <Label>E-Mail-Vorlage (Buchungsbestätigung)</Label>
+                    <Select value={form.emailTemplate || "auto"} onValueChange={(v) => setForm((p) => ({ ...p, emailTemplate: v === "auto" ? "" : v }))}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        {courses.map((c) => (
-                          <SelectItem key={c._id} value={c._id}>{c.title}</SelectItem>
-                        ))}
+                        <SelectItem value="auto">Automatisch nach Kursdauer</SelectItem>
+                        {mailTemplates.map((t) => <SelectItem key={t.key} value={t.key}>{t.name}</SelectItem>)}
                       </SelectContent>
                     </Select>
-                    <Label className="pt-2 block">Zugangsdauer (Tage ab Zahlung)</Label>
-                    <Input type="number" min={1} max={365} className="max-w-[160px]" value={form.onlineAccessDays} placeholder="30"
-                      onChange={(e) => setForm((p) => ({ ...p, onlineAccessDays: e.target.value }))} />
+                    <small>Texte bearbeiten unter „E-Mail-Vorlagen“. Die E-Mail geht in der Sprache, in der der Kunde gebucht hat.</small>
                   </div>
-                )}
-              </>
-            )}
+                  <div className="adm-f w">
+                    <Label>Verfügbare Standorte</Label>
+                    {locations.length === 0 ? (
+                      <p className="pr-note">Keine Standorte vorhanden. Legen Sie zuerst Standorte unter „Standorte &amp; Termine“ an.</p>
+                    ) : (
+                      <div className="pr-locs">
+                        {locations.map((loc) => (
+                          <label key={loc._id} className="adm-chk">
+                            <input type="checkbox" checked={form.locationIds.includes(loc._id)} onChange={() => toggleLocation(loc._id)} />
+                            <span><b>{loc.city}</b><small>{loc.address}</small></span>
+                          </label>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <label className="adm-tg w">
+                    <span><b>Paket: inkl. Zugang zum Online-Kurs</b><small>Für Pakete (z.B. Theorie online + Praxis vor Ort): der Käufer erhält zusätzlich Zugriff auf den gewählten Online-Kurs.</small></span>
+                    <Switch checked={form.includesOnlineAccess} onCheckedChange={(checked) => setForm((p) => ({ ...p, includesOnlineAccess: checked }))} aria-label="Paket mit Online-Kurs" />
+                  </label>
+                  {form.includesOnlineAccess && (
+                    <>
+                      <div className="adm-f">
+                        <Label>Online-Kurs, der mitgegeben wird</Label>
+                        <Select value={form.linkedCourseId} onValueChange={(v) => setForm((p) => ({ ...p, linkedCourseId: v }))}>
+                          <SelectTrigger><SelectValue placeholder="Kurs wählen" /></SelectTrigger>
+                          <SelectContent>
+                            {courses.map((c) => <SelectItem key={c._id} value={c._id}>{c.title}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="adm-f">
+                        <Label htmlFor="pr-acc">Zugangsdauer (Tage ab Zahlung)</Label>
+                        <Input id="pr-acc" type="number" min={1} max={365} inputMode="numeric" value={form.onlineAccessDays} placeholder="30" onChange={(e) => setForm((p) => ({ ...p, onlineAccessDays: e.target.value }))} />
+                      </div>
+                    </>
+                  )}
+                </div>
+              </section>
 
-            <div className="flex justify-end gap-2 pt-4 border-t">
-              <Button variant="outline" onClick={() => setIsDialogOpen(false)}>Abbrechen</Button>
-              <Button onClick={handleSave} disabled={isSaving}>
-                {isSaving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-                Speichern
-              </Button>
+              {!editingId && termine}
+            </>
+          )}
+        </div>
+
+        <aside className="pr-aside">
+          <section className="adm-card pr-shop" aria-label="Vorschau">
+            <h3>So sieht es im Shop aus</h3>
+            <div className="pr-shop-img">
+              {form.thumbnailUrl && imgOk !== form.thumbnailUrl ? <img src={form.thumbnailUrl} alt="" onError={() => setImgOk(form.thumbnailUrl)} /> : <ImageIcon aria-hidden="true" />}
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+            <b className={`pr-shop-t ${pvTitle ? "" : "none"}`}>{pvTitle || "Titel fehlt noch"}</b>
+            {pvShort && <span className="pr-shop-d">{pvShort}</span>}
+            <p className="pr-price sm">
+              <b className={form.price !== "" ? undefined : "none"}>{form.price !== "" ? eur(Number(pvPromo ? form.promoPrice : form.price)) : "Preis fehlt noch"}</b>
+              {pvPromo && <s>{eur(Number(form.price))}</s>}
+              <span>netto, {form.priceUnit === "monthly" ? "pro Monat" : "pro Person"}</span>
+            </p>
+            {form.type === "normal" ? (
+              onRows.length ? <>
+                {onRows.slice(0, 4).map((r) => (
+                  <div key={dateKey(r.loc._id, r.id)} className="pr-shop-date">
+                    <span><b>{fmtD(r.startDate)}{r.endDate && r.endDate !== r.startDate ? ` bis ${fmtD(r.endDate)}` : ""}</b><small>{[r.loc.city, (r.languages ?? []).map((x) => x.toUpperCase()).join(", ")].filter(Boolean).join(" · ")}</small></span>
+                    <em>{r.availableSpots === 0 ? "ausgebucht" : `${r.availableSpots} frei`}</em>
+                  </div>
+                ))}
+                {onRows.length > 4 && <span className="pr-shop-more">und {onRows.length - 4} weitere {onRows.length - 4 === 1 ? "Termin" : "Termine"}</span>}
+              </> : <span className="pr-shop-more">Kein Termin gewählt</span>
+            ) : (
+              <span className="pr-shop-more">{courseName(form.courseId) || "Kein Kurs verknüpft"}</span>
+            )}
+            <span className={`adm-st ${form.status === "active" ? "ok" : "none"} pr-shop-st`}>{form.status === "active" ? "Aktiv im Shop" : "Entwurf, nicht sichtbar"}</span>
+          </section>
+
+          <section className="adm-card pr-sec pr-img">
+            <h2>Titelbild</h2>
+            <div className="pr-img-row">
+              <label className={`adm-btn o s ${isUploadingImage ? "busy" : ""}`}>
+                {isUploadingImage ? <Loader2 className="pr-spin" /> : <ImagePlus />} {form.thumbnailUrl ? "Bild ersetzen" : "Bild hochladen"}
+                <input type="file" accept="image/*" className="sr-only" disabled={isUploadingImage}
+                  onChange={(e) => { if (e.target.files?.[0]) handleImageUpload(e.target.files[0]); e.target.value = ""; }} />
+              </label>
+              {form.thumbnailUrl && <button type="button" className="adm-btn q s" onClick={() => setForm((p) => ({ ...p, thumbnailUrl: "" }))}>Entfernen</button>}
+            </div>
+          </section>
+
+          {editingId && (
+            <button type="button" className="adm-btn d pr-del" onClick={() => { const p = products.find((x) => x._id === editingId); if (p) handleDelete(p); }}>
+              <Trash2 /> Produkt löschen
+            </button>
+          )}
+        </aside>
+      </div>
     </div>
   );
 };

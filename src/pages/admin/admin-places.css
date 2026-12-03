@@ -154,3 +154,23 @@
 .ap-st.ok { color: #1a7f3c; background: rgba(48,177,88,.11); }
 .ap-lchip[aria-pressed="true"] { background: #fff7ed; color: #9a3412; box-shadow: inset 0 0 0 1.5px #fb923c; }
 .ap-lchip[aria-pressed="true"] .ap-lc { color: #9a3412 !important; box-shadow: inset 0 0 0 1px rgba(154,52,18,.4) !important; }
+
+
+/* ── krok 3: panel terminu i miejsca w nowym systemie (wspólny formularz TerminForm, przyciski adm-btn) ── */
+body.adm-theme .ap-panel { top: 10px; right: 10px; bottom: 10px; border-radius: 14px !important; background: var(--glass-sheen), var(--glass-strong); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: var(--sh-pop) !important; }
+body.adm-theme .ap-scrim { background: rgba(29, 37, 54, .16); }
+body.adm-theme .ap-ph h2 { font-size: var(--fs-title) !important; line-height: 24px; font-weight: 650 !important; letter-spacing: -.018em !important; }
+body.adm-theme .ap-grp h3 { font-size: 12.5px !important; font-weight: 600 !important; color: var(--mute); letter-spacing: 0 !important; }
+body.adm-theme .ap-form { padding: var(--s5); gap: var(--s4); }
+body.adm-theme .ap-pf { border-top: 1px solid var(--line); background: rgba(255, 255, 255, .5); }
+body.adm-theme .ap-x { background: none; color: var(--ink-2); } body.adm-theme .ap-x:hover { background: var(--hover); color: var(--ink); }
+body.adm-theme .ap-toggle { font-size: 13.5px; font-weight: 600; padding-top: var(--s3); border-top: 1px solid var(--line); }
+body.adm-theme .ap-danger { padding: 0; }
+body.adm-theme .ap-noprod { color: var(--warn) !important; font-weight: 600 !important; font-size: 12.5px !important; }
+.ap-acts .adm-btn .ic, .ap-empty .adm-btn .ic { width: 16px; height: 16px; }
+@media (max-width: 680px) {
+  body.adm-theme .ap-panel { top: 0; right: 0; bottom: 0; left: 0; width: 100%; border-radius: 0 !important; z-index: 95; }
+  body.adm-theme .ap-form { padding: var(--s4); }
+  body.adm-theme .ap-pb { padding: 4px 12px calc(20px + env(safe-area-inset-bottom)); }
+  body.adm-theme .ap-pf { padding-bottom: calc(12px + env(safe-area-inset-bottom)); } .ap-pf .adm-btn { height: 44px; flex: 1; }
+}

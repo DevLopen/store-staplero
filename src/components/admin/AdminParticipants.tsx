@@ -1,3 +1,4 @@
+import { useSearchHandoff } from "@/pages/admin/adminUi";
 import { Avatar, Tile } from "@/pages/admin/adminUi";
 import { useState, useEffect, useCallback } from "react";
 import {
@@ -10,6 +11,8 @@ import { Badge } from "@/components/ui/badge";
 import AddParticipantModal from "@/components/admin/AddParticipantModal";
 import EditParticipantModal, { EditableParticipant } from "@/components/admin/EditParticipantModal";
 import RemoveParticipantButton from "@/components/admin/RemoveParticipantButton";
+import { CompleteSheet } from "@/components/admin/CompleteParticipantButton";
+import { useSheetParam } from "@/pages/admin/AdmSheet";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
@@ -57,162 +60,21 @@ const fmtDate = (s: string) => new Date(s).toLocaleDateString("de-DE", {
     day: "2-digit", month: "2-digit", year: "numeric"
 });
 
-// ── Complete modal ────────────────────────────────────────────────────────────
-const CompleteModal = ({
-                           participant,
-                           onClose,
-                           onDone,
-                       }: {
-    participant: Participant;
-    onClose: () => void;
-    onDone: () => void;
-}) => {
-    const [instructorName, setInstructorName] = useState("");
-    const [stufen, setStufen] = useState(["stufe1"]);
-    const [loading, setLoading] = useState(false);
-    const [done, setDone] = useState(false);
-    const [error, setError] = useState("");
-
-    const authH = () => ({
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
-    });
-
-    const toggleStufe = (s: string) =>
-        setStufen(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]);
-
-    const submit = async () => {
-        setLoading(true); setError("");
-        try {
-            const res = await fetch(
-                `${API}/admin/practical-courses/participants/${participant._id}/complete`,
-                {
-                    method: "POST",
-                    headers: authH(),
-                    body: JSON.stringify({
-                        instructorName: instructorName.trim() || undefined,
-                        stufen,
-                    }),
-                }
-            );
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.message || "Fehler");
-            setDone(true);
-            onDone();
-        } catch (e: any) { setError(e.message); }
-        finally { setLoading(false); }
-    };
-
-    return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-card border border-border rounded-2xl p-6 w-full max-w-md shadow-2xl">
-                {done ? (
-                    <div className="text-center py-4">
-                        <div className="w-14 h-14 rounded-full bg-green-500/15 border border-green-500/30 flex items-center justify-center mx-auto mb-4">
-                            <CheckCircle className="w-7 h-7 text-green-500" />
-                        </div>
-                        <h3 className="font-bold text-lg mb-2">Zertifikat ausgestellt!</h3>
-                        <p className="text-sm text-muted-foreground mb-1">
-                            PDF + Wallet-Links gesendet an
-                        </p>
-                        <p className="text-sm font-semibold">{participant.userEmail}</p>
-                        <Button className="mt-5 w-full" onClick={onClose}>Schließen</Button>
-                    </div>
-                ) : (
-                    <>
-                        <div className="flex items-center justify-between mb-5">
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-green-500/15 flex items-center justify-center">
-                                    <Award className="w-5 h-5 text-green-500" />
-                                </div>
-                                <div>
-                                    <h3 className="font-bold">Kurs abschließen</h3>
-                                    <p className="text-xs text-muted-foreground">{participant.userName}</p>
-                                </div>
-                            </div>
-                            <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
-                                <X className="w-4 h-4" />
-                            </button>
-                        </div>
-
-                        {/* Stufen selection */}
-                        <div className="mb-4">
-                            <label className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-2 block">
-                                Qualifizierungsstufen (DGUV G 308-001)
-                            </label>
-                            <div className="space-y-2">
-                                {Object.entries(STUFEN_LABELS).map(([key, label]) => (
-                                    <label key={key} className="flex items-start gap-2.5 cursor-pointer p-2.5 rounded-lg border border-border hover:bg-muted/40 transition-colors">
-                                        <input
-                                            type="checkbox"
-                                            checked={stufen.includes(key)}
-                                            onChange={() => toggleStufe(key)}
-                                            className="mt-0.5 accent-amber-500"
-                                        />
-                                        <span className="text-sm leading-snug">{label}</span>
-                                    </label>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Instructor */}
-                        <div className="mb-4">
-                            <label className="text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1.5 block">
-                                Name des Ausbilders (optional)
-                            </label>
-                            <input
-                                type="text"
-                                value={instructorName}
-                                onChange={e => setInstructorName(e.target.value)}
-                                placeholder="z.B. Bohdan Kutko"
-                                className="w-full bg-background border border-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-                            />
-                        </div>
-
-                        <div className="bg-muted/30 rounded-xl p-3 mb-4 text-xs text-muted-foreground space-y-1">
-                            <p>✓ Kursant zostanie oznaczony jako <strong>ukończony</strong></p>
-                            <p>✓ Certyfikat DGUV zostanie wystawiony</p>
-                            <p>✓ Email z PDF + Apple/Google Wallet do <strong>{participant.userEmail}</strong></p>
-                        </div>
-
-                        {error && (
-                            <p className="text-red-400 text-xs mb-3 bg-red-500/10 rounded-lg px-3 py-2 flex items-center gap-2">
-                                <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" /> {error}
-                            </p>
-                        )}
-
-                        <div className="flex gap-3">
-                            <Button variant="outline" className="flex-1" onClick={onClose} disabled={loading}>
-                                Abbrechen
-                            </Button>
-                            <Button
-                                className="flex-1 bg-green-600 hover:bg-green-500 text-white"
-                                onClick={submit}
-                                disabled={loading || stufen.length === 0}
-                            >
-                                {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Award className="w-4 h-4 mr-2" />}
-                                Bestätigen & Ausstellen
-                            </Button>
-                        </div>
-                    </>
-                )}
-            </div>
-        </div>
-    );
-};
-
 // ── Main component ────────────────────────────────────────────────────────────
 const AdminParticipants = () => {
     const [participants, setParticipants] = useState<Participant[]>([]);
     const [loading, setLoading]           = useState(true);
     const [search, setSearch]             = useState("");
+    useSearchHandoff("participants", setSearch);
     const [statusFilter, setStatusFilter] = useState<""|"confirmed"|"completed"|"cancelled">("");
     const [page, setPage]                 = useState(1);
     const [totalPages, setTotalPages]     = useState(1);
     const [total, setTotal]               = useState(0);
     const [completeModal, setCompleteModal] = useState<Participant | null>(null);
     const [addModal, setAddModal]           = useState(false);
-    const [editModal, setEditModal]         = useState<EditableParticipant | null>(null);
+    // edycja w panelu z prawej, otwarty uczestnik w adresie (?teilnehmer=<id>)
+    const [editId, openEdit, closeEdit]     = useSheetParam("teilnehmer");
+    const editModal: EditableParticipant | null = editId ? participants.find(p => p._id === editId) ?? null : null;
     const [resendLoading, setResendLoading] = useState<string | null>(null);
 
     const authH = () => ({
@@ -393,7 +255,7 @@ const AdminParticipants = () => {
                                     {/* Aktionen */}
                                     <td className="px-4 py-3">
                                         <div className="flex flex-wrap gap-1.5">
-                                            <Button size="sm" variant="outline" className="text-xs h-7 px-2.5" onClick={() => setEditModal(p)}>
+                                            <Button size="sm" variant="outline" className="text-xs h-7 px-2.5" onClick={() => openEdit(p._id)}>
                                                 <Pencil className="w-3 h-3 mr-1" />
                                                 Bearbeiten
                                             </Button>
@@ -453,10 +315,10 @@ const AdminParticipants = () => {
 
             {/* Modals */}
             {completeModal && (
-                <CompleteModal
-                    participant={completeModal}
+                <CompleteSheet
+                    participantId={completeModal._id} participantName={completeModal.userName} participantEmail={completeModal.userEmail}
                     onClose={() => setCompleteModal(null)}
-                    onDone={() => { setCompleteModal(null); fetchParticipants(); }}
+                    onDone={fetchParticipants}
                 />
             )}
             {addModal && (
@@ -468,7 +330,8 @@ const AdminParticipants = () => {
             {editModal && (
                 <EditParticipantModal
                     participant={editModal}
-                    onClose={() => setEditModal(null)}
+                    key={editModal._id}
+                    onClose={closeEdit}
                     onSaved={fetchParticipants}
                 />
             )}

@@ -9,12 +9,13 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import ParticipantsListDialog from "@/components/ParticipantsListDialog";
 import { Ico } from "./AdminShell";
+import TerminForm from "./TerminForm";
+import AdmSheet, { useSheetParam } from "./AdmSheet";
+import { CDate, Place, Prod, LANGS, LANG, NONE, today, fmt, days, short, toneOf as tone, noProduct, fetchPlaces, fetchCounts } from "./termine";
 import "./admin-places.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 const auth = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` });
-const LANGS: [string, string][] = [["de", "Deutsch"], ["en", "Englisch"], ["pl", "Polnisch"], ["uk", "Ukrainisch"], ["ru", "Russisch"], ["ro", "Rumänisch"]];
-const LANG = Object.fromEntries(LANGS);
 const P = {
     pin: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5",
     plus: "M12 5v14M5 12h14",
@@ -24,16 +25,7 @@ const P = {
     gear: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6",
 };
 
-interface CDate { id: string; startDate: string; endDate: string; time: string; availableSpots: number; languages?: string[]; productIds?: string[]; _id?: string }
-interface Place { _id: string; city: string; address: string; price: number; isActive: boolean; dates: CDate[] }
-interface Prod { _id: string; title: { de?: string }; type: string; status: string; locationIds: string[]; durationDays?: number }
 type Panel = { kind: "date"; placeId: string; dateId: string | null } | { kind: "place"; placeId: string | null } | null;
-
-const today = () => new Date().toISOString().slice(0, 10);
-const addDays = (s: string, n: number) => { const d = new Date(`${s}T12:00`); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-const fmt = (s: string, o: Intl.DateTimeFormatOptions) => new Date(`${s}T12:00`).toLocaleDateString("de-DE", o);
-const days = (d: CDate) => Math.round((+new Date(`${d.endDate || d.startDate}T12:00`) - +new Date(`${d.startDate}T12:00`)) / 864e5) + 1;
-const short = (t?: string) => (t ?? "").replace(/^Staplerschein\s*/i, "") || "Schulung";
 
 export default function AdminPlaces({ onChanged }: { onChanged?: () => void }) {
     const { toast } = useToast();
@@ -45,19 +37,25 @@ export default function AdminPlaces({ onChanged }: { onChanged?: () => void }) {
     const [when, setWhen] = useState<"next" | "past">("next");
     const [tf, setTf] = useState("");
     const [lf, setLf] = useState<string[]>([]);
-    const [panel, setPanel] = useState<Panel>(null);
+    // panel z prawej (AdmSheet) w adresie: ?termin=<ort>.<termin|neu> albo ?ort=<id|neu>, żeby odświeżenie i Wstecz działały
+    const [terminQ, openTermin, closeTermin] = useSheetParam("termin");
+    const [ortQ, openOrt, closeOrt] = useSheetParam("ort");
+    const panel: Panel = terminQ ? { kind: "date", placeId: terminQ.split(".")[0], dateId: terminQ.split(".")[1] === "neu" ? null : terminQ.split(".")[1] ?? null }
+        : ortQ ? { kind: "place", placeId: ortQ === "neu" ? null : ortQ } : null;
+    const setPanel = (p: Panel) => {
+        if (!p) { if (terminQ) closeTermin(); else if (ortQ) closeOrt(); return; }
+        if (p.kind === "date") openTermin(`${p.placeId}.${p.dateId ?? "neu"}`); else openOrt(p.placeId ?? "neu");
+    };
 
     const load = useCallback(async () => {
         try {
-            const [pl, pr, wc] = await Promise.all([
-                fetch(`${API}/locations/admin/all`, { headers: auth() }).then(r => (r.ok ? r.json() : Promise.reject(new Error("Orte konnten nicht geladen werden")))),
+            const [pl, pr, c] = await Promise.all([
+                fetchPlaces(),
                 fetch(`${API}/products/admin`, { headers: auth() }).then(r => r.json()).then(d => d.products ?? []).catch(() => []),
-                fetch(`${API}/admin/practical-courses/locations-with-participants`, { headers: auth() }).then(r => r.json()).catch(() => null),
+                fetchCounts(),
             ]);
             setPlaces(pl);
             setProds(pr.filter((p: Prod) => p.type === "normal"));
-            const c: Record<string, number> = {};
-            (Array.isArray(wc) ? wc : wc?.locations ?? []).forEach((l: any) => (l.dates ?? []).forEach((d: any) => { c[`${l._id}|${d.id}`] = d.participantsCount ?? 0; }));
             setCounts(c);
             setCur(c0 => (pl.some((p: Place) => p._id === c0) ? c0 : pl.find((p: Place) => p.isActive && !/^test/i.test(p.city))?._id ?? pl[0]?._id ?? ""));
         } catch (e: any) { toast({ title: "Fehler", description: e.message, variant: "destructive" }); }
@@ -68,10 +66,8 @@ export default function AdminPlaces({ onChanged }: { onChanged?: () => void }) {
 
     const place = places.find(p => p._id === cur);
     const shopProds = (pid: string) => prods.filter(p => p.locationIds?.includes(pid));
-    const prodName = (id: string) => (id === "-" ? "Kein Produkt" : short(prods.find(p => p._id === id)?.title.de));
-    // stały, delikatny kolor szkolenia (kolejność produktów), żeby od razu było widać, który termin do czego należy
-    const TONES = ["blue", "violet", "teal", "green", "pink", "brown"];
-    const toneOf = (id: string) => (id === "-" ? "none" : TONES[Math.max(0, prods.findIndex(p => p._id === id)) % TONES.length]);
+    const prodName = (id: string) => short(prods.find(p => p._id === id)?.title.de);
+    const toneOf = (id: string) => tone(prods, id);
     const people = (pid: string, d: CDate) => counts[`${pid}|${d.id}`] ?? 0;
     const upcoming = (p: Place) => p.dates.filter(d => (d.endDate || d.startDate) >= today());
 
@@ -79,7 +75,7 @@ export default function AdminPlaces({ onChanged }: { onChanged?: () => void }) {
         if (!place) return [];
         return place.dates
             .filter(d => (when === "next" ? (d.endDate || d.startDate) >= today() : (d.endDate || d.startDate) < today()))
-            .filter(d => !tf || (tf === "_none" ? !d.productIds?.length : d.productIds?.includes(tf)))
+            .filter(d => !tf || (tf === "_none" ? noProduct(d) : !d.productIds?.length || d.productIds.includes(tf)))
             .filter(d => !lf.length || (d.languages ?? []).some(l => lf.includes(l)))
             .sort((a, b) => (when === "next" ? a.startDate.localeCompare(b.startDate) : b.startDate.localeCompare(a.startDate)));
     }, [place, when, tf, lf]);
@@ -88,16 +84,6 @@ export default function AdminPlaces({ onChanged }: { onChanged?: () => void }) {
         list.forEach(d => { const k = fmt(d.startDate, { month: "long", year: "numeric" }); const e = m.find(x => x[0] === k); if (e) e[1].push(d); else m.push([k, [d]]); });
         return m;
     }, [list]);
-
-    /** Zapis jednego terminu: świeży stan miejsca z serwera, podmiana tylko tego terminu, PUT (jak dotychczasowy panel). */
-    const saveDates = async (placeId: string, fn: (dates: CDate[]) => CDate[]) => {
-        const fresh: Place[] = await fetch(`${API}/locations/admin/all`, { headers: auth() }).then(r => r.json());
-        const loc = fresh.find(p => p._id === placeId);
-        if (!loc) throw new Error("Ort nicht gefunden");
-        const res = await fetch(`${API}/locations/${placeId}`, { method: "PUT", headers: auth(), body: JSON.stringify({ dates: fn(loc.dates) }) });
-        if (!res.ok) { const b = await res.json().catch(() => ({})); throw new Error(b.errors?.join(" ") || b.message || "Speichern fehlgeschlagen"); }
-        await load(); onChanged?.();
-    };
 
     if (loading) return <p className="ap-muted">Lädt …</p>;
 
@@ -126,14 +112,14 @@ export default function AdminPlaces({ onChanged }: { onChanged?: () => void }) {
                 </div>
                 <div className="ap-acts">
                     <span className={`ap-st ${place.isActive ? "ok" : "none"}`}>{place.isActive ? "Buchbar" : "Nicht buchbar"}</span>
-                    <button type="button" className="ap-btn o" onClick={() => setPanel({ kind: "place", placeId: place._id })}><Ico d={P.gear} />Ort bearbeiten</button>
-                    <button type="button" className="ap-btn p" onClick={() => setPanel({ kind: "date", placeId: place._id, dateId: null })}><Ico d={P.plus} />Termin</button>
+                    <button type="button" className="adm-btn o" onClick={() => setPanel({ kind: "place", placeId: place._id })}><Ico d={P.gear} />Ort bearbeiten</button>
+                    <button type="button" className="adm-btn p" onClick={() => setPanel({ kind: "date", placeId: place._id, dateId: null })}><Ico d={P.plus} />Termin</button>
                 </div>
             </section>
 
             <div className="ap-bar">
                 <div className="ap-seg">
-                    {[["", "Alle Schulungen"], ...shopProds(place._id).map(p => [p._id, short(p.title.de)]), ...(place.dates.some(d => !d.productIds?.length) && shopProds(place._id).length ? [["_none", "Ohne Zuordnung"]] : [])].map(([k, l]) =>
+                    {[["", "Alle Schulungen"], ...shopProds(place._id).map(p => [p._id, short(p.title.de)]), ...(place.dates.some(noProduct) ? [["_none", "Ohne Produkt"]] : [])].map(([k, l]) =>
                         <button key={k} type="button" aria-pressed={tf === k} onClick={() => setTf(k)}>{l}</button>)}
                 </div>
                 <div className="ap-seg">
@@ -150,7 +136,7 @@ export default function AdminPlaces({ onChanged }: { onChanged?: () => void }) {
                 <span className="adm-tile t-graphite ap-big"><Ico d={P.cal} /></span>
                 <b>{place.dates.length ? "Keine Termine für diese Auswahl" : `Noch keine Termine in ${place.city}`}</b>
                 <span>{place.dates.length ? "Ändern Sie den Filter oder legen Sie einen Termin an." : "Legen Sie den ersten Termin an. Schulung, Sprache und freie Plätze wählen Sie direkt dabei."}</span>
-                <button type="button" className="ap-btn p" onClick={() => setPanel({ kind: "date", placeId: place._id, dateId: null })}><Ico d={P.plus} />Termin in {place.city}</button>
+                <button type="button" className="adm-btn p" onClick={() => setPanel({ kind: "date", placeId: place._id, dateId: null })}><Ico d={P.plus} />Termin in {place.city}</button>
             </section> : months.map(([m, arr]) => <div key={m}>
                 <p className="ap-month">{m}</p>
                 <section className="ap-card">{arr.map(d => {
@@ -160,7 +146,10 @@ export default function AdminPlaces({ onChanged }: { onChanged?: () => void }) {
                         <span className="ap-dtile"><small>{fmt(d.startDate, { month: "short" }).replace(".", "")}</small><b>{fmt(d.startDate, { day: "2-digit" })}</b><em>{fmt(d.startDate, { weekday: "short" })}</em></span>
                         <span className="ap-t">
                             <b>{multi ? `${fmt(d.startDate, { weekday: "short", day: "numeric", month: "short" })} – ${fmt(d.endDate, { weekday: "short", day: "numeric", month: "short" })}` : fmt(d.startDate, { weekday: "long", day: "numeric", month: "long" })}</b>
-                            <span className="ap-meta">{d.productIds?.length ? d.productIds.map(id => <span key={id} className={`ap-trc tone-${toneOf(id)}`}>{prodName(id)}</span>) : <span className="ap-trc tone-all">Alle Schulungen</span>}<span className="ap-dot">·</span>{d.time} · {days(d)} {days(d) === 1 ? "Tag" : "Tage"} · {n} Teilnehmer</span>
+                            <span className="ap-meta">{noProduct(d) ? <span className="adm-st warn ap-noprod">Kein Produkt, nicht im Shop</span>
+                                : d.productIds?.length ? d.productIds.filter(id => id !== NONE).map(id => <span key={id} className={`ap-trc tone-${toneOf(id)}`}>{prodName(id)}</span>)
+                                : shopProds(place._id).length ? shopProds(place._id).map(p => <span key={p._id} className={`ap-trc tone-${toneOf(p._id)}`}>{short(p.title.de)}</span>)
+                                : <span className="adm-st warn ap-noprod">Ort in keinem Produkt</span>}<span className="ap-dot">·</span>{d.time} · {days(d)} {days(d) === 1 ? "Tag" : "Tage"} · {n} Teilnehmer</span>
                             <span className="ap-langline">{d.languages?.length ? d.languages.map(l => <span key={l} className="ap-lt"><span className="ap-lc">{l.toUpperCase()}</span>{LANG[l]}</span>) : <span className="ap-free warn">Sprache fehlt</span>}</span>
                         </span>
                         <span className={`ap-free ${d.availableSpots === 0 ? "bad" : d.availableSpots <= 3 ? "warn" : ""}`}>{d.availableSpots === 0 ? "Ausgebucht" : <><b>{d.availableSpots}</b> frei</>}</span>
@@ -170,92 +159,31 @@ export default function AdminPlaces({ onChanged }: { onChanged?: () => void }) {
             </div>)}
         </>}
 
-        {panel && <div className="ap-scrim" onClick={() => setPanel(null)} />}
-        {panel?.kind === "date" && <DatePanel key={`${panel.placeId}|${panel.dateId}`} places={places} prods={prods} placeId={panel.placeId} dateId={panel.dateId} peopleCount={(pid, d) => people(pid, d)}
-            onClose={() => setPanel(null)} saveDates={saveDates} toast={toast} onParticipantsChanged={() => { load(); onChanged?.(); }} />}
-        {panel?.kind === "place" && <PlacePanel key={String(panel.placeId)} place={places.find(p => p._id === panel.placeId) ?? null} prods={prods} onClose={() => setPanel(null)} toast={toast}
+        {panel?.kind === "date" && places.some(p => p._id === panel.placeId) && <DatePanel key={`${panel.placeId}|${panel.dateId}`} places={places} prods={prods} placeId={panel.placeId} dateId={panel.dateId} peopleCount={(pid, d) => people(pid, d)}
+            onClose={() => setPanel(null)} onSaved={async () => { await load(); onChanged?.(); setPanel(null); }} onParticipantsChanged={() => { load(); onChanged?.(); }} />}
+        {panel?.kind === "place" && !loading && <PlacePanel key={String(panel.placeId)} place={places.find(p => p._id === panel.placeId) ?? null} prods={prods} onClose={() => setPanel(null)} toast={toast}
             onSaved={async id => { await load(); if (id) setCur(id); onChanged?.(); setPanel(null); }} />}
     </div>;
 }
 
-function DatePanel({ places, prods, placeId, dateId, peopleCount, onClose, saveDates, toast, onParticipantsChanged }: {
+function DatePanel({ places, prods, placeId, dateId, peopleCount, onClose, onSaved, onParticipantsChanged }: {
     places: Place[]; prods: Prod[]; placeId: string; dateId: string | null; peopleCount: (pid: string, d: CDate) => number;
-    onClose: () => void; saveDates: (placeId: string, fn: (d: CDate[]) => CDate[]) => Promise<void>; toast: any; onParticipantsChanged: () => void;
+    onClose: () => void; onSaved: () => void | Promise<void>; onParticipantsChanged: () => void;
 }) {
     const place = places.find(p => p._id === placeId)!;
     const d0 = dateId ? place.dates.find(d => d.id === dateId) : undefined;
-    const shop = prods.filter(p => p.locationIds?.includes(placeId));
-    const [f, setF] = useState(() => ({
-        startDate: d0?.startDate ?? "", endDate: d0?.endDate ?? "", time: d0?.time ?? "08:00 - 16:00",
-        availableSpots: String(d0?.availableSpots ?? 10), languages: d0?.languages ?? ["de"],
-        // istniejący termin bez przypisania zostaje bez przypisania (jak dotąd); nowy termin podpowiada jedyne szkolenie miejsca
-        productIds: d0 ? (d0.productIds ?? []).filter(x => x !== "-") : (shop.length === 1 ? [shop[0]._id] : []),
-    }));
-    const [busy, setBusy] = useState(false);
-    const [confirmDel, setConfirmDel] = useState(false);
-    const n = d0 ? peopleCount(placeId, d0) : 0;
-    const dur = f.productIds.length === 1 ? prods.find(p => p._id === f.productIds[0])?.durationDays : undefined;
-    const setStart = (s: string) => setF(x => ({ ...x, startDate: s, endDate: dur && s ? addDays(s, dur - 1) : x.endDate && x.endDate >= s ? x.endDate : s }));
-    const toggleProd = (id: string) => setF(x => {
-        const productIds = x.productIds.includes(id) ? x.productIds.filter(y => y !== id) : [...x.productIds, id];
-        const dd = productIds.length === 1 ? prods.find(p => p._id === productIds[0])?.durationDays : undefined;
-        return { ...x, productIds, endDate: dd && x.startDate ? addDays(x.startDate, dd - 1) : x.endDate };
-    });
-    const save = async () => {
-        if (!f.startDate) return toast({ title: "Bitte ein Startdatum wählen", variant: "destructive" });
-        if (f.endDate && f.endDate < f.startDate) return toast({ title: "Das Enddatum liegt vor dem Start", variant: "destructive" });
-        if (!f.languages.length) return toast({ title: "Bitte mindestens eine Sprache wählen", variant: "destructive" });
-        setBusy(true);
-        try {
-            const spots = Math.max(0, parseInt(f.availableSpots) || 0);
-            const productIds = f.productIds.length ? f.productIds : d0?.productIds?.includes("-") ? ["-"] : [];
-            const vals = { startDate: f.startDate, endDate: f.endDate || f.startDate, time: f.time, availableSpots: spots, languages: f.languages, productIds };
-            await saveDates(placeId, dates => (d0 ? dates.map(d => (d.id === d0.id ? { ...d, ...vals } : d)) : [...dates, { id: `d${Date.now()}`, ...vals }]));
-            toast({ title: d0 ? "Termin gespeichert" : "Termin angelegt" });
-            onClose();
-        } catch (e: any) { toast({ title: "Fehler", description: e.message, variant: "destructive" }); }
-        finally { setBusy(false); }
-    };
-    const del = async () => {
-        setBusy(true);
-        try { await saveDates(placeId, dates => dates.filter(d => d.id !== d0!.id)); toast({ title: "Termin gelöscht" }); onClose(); }
-        catch (e: any) { toast({ title: "Fehler", description: e.message, variant: "destructive" }); }
-        finally { setBusy(false); }
-    };
-
-    return <aside className="ap-panel" aria-label={d0 ? "Termin bearbeiten" : "Neuer Termin"}>
-        <header className="ap-ph">
-            {d0 ? <span className="ap-dtile"><small>{fmt(d0.startDate, { month: "short" }).replace(".", "")}</small><b>{fmt(d0.startDate, { day: "2-digit" })}</b><em>{fmt(d0.startDate, { weekday: "short" })}</em></span>
-                : <span className="adm-tile t-graphite ap-big"><Ico d={P.cal} /></span>}
-            <div><small>{place.city}{d0 ? ` · ${d0.time}` : ""}</small><h2>{d0 ? fmt(d0.startDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Neuer Termin"}</h2></div>
-            <button type="button" className="ap-x" aria-label="Schließen" onClick={onClose}><Ico d={P.x} /></button>
-        </header>
-        <div className="ap-pb">
+    return <AdmSheet open onClose={onClose} size="xl" label={d0 ? "Termin bearbeiten" : "Neuer Termin"}
+        lead={d0 ? <span className="ap-dtile"><small>{fmt(d0.startDate, { month: "short" }).replace(".", "")}</small><b>{fmt(d0.startDate, { day: "2-digit" })}</b><em>{fmt(d0.startDate, { weekday: "short" })}</em></span>
+            : <span className="adm-tile t-graphite ap-big"><Ico d={P.cal} /></span>}
+        title={d0 ? fmt(d0.startDate, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : "Neuer Termin"}
+        sub={`${place.city}${d0 ? ` · ${d0.time}` : ""}`}>
+        <div className="ap-pb ap-in-sheet">
             <div className="ap-cols">
                 <section className="ap-grp">
                     <h3>Termin</h3>
                     <div className="ap-box ap-form">
-                        <div className="ap-fl"><span>Schulung im Shop</span>
-                            {shop.length ? <div className="ap-chips">{shop.map(p => <button key={p._id} type="button" className={`tone-${["blue", "violet", "teal", "green", "pink", "brown"][Math.max(0, prods.findIndex(x => x._id === p._id)) % 6]}`} aria-pressed={f.productIds.includes(p._id)} onClick={() => toggleProd(p._id)}>{short(p.title.de)}{p.durationDays ? <em>{p.durationDays} Tage</em> : null}</button>)}</div>
-                                : <p className="ap-hint ap-warn">Dieser Ort ist noch in keinem Produkt. Fügen Sie ihn unter „Ort bearbeiten“ einem Produkt hinzu.</p>}
-                            <small className="ap-hint">{f.productIds.length ? "Der Termin erscheint nur bei den gewählten Schulungen." : d0?.productIds?.includes("-") ? "Der Termin ist derzeit in keinem Produkt und erscheint nicht im Shop." : "Ohne Auswahl erscheint der Termin bei allen Schulungen dieses Ortes (wie bisher)."}</small>
-                        </div>
-                        <div className="ap-two">
-                            <label className="ap-fl"><span>Von</span><input type="date" value={f.startDate} onChange={e => setStart(e.target.value)} /></label>
-                            <label className="ap-fl"><span>Bis</span><input type="date" value={f.endDate} min={f.startDate} onChange={e => setF(x => ({ ...x, endDate: e.target.value }))} />{dur ? <small className="ap-hint">aus der Dauer ({dur} Tage)</small> : null}</label>
-                        </div>
-                        <div className="ap-two">
-                            <label className="ap-fl"><span>Uhrzeit</span><input value={f.time} onChange={e => setF(x => ({ ...x, time: e.target.value }))} placeholder="08:00 - 16:00" /></label>
-                            <label className="ap-fl"><span>Freie Plätze</span><input type="number" min={0} value={f.availableSpots} onChange={e => setF(x => ({ ...x, availableSpots: e.target.value }))} /><small className="ap-hint">wird bei jeder Buchung um 1 kleiner</small></label>
-                        </div>
-                        <div className="ap-fl"><span>Sprache des Termins</span>
-                            <div className="ap-langs">{LANGS.map(([c, nm]) => <button key={c} type="button" className="ap-lchip" aria-pressed={f.languages.includes(c)} onClick={() => setF(x => ({ ...x, languages: x.languages.includes(c) ? x.languages.filter(y => y !== c) : [...x.languages, c] }))}><span className="ap-lc">{c.toUpperCase()}</span>{nm}</button>)}</div>
-                        </div>
+                        <TerminForm places={places} prods={prods} placeId={placeId} date={d0} people={d0 ? peopleCount(placeId, d0) : 0} onCancel={onClose} onDone={() => onSaved()} />
                     </div>
-                    {d0 && <div className="ap-danger">{confirmDel
-                        ? (n ? <span>Dieser Termin hat {n} Teilnehmer. Bitte zuerst umbuchen oder entfernen.</span>
-                            : <><span>Termin wirklich löschen?</span><button type="button" className="ap-btn x" disabled={busy} onClick={del}>Ja, löschen</button><button type="button" className="ap-btn g" onClick={() => setConfirmDel(false)}>Abbrechen</button></>)
-                        : <button type="button" className="ap-btn x" onClick={() => setConfirmDel(true)}>Termin löschen</button>}</div>}
                 </section>
                 {d0 && <section className="ap-grp ap-people">
                     <h3>Teilnehmer</h3>
@@ -266,8 +194,7 @@ function DatePanel({ places, prods, placeId, dateId, peopleCount, onClose, saveD
                 </section>}
             </div>
         </div>
-        <footer className="ap-pf"><button type="button" className="ap-btn o" onClick={onClose}>Abbrechen</button><button type="button" className="ap-btn p" disabled={busy} onClick={save}>{busy ? "Speichert …" : d0 ? "Termin speichern" : "Termin anlegen"}</button></footer>
-    </aside>;
+    </AdmSheet>;
 }
 
 function PlacePanel({ place, prods, onClose, onSaved, toast }: { place: Place | null; prods: Prod[]; onClose: () => void; onSaved: (id?: string) => void; toast: any }) {
@@ -275,6 +202,8 @@ function PlacePanel({ place, prods, onClose, onSaved, toast }: { place: Place | 
     const [inShop, setInShop] = useState<string[]>(() => (place ? prods.filter(p => p.locationIds?.includes(place._id)).map(p => p._id) : []));
     const [busy, setBusy] = useState(false);
     const [confirmDel, setConfirmDel] = useState(false);
+    const [base] = useState(() => JSON.stringify({ f, inShop }));
+    const dirty = JSON.stringify({ f, inShop }) !== base;
     const save = async () => {
         if (f.city.trim().length < 2 || f.address.trim().length < 5) return toast({ title: "Bitte Stadt und vollständige Adresse angeben", variant: "destructive" });
         setBusy(true);
@@ -306,27 +235,35 @@ function PlacePanel({ place, prods, onClose, onSaved, toast }: { place: Place | 
         } catch (e: any) { toast({ title: "Fehler", description: e.message, variant: "destructive" }); }
         finally { setBusy(false); }
     };
-    return <aside className="ap-panel narrow" aria-label={place ? "Ort bearbeiten" : "Neuer Ort"}>
-        <header className="ap-ph"><span className="adm-tile t-orange ap-big"><Ico d={P.pin} /></span><div><small>{place ? "Ort bearbeiten" : "Neuer Ort"}</small><h2>{place ? place.city : "Ort anlegen"}</h2></div>
-            <button type="button" className="ap-x" aria-label="Schließen" onClick={onClose}><Ico d={P.x} /></button></header>
-        <div className="ap-pb">
-            <section className="ap-grp"><h3>Ort</h3><div className="ap-box ap-form">
-                <label className="ap-fl"><span>Stadt</span><input value={f.city} onChange={e => setF(x => ({ ...x, city: e.target.value }))} placeholder="z. B. München" /></label>
-                <label className="ap-fl"><span>Adresse</span><input value={f.address} onChange={e => setF(x => ({ ...x, address: e.target.value }))} placeholder="Straße Nr., PLZ Stadt" /></label>
-                <label className="ap-fl"><span>Preis (€)</span><input type="number" min={0} step="0.01" value={f.price} onChange={e => setF(x => ({ ...x, price: e.target.value }))} /><small className="ap-hint">Gilt nur bei Buchung ohne Produkt. Im Shop zählt der Preis des Produkts.</small></label>
+    const toggle = (id: string) => setInShop(x => (x.includes(id) ? x.filter(y => y !== id) : [...x, id]));
+    return <AdmSheet open onClose={onClose} size="m" dirty={dirty} busy={busy}
+        lead={<span className="adm-tile t-orange ap-big"><Ico d={P.pin} /></span>}
+        title={place ? place.city : "Ort anlegen"} sub={place ? "Ort bearbeiten" : "Neuer Ort"}
+        footer={<><button type="button" className="adm-btn o" onClick={onClose}>Abbrechen</button><button type="button" className="adm-btn p" disabled={busy || (!!place && !dirty)} onClick={save}>{busy ? "Speichert …" : place ? "Speichern" : "Ort anlegen"}</button></>}>
+        <div className="ap-pb ap-in-sheet">
+            <section className="ap-grp"><h3>Ort</h3><div className="ap-box ap-form tf">
+                <div className="tf-grid">
+                    <div className="adm-f"><label htmlFor="ap-city">Stadt</label><input id="ap-city" className="tf-in" value={f.city} onChange={e => setF(x => ({ ...x, city: e.target.value }))} placeholder="z. B. München" /></div>
+                    <div className="adm-f"><label htmlFor="ap-price">Preis (€)</label><input id="ap-price" className="tf-in" type="number" min={0} step="0.01" value={f.price} onChange={e => setF(x => ({ ...x, price: e.target.value }))} /></div>
+                    <div className="adm-f w"><label htmlFor="ap-addr">Adresse</label><input id="ap-addr" className="tf-in" value={f.address} onChange={e => setF(x => ({ ...x, address: e.target.value }))} placeholder="Straße Nr., PLZ Stadt" />
+                        <small>Der Preis des Ortes gilt nur bei Buchung ohne Produkt. Im Shop zählt der Preis des Produkts.</small></div>
+                </div>
                 <label className="ap-toggle"><span>Ort buchbar</span><button type="button" role="switch" aria-checked={f.isActive} className="ap-sw" onClick={() => setF(x => ({ ...x, isActive: !x.isActive }))} /></label>
             </div></section>
-            <section className="ap-grp"><h3>In welchen Produkten wird dieser Ort angeboten?</h3><div className="ap-box ap-form">
-                {prods.length ? prods.map(p => <label key={p._id} className="ap-toggle"><span>{p.title.de}{p.status !== "active" ? <em className="ap-hint"> · Entwurf</em> : null}</span>
-                    <button type="button" role="switch" aria-checked={inShop.includes(p._id)} className="ap-sw" onClick={() => setInShop(x => (x.includes(p._id) ? x.filter(y => y !== p._id) : [...x, p._id]))} /></label>)
-                    : <p className="ap-hint">Noch keine Präsenz-Produkte angelegt.</p>}
-                <small className="ap-hint">Eingeschaltet = Kunden können diesen Ort bei diesem Produkt im Shop wählen (dasselbe wie „Verfügbare Standorte“ im Produkt). Welche Termine sie dort sehen, legen Sie im Produkt unter „Termine in diesem Produkt“ fest.</small>
+            <section className="ap-grp"><h3>Schulungen an diesem Ort</h3><div className="ap-box ap-form tf">
+                <div className="adm-f" role="group" aria-label="Schulungen an diesem Ort">
+                    {prods.length ? <div className="tf-chips">{prods.map(p => <button key={p._id} type="button" className={`tf-chip tone-${tone(prods, p._id)}`} aria-pressed={inShop.includes(p._id)} onClick={() => toggle(p._id)}>
+                        <i className="tf-sq" aria-hidden="true" />{short(p.title.de)}{p.status !== "active" ? <em>Entwurf</em> : p.durationDays ? <em>{p.durationDays} {p.durationDays === 1 ? "Tag" : "Tage"}</em> : null}</button>)}</div>
+                        : <small>Noch keine Präsenz-Produkte angelegt.</small>}
+                    <small className={inShop.length || !prods.length ? undefined : "tf-warn"}>{inShop.length
+                        ? "Kunden können diesen Ort bei den gewählten Schulungen im Shop wählen. Welcher Termin zu welcher Schulung gehört, legen Sie am Termin oder im Produkt unter „Termine“ fest."
+                        : "Ohne Schulung erscheint dieser Ort nicht im Shop."}</small>
+                </div>
             </div></section>
             {place && <div className="ap-danger">{confirmDel
                 ? (place.dates.length ? <span>{place.city} hat noch {place.dates.length} Termine. Schalten Sie den Ort lieber auf „nicht buchbar“.</span>
-                    : <><span>Ort wirklich löschen?</span><button type="button" className="ap-btn x" disabled={busy} onClick={del}>Ja, löschen</button><button type="button" className="ap-btn g" onClick={() => setConfirmDel(false)}>Abbrechen</button></>)
-                : <button type="button" className="ap-btn x" onClick={() => setConfirmDel(true)}>Ort löschen</button>}</div>}
+                    : <><span>Ort wirklich löschen?</span><button type="button" className="adm-btn d" disabled={busy} onClick={del}>Ja, löschen</button><button type="button" className="adm-btn q" onClick={() => setConfirmDel(false)}>Abbrechen</button></>)
+                : <button type="button" className="adm-btn d" onClick={() => setConfirmDel(true)}>Ort löschen</button>}</div>}
         </div>
-        <footer className="ap-pf"><button type="button" className="ap-btn o" onClick={onClose}>Abbrechen</button><button type="button" className="ap-btn p" disabled={busy} onClick={save}>{busy ? "Speichert …" : place ? "Speichern" : "Ort anlegen"}</button></footer>
-    </aside>;
+    </AdmSheet>;
 }

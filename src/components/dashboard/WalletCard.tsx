@@ -40,7 +40,7 @@ const WalletCard = ({ cert, holder, pendingDate, pendingCity }: Props) => {
     const level = cert?.stufen?.some((x) => x.startsWith("stufe2")) ? "Stufe 1 + 2" : "Stufe 1";
     const c = THEME[isTheory ? "theory" : "practical"];
     const place = cert?.trainingLocation?.split("–")[0].trim() || pendingCity || (isTheory ? "Online" : "—");
-    const fallback = `/img/wallet/banner-${isTheory ? "theorie" : "stufe1"}.png`;
+    const fallback = `/img/wallet/banner-${isTheory ? "theorie" : "stufe1"}.webp`;
 
     const fields: Array<[string, string]> = [
         [t("panel.certNo"), cert ? cert.verificationCode : t("panel.certNoPending")],

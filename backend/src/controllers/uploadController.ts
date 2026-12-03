@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import path from "path";
 import fs from "fs";
+import { convertFileToWebp } from "../utils/imageToWebp";
 
 const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(process.cwd(), "uploads");
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
@@ -27,19 +28,42 @@ export const uploadFile = async (req: Request, res: Response) => {
     if (!req.file) return res.status(400).json({ message: "Brak pliku" });
 
     const file = req.file;
+    let filename = file.filename;
+    let mimetype = file.mimetype;
+    let size = file.size;
+    let originalSize: number | undefined;
+
+    // JPG/PNG zapisujemy jako WebP (szybsze ładowanie). GIF, WebP, wideo, PDF i modele 3D bez zmian.
+    // Format rozpoznaje sharp po zawartości pliku; gdy konwersja się nie uda, zostaje oryginał.
+    if (/\.(jpe?g|png)$/i.test(file.filename) || ["image/jpeg", "image/png"].includes(file.mimetype)) {
+      try {
+        const converted = await convertFileToWebp(file.path);
+        if (converted) {
+          fs.unlinkSync(file.path);
+          filename = path.basename(converted.webpPath);
+          mimetype = "image/webp";
+          originalSize = file.size;
+          size = converted.size;
+        }
+      } catch (convErr) {
+        console.warn("[upload] WebP-Konvertierung fehlgeschlagen, Original bleibt:", file.filename, convErr);
+      }
+    }
+
     // Trust X-Forwarded-Proto in production (reverse proxy)
     const protocol = req.headers["x-forwarded-proto"] || req.protocol;
     const baseUrl = `${protocol}://${req.get("host")}`;
-    const fileUrl = `${baseUrl}/uploads/${file.filename}`;
+    const fileUrl = `${baseUrl}/uploads/${filename}`;
 
-    const category = getCategory(file.mimetype, file.originalname);
+    const category = getCategory(mimetype, filename);
 
     res.status(201).json({
       url: fileUrl,
-      filename: file.filename,
+      filename,
       originalName: file.originalname,
-      mimetype: file.mimetype,
-      size: file.size,
+      mimetype,
+      size,
+      ...(originalSize !== undefined ? { originalSize } : {}),
       category,
     });
   } catch (err) {
@@ -61,9 +85,16 @@ export const listFiles = async (req: Request, res: Response) => {
     // Filter by category if provided
     const { category } = req.query;
 
-    const filenames = fs.readdirSync(UPLOADS_DIR).filter(f => {
+    const allFiles = fs.readdirSync(UPLOADS_DIR).filter(f => {
       const filePath = path.join(UPLOADS_DIR, f);
       return fs.statSync(filePath).isFile();
+    });
+    // Po konwersji starych plików (scripts/convertUploadsToWebp.ts) oryginał JPG/PNG zostaje jako kopia
+    // obok WebP. W bibliotece mediów pokazujemy tylko wersję WebP.
+    const nameSet = new Set(allFiles);
+    const filenames = allFiles.filter(f => {
+      const m = f.match(/^(.*)\.(jpe?g|png)$/i);
+      return !(m && nameSet.has(`${m[1]}.webp`));
     });
 
     const files = filenames

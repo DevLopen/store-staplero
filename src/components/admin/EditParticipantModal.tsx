@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
-import { AlertCircle, Camera, CheckCircle, Loader2, Pencil, Trash2, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { AlertCircle, Camera, CheckCircle, Loader2, Trash2 } from "lucide-react";
+import AdmSheet, { SheetSection } from "@/pages/admin/AdmSheet";
+import { Avatar } from "@/pages/admin/adminUi";
+import "./admin-participants.css";
 import { useConfirm, confirmDelete } from "@/components/ConfirmDialog";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
@@ -42,6 +44,7 @@ const EditParticipantModal = ({ participant, onClose, onSaved }: Props) => {
         userPhone: participant.userPhone || "",
         notes: participant.notes || "",
     });
+    const baseline = useRef(JSON.stringify(form));
     const [photoUrl, setPhotoUrl] = useState<string | undefined>(participant.photoUrl);
     const [saving, setSaving] = useState(false);
     const [photoBusy, setPhotoBusy] = useState(false);
@@ -66,6 +69,7 @@ const EditParticipantModal = ({ participant, onClose, onSaved }: Props) => {
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.message || "Fehler beim Speichern");
             setSavedMsg("Gespeichert.");
+            baseline.current = JSON.stringify(form);
             onSaved();
         } catch (e: any) { setError(e.message); }
         finally { setSaving(false); }
@@ -109,109 +113,60 @@ const EditParticipantModal = ({ participant, onClose, onSaved }: Props) => {
         finally { setPhotoBusy(false); }
     };
 
-    const inputCls = "w-full bg-background border border-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary";
-    const labelCls = "text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1.5 block";
+    const dirty = JSON.stringify(form) !== baseline.current;
+    const fieldsDisabled = saving;
 
     return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
-            <div className="bg-card border border-border rounded-2xl p-6 w-full max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
-                <div className="flex items-center justify-between mb-5">
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center">
-                            <Pencil className="w-5 h-5 text-amber-500" />
-                        </div>
-                        <div>
-                            <h3 className="font-bold">Kursant bearbeiten</h3>
-                            <p className="text-xs text-muted-foreground">{participant.userName}</p>
-                        </div>
-                    </div>
-                    <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Schließen">
-                        <X className="w-4 h-4" />
-                    </button>
-                </div>
+        <AdmSheet open onClose={onClose} dirty={dirty} busy={saving}
+            title={[form.firstName, form.lastName].filter(Boolean).join(" ") || participant.userName || "Teilnehmer"}
+            sub={participant.userEmail ? `Teilnehmer bearbeiten · ${participant.userEmail}` : "Teilnehmer bearbeiten"}
+            lead={<Avatar name={participant.userName || form.firstName} src={photoUrl} size={40} />}
+            footer={<>
+                <button type="button" className="adm-btn o" onClick={onClose} disabled={saving}>{dirty ? "Abbrechen" : "Schließen"}</button>
+                <button type="button" className="adm-btn p" onClick={save} disabled={!dirty || saving || photoBusy} aria-busy={saving || undefined}>
+                    {saving && <Loader2 className="ep-spin" />}Speichern
+                </button>
+            </>}>
+            {error && <p className="adm-sh-msg bad" role="alert"><AlertCircle className="ep-i" /> {error}</p>}
+            {savedMsg && !error && <p className="adm-sh-msg ok" role="status"><CheckCircle className="ep-i" /> {savedMsg}</p>}
 
-                {/* Foto: wykorzystywane na certyfikacie */}
-                <div className="flex items-center gap-4 mb-5 p-4 rounded-xl bg-muted/30 border border-border">
-                    <div className="w-[70px] h-[90px] shrink-0 rounded-md overflow-hidden bg-muted border border-border flex items-center justify-center">
-                        {photoUrl
-                            ? <img src={photoUrl} alt={`Foto ${participant.userName}`} className="w-full h-full object-cover" />
-                            : <Camera className="w-7 h-7 text-muted-foreground/50" />}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold">Foto für das Zertifikat</p>
-                        <p className="text-xs text-muted-foreground mb-2.5">
-                            JPG oder PNG, max. 5 MB. Ideal: Passfoto im Hochformat (35 × 45 mm). Es wird auf dem Zertifikat abgedruckt.
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                            <input ref={fileRef} type="file" accept="image/jpeg,image/png" className="hidden" onChange={onFile} />
-                            <Button size="sm" variant="outline" className="h-8" onClick={() => fileRef.current?.click()} disabled={photoBusy}>
-                                {photoBusy ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <Camera className="w-3.5 h-3.5 mr-1.5" />}
-                                {photoUrl ? "Foto ersetzen" : "Foto hochladen"}
-                            </Button>
-                            {photoUrl && (
-                                <Button size="sm" variant="ghost" className="h-8 text-red-600 hover:text-red-700 hover:bg-red-50"
-                                        onClick={removePhoto} disabled={photoBusy}>
-                                    <Trash2 className="w-3.5 h-3.5 mr-1.5" /> Entfernen
-                                </Button>
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 mb-3">
-                    <div>
-                        <label className={labelCls}>Vorname *</label>
-                        <input type="text" value={form.firstName} className={inputCls}
-                               onChange={e => setForm(f => ({ ...f, firstName: e.target.value }))} />
-                    </div>
-                    <div>
-                        <label className={labelCls}>Nachname *</label>
-                        <input type="text" value={form.lastName} className={inputCls}
-                               onChange={e => setForm(f => ({ ...f, lastName: e.target.value }))} />
-                    </div>
-                    <div>
-                        <label className={labelCls}>E-Mail *</label>
-                        <input type="email" value={form.userEmail} className={inputCls}
-                               onChange={e => setForm(f => ({ ...f, userEmail: e.target.value }))} />
-                    </div>
-                    <div>
-                        <label className={labelCls}>Telefon</label>
-                        <input type="text" value={form.userPhone} className={inputCls}
-                               onChange={e => setForm(f => ({ ...f, userPhone: e.target.value }))} />
-                    </div>
-                </div>
-                <div className="mb-3">
-                    <label className={labelCls}>Notizen (intern)</label>
-                    <textarea value={form.notes} rows={2} className={`${inputCls} resize-none`}
-                              onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} />
-                </div>
-
-                {participant.status === "completed" && (
-                    <p className="text-xs text-muted-foreground bg-muted/30 rounded-lg px-3 py-2 mb-3">
+            <form className="adm-sh-sec" onSubmit={e => { e.preventDefault(); if (dirty) save(); }}>
+                <div className="adm-sh-sec-hd"><h3>Kontaktdaten</h3></div>
+                <div className="adm-sh-box adm-sh-fg">
+                    <div className="adm-f"><label htmlFor="ep-fn">Vorname</label>
+                        <input id="ep-fn" className="border-input" value={form.firstName} disabled={fieldsDisabled} autoComplete="off" onChange={e => setForm(f => ({ ...f, firstName: e.target.value }))} /></div>
+                    <div className="adm-f"><label htmlFor="ep-ln">Nachname</label>
+                        <input id="ep-ln" className="border-input" value={form.lastName} disabled={fieldsDisabled} autoComplete="off" onChange={e => setForm(f => ({ ...f, lastName: e.target.value }))} /></div>
+                    <div className="adm-f w"><label htmlFor="ep-em">E-Mail</label>
+                        <input id="ep-em" type="email" inputMode="email" className="border-input" value={form.userEmail} disabled={fieldsDisabled} autoComplete="off" onChange={e => setForm(f => ({ ...f, userEmail: e.target.value }))} /></div>
+                    <div className="adm-f w"><label htmlFor="ep-ph">Telefon</label>
+                        <input id="ep-ph" type="tel" className="border-input" value={form.userPhone} disabled={fieldsDisabled} autoComplete="off" onChange={e => setForm(f => ({ ...f, userPhone: e.target.value }))} /></div>
+                    <div className="adm-f w"><label htmlFor="ep-no">Notizen (intern)</label>
+                        <textarea id="ep-no" className="border-input" rows={3} value={form.notes} disabled={fieldsDisabled} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} /></div>
+                    {participant.status === "completed" && <p className="adm-sh-note w">
                         Ein bereits ausgestelltes Zertifikat übernimmt Namensänderungen nicht. Das Foto wird beim erneuten Senden bzw. Herunterladen des Zertifikats aktualisiert.
-                    </p>
-                )}
-
-                {error && (
-                    <p className="text-red-400 text-xs mb-3 bg-red-500/10 rounded-lg px-3 py-2 flex items-center gap-2">
-                        <AlertCircle className="w-3.5 h-3.5 shrink-0" /> {error}
-                    </p>
-                )}
-                {savedMsg && !error && (
-                    <p className="text-green-600 text-xs mb-3 bg-green-500/10 rounded-lg px-3 py-2 flex items-center gap-2">
-                        <CheckCircle className="w-3.5 h-3.5 shrink-0" /> {savedMsg}
-                    </p>
-                )}
-
-                <div className="flex gap-3">
-                    <Button variant="outline" className="flex-1" onClick={onClose} disabled={saving}>Schließen</Button>
-                    <Button className="flex-1 bg-amber-500 hover:bg-amber-400 text-black" onClick={save} disabled={saving || photoBusy}>
-                        {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Pencil className="w-4 h-4 mr-2" />}
-                        Speichern
-                    </Button>
+                    </p>}
+                    <button type="submit" hidden />
                 </div>
-            </div>
-        </div>
+            </form>
+
+            {/* Foto: wykorzystywane na certyfikacie; zapisuje się od razu (niezależnie od formularza) */}
+            <SheetSection title="Foto für das Zertifikat">
+                <div className="ep-photo">
+                    <div className="ep-pic">{photoUrl ? <img src={photoUrl} alt={`Foto ${participant.userName}`} /> : <Camera aria-hidden="true" />}</div>
+                    <div className="ep-photo-t">
+                        <p className="adm-sh-note">JPG oder PNG, max. 5 MB. Ideal: Passfoto im Hochformat (35 × 45 mm). Es wird auf dem Zertifikat abgedruckt und sofort gespeichert.</p>
+                        <div className="ep-photo-a">
+                            <input ref={fileRef} type="file" accept="image/jpeg,image/png" hidden onChange={onFile} />
+                            <button type="button" className="adm-btn o s" onClick={() => fileRef.current?.click()} disabled={photoBusy} aria-busy={photoBusy || undefined}>
+                                {photoBusy ? <Loader2 className="ep-spin" /> : <Camera />}{photoUrl ? "Foto ersetzen" : "Foto hochladen"}
+                            </button>
+                            {photoUrl && <button type="button" className="adm-btn d s" onClick={removePhoto} disabled={photoBusy}><Trash2 />Entfernen</button>}
+                        </div>
+                    </div>
+                </div>
+            </SheetSection>
+        </AdmSheet>
     );
 };
 

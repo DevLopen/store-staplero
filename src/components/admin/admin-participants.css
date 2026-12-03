@@ -1,0 +1,16 @@
+/* Teilnehmer: panele z prawej (edycja, dodawanie, zaliczenie). Klasy ep-*; system w admin-theme.css i admin-sheet.css. */
+.ep-spin { width: 15px; height: 15px; animation: ep-spin .8s linear infinite; } @keyframes ep-spin { to { transform: rotate(360deg); } }
+.ep-i { width: 15px; height: 15px; display: inline-block; vertical-align: -3px; }
+.ep-photo { display: flex; gap: var(--s4); align-items: flex-start; }
+.ep-pic { width: 70px; height: 90px; flex: none; border-radius: 6px; overflow: hidden; display: grid; place-items: center; color: #A0A6B2;
+  background: var(--eis); box-shadow: inset 0 0 0 1px var(--line-2); }
+.ep-pic img { width: 100%; height: 100%; object-fit: cover; }
+.ep-pic svg { width: 26px; height: 26px; }
+.ep-photo-t { display: grid; gap: var(--s3); min-width: 0; }
+.ep-photo-a { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.ep-photo-a svg { width: 14px; height: 14px; }
+.ep-list { display: grid; gap: var(--s2); }
+.ep-list .adm-chk { padding: 10px 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--line-2); }
+.ep-steps { margin: 0; padding: 0 0 0 18px; display: grid; gap: 4px; font-size: 13px; line-height: 19px; color: var(--mute); }
+.ep-done { display: grid; justify-items: start; gap: var(--s2); }
+body.adm-theme .ep-done h3 { margin: 0; font-size: var(--fs-title) !important; font-weight: 650 !important; }

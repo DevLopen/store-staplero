@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
-import { CheckCircle, Loader2, UserPlus, X, AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Loader2, UserPlus, AlertCircle } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import AdmSheet, { SheetSection } from "@/pages/admin/AdmSheet";
+import "./admin-participants.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
@@ -99,210 +101,89 @@ const AddParticipantModal = ({ onClose, onDone, presetLocationId, presetDateId }
         finally { setLoading(false); }
     };
 
-    const inputCls = "w-full bg-background border border-border rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-1 focus:ring-primary";
-    const labelCls = "text-xs font-bold text-muted-foreground uppercase tracking-wide mb-1.5 block";
+    const dirty = !done && (!!(form.firstName || form.lastName || form.userEmail || form.userPhone || form.notes || form.startDate || form.locationName) || (!locked && !!dateId));
+    const chk = (checked: boolean, onChange: (v: boolean) => void, title: string, hint?: string) =>
+        <label className="adm-chk"><input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} />
+            <span><b>{title}</b>{hint && <small>{hint}</small>}</span></label>;
+    const inp = (id: string, label: string, k: keyof typeof form, props: React.InputHTMLAttributes<HTMLInputElement> = {}, wide = false) =>
+        <div className={`adm-f ${wide ? "w" : ""}`}><label htmlFor={id}>{label}</label>
+            <input id={id} className="border-input" value={form[k] as string} autoComplete="off" onChange={e => setForm(f => ({ ...f, [k]: e.target.value }))} {...props} /></div>;
+    const dates = (location?.dates || []).slice().sort((a, b) => a.startDate.localeCompare(b.startDate));
 
     return (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
-            <div className="bg-card border border-border rounded-2xl p-6 w-full max-w-lg shadow-2xl max-h-[90vh] overflow-y-auto">
-                {done ? (
-                    <div className="text-center py-4">
-                        <CheckCircle className="w-12 h-12 text-green-500 mx-auto mb-3" />
-                        <h3 className="font-bold text-lg mb-2">Kursant hinzugefügt!</h3>
-                        {mode === "calendar" && selectedDate && location && (
-                            <p className="text-sm text-muted-foreground">
-                                {location.city} · {fmtDate(selectedDate.startDate)}: Platz wurde reserviert.
-                            </p>
-                        )}
-                        {done.confirmationSent === true && (
-                            <p className="text-sm text-green-600 mt-1">Bestätigungs-E-Mail wurde gesendet.</p>
-                        )}
-                        {done.confirmationSent === false && (
-                            <p className="text-sm text-red-500 mt-1">Die Bestätigungs-E-Mail konnte nicht gesendet werden.</p>
-                        )}
-                        {form.issueNow && <p className="text-sm text-muted-foreground">Zertifikat ausgestellt und per E-Mail gesendet.</p>}
-                        <Button className="mt-5 w-full" onClick={onClose}>Schließen</Button>
+        <AdmSheet open onClose={onClose} dirty={dirty} busy={loading}
+            title={done ? "Teilnehmer hinzugefügt" : "Teilnehmer hinzufügen"}
+            sub={done ? [form.firstName, form.lastName].filter(Boolean).join(" ") : locked && location && selectedDate ? `${location.city} · ${fmtDate(selectedDate.startDate)}` : "z. B. bei telefonischer Reservierung"}
+            footer={done ? <button type="button" className="adm-btn o" onClick={onClose}>Schließen</button> : <>
+                <button type="button" className="adm-btn o" onClick={onClose} disabled={loading}>Abbrechen</button>
+                <button type="button" className="adm-btn p" onClick={submit} disabled={loading || (dateFull && !force)} aria-busy={loading || undefined}>
+                    {loading ? <Loader2 className="ep-spin" /> : <UserPlus />}Hinzufügen
+                </button>
+            </>}>
+            {done ? (
+                <SheetSection>
+                    <div className="ep-done">
+                        <span className="adm-st">Gespeichert</span>
+                        {mode === "calendar" && selectedDate && location && <p className="adm-sh-note">{location.city} · {fmtDate(selectedDate.startDate)}: Platz wurde reserviert.</p>}
+                        {done.confirmationSent === true && <p className="adm-sh-msg ok">Bestätigungs-E-Mail wurde gesendet.</p>}
+                        {done.confirmationSent === false && <p className="adm-sh-msg bad">Die Bestätigungs-E-Mail konnte nicht gesendet werden.</p>}
+                        {form.issueNow && <p className="adm-sh-note">Zertifikat ausgestellt und per E-Mail gesendet.</p>}
                     </div>
-                ) : (
-                    <>
-                        <div className="flex items-center justify-between mb-5">
-                            <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center">
-                                    <UserPlus className="w-5 h-5 text-amber-500" />
-                                </div>
-                                <div>
-                                    <h3 className="font-bold">Kursant hinzufügen</h3>
-                                    <p className="text-xs text-muted-foreground">z. B. bei telefonischer Reservierung</p>
-                                </div>
-                            </div>
-                            <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Schließen">
-                                <X className="w-4 h-4" />
-                            </button>
-                        </div>
+                </SheetSection>
+            ) : <>
+                {error && <p className="adm-sh-msg bad" role="alert"><AlertCircle className="ep-i" /> {error}</p>}
+                {!locked && <div className="adm-seg" role="group" aria-label="Art des Eintrags">
+                    {([["calendar", "Termin aus Kalender"], ["archive", "Archiv (freie Eingabe)"]] as const).map(([m, label]) =>
+                        <button key={m} type="button" aria-pressed={mode === m} onClick={() => changeMode(m)}>{label}</button>)}
+                </div>}
 
-                        {!locked && (
-                            <div className="grid grid-cols-2 gap-2 mb-4">
-                                {([
-                                    ["calendar", "Termin aus Kalender"],
-                                    ["archive", "Archiv (freie Eingabe)"],
-                                ] as const).map(([m, label]) => (
-                                    <button key={m} type="button" onClick={() => changeMode(m)}
-                                            className={`text-sm font-medium rounded-lg border-2 py-2 px-3 transition-colors ${
-                                                mode === m ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"
-                                            }`}>
-                                        {label}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
+                <SheetSection title="Person">
+                    <div className="adm-sh-fg">
+                        {inp("ap-fn", "Vorname", "firstName")}
+                        {inp("ap-ln", "Nachname", "lastName")}
+                        {inp("ap-em", "E-Mail", "userEmail", { type: "email", inputMode: "email" }, true)}
+                        {inp("ap-ph", "Telefon", "userPhone", { type: "tel" }, true)}
+                    </div>
+                </SheetSection>
 
-                        <div className="grid grid-cols-2 gap-3 mb-3">
-                            <div>
-                                <label className={labelCls}>Vorname *</label>
-                                <input type="text" value={form.firstName} placeholder="Jan"
-                                       onChange={e => setForm(f => ({ ...f, firstName: e.target.value }))} className={inputCls} />
-                            </div>
-                            <div>
-                                <label className={labelCls}>Nachname *</label>
-                                <input type="text" value={form.lastName} placeholder="Kowalski"
-                                       onChange={e => setForm(f => ({ ...f, lastName: e.target.value }))} className={inputCls} />
-                            </div>
-                            <div>
-                                <label className={labelCls}>E-Mail *</label>
-                                <input type="email" value={form.userEmail} placeholder="jan@example.com"
-                                       onChange={e => setForm(f => ({ ...f, userEmail: e.target.value }))} className={inputCls} />
-                            </div>
-                            <div>
-                                <label className={labelCls}>Telefon</label>
-                                <input type="text" value={form.userPhone} placeholder="+48 123 456 789"
-                                       onChange={e => setForm(f => ({ ...f, userPhone: e.target.value }))} className={inputCls} />
-                            </div>
-                        </div>
+                <SheetSection title={mode === "calendar" ? "Termin" : "Kurs (Archiv)"}>
+                    {mode === "calendar" ? <div className="adm-sh-fg">
+                        <div className="adm-f"><label htmlFor="ap-loc">Standort</label>
+                            <Select value={locationId || undefined} disabled={locked} onValueChange={v => { setLocationId(v); setDateId(""); setForce(false); }}>
+                                <SelectTrigger id="ap-loc"><SelectValue placeholder="Wählen" /></SelectTrigger>
+                                <SelectContent>{locations.map(l => <SelectItem key={l._id} value={l._id}>{l.city}</SelectItem>)}</SelectContent>
+                            </Select></div>
+                        <div className="adm-f"><label htmlFor="ap-date">Termin</label>
+                            <Select value={dateId || undefined} disabled={!location || locked} onValueChange={v => { setDateId(v); setForce(false); }}>
+                                <SelectTrigger id="ap-date"><SelectValue placeholder="Wählen" /></SelectTrigger>
+                                <SelectContent>{dates.map(d => <SelectItem key={d.id} value={d.id}>{fmtDate(d.startDate)} · {d.availableSpots} frei</SelectItem>)}</SelectContent>
+                            </Select></div>
+                        {dateFull && <div className="w">{chk(force, setForce, "Termin ist voll, trotzdem hinzufügen")}</div>}
+                        <div className="w">{chk(sendConfirmation, setSendConfirmation, "Bestätigungs-E-Mail senden", "Termine, Anreise und Ablauf gehen an die angegebene E-Mail.")}</div>
+                    </div> : <div className="adm-sh-fg">
+                        {inp("ap-sd", "Kursdatum", "startDate", { type: "date" })}
+                        {inp("ap-ort", "Ausbildungsort", "locationName", { placeholder: "Berlin" })}
+                    </div>}
+                </SheetSection>
 
-                        {mode === "calendar" ? (
-                            <div className="grid grid-cols-2 gap-3 mb-3">
-                                <div>
-                                    <label className={labelCls}>Standort *</label>
-                                    <select value={locationId} disabled={locked}
-                                            onChange={e => { setLocationId(e.target.value); setDateId(""); setForce(false); }}
-                                            className={inputCls}>
-                                        <option value="">– wählen –</option>
-                                        {locations.map(l => <option key={l._id} value={l._id}>{l.city}</option>)}
-                                    </select>
-                                </div>
-                                <div>
-                                    <label className={labelCls}>Termin *</label>
-                                    <select value={dateId} disabled={!location || locked}
-                                            onChange={e => { setDateId(e.target.value); setForce(false); }}
-                                            className={inputCls}>
-                                        <option value="">– wählen –</option>
-                                        {(location?.dates || [])
-                                            .slice()
-                                            .sort((a, b) => a.startDate.localeCompare(b.startDate))
-                                            .map(d => (
-                                                <option key={d.id} value={d.id}>
-                                                    {fmtDate(d.startDate)} · {d.availableSpots} frei
-                                                </option>
-                                            ))}
-                                    </select>
-                                </div>
-                                {dateFull && (
-                                    <label className="col-span-2 flex items-center gap-2 text-sm p-2.5 rounded-lg bg-red-500/10 text-red-500 cursor-pointer">
-                                        <input type="checkbox" checked={force} onChange={e => setForce(e.target.checked)} className="accent-red-500" />
-                                        Termin ist voll, trotzdem hinzufügen
-                                    </label>
-                                )}
-                            </div>
-                        ) : (
-                            <div className="grid grid-cols-2 gap-3 mb-3">
-                                <div>
-                                    <label className={labelCls}>Kursdatum *</label>
-                                    <input type="date" value={form.startDate}
-                                           onChange={e => setForm(f => ({ ...f, startDate: e.target.value }))} className={inputCls} />
-                                </div>
-                                <div>
-                                    <label className={labelCls}>Ausbildungsort</label>
-                                    <input type="text" value={form.locationName} placeholder="Berlin"
-                                           onChange={e => setForm(f => ({ ...f, locationName: e.target.value }))} className={inputCls} />
-                                </div>
-                            </div>
-                        )}
+                <SheetSection title="Zertifikat">
+                    <div className="adm-sh-fg">
+                        <div className="w">{chk(form.issueNow, v => setForm(f => ({ ...f, issueNow: v })), "Zertifikat sofort ausstellen", "Kurs als abgeschlossen markieren, Zertifikat per E-Mail senden.")}</div>
+                        {form.issueNow && <>
+                            {inp("ap-ins", "Ausbilder", "instructorName", { placeholder: "Name des Ausbilders" }, true)}
+                            <div className="adm-f w"><label>Qualifizierungsstufen</label>
+                                <div className="ep-list">{Object.entries(STUFEN_LABELS).map(([key, label]) =>
+                                    <div key={key}>{chk(form.stufen.includes(key), () => toggleStufe(key), label)}</div>)}</div></div>
+                        </>}
+                    </div>
+                </SheetSection>
 
-                        {mode === "calendar" && (
-                            <label className="flex items-center gap-2.5 cursor-pointer mb-3 p-3 rounded-xl bg-muted/30 border border-border">
-                                <input type="checkbox" checked={sendConfirmation}
-                                       onChange={e => setSendConfirmation(e.target.checked)}
-                                       className="accent-amber-500 w-4 h-4" />
-                                <div>
-                                    <p className="text-sm font-semibold">Bestätigungs-E-Mail senden</p>
-                                    <p className="text-xs text-muted-foreground">Termine, Anreise und Ablauf gehen an die angegebene E-Mail</p>
-                                </div>
-                            </label>
-                        )}
-
-                        {form.issueNow && (
-                            <>
-                                <div className="mb-3">
-                                    <label className={labelCls}>Ausbilder</label>
-                                    <input type="text" value={form.instructorName} placeholder="Bohdan Kutko"
-                                           onChange={e => setForm(f => ({ ...f, instructorName: e.target.value }))} className={inputCls} />
-                                </div>
-                                <div className="mb-3">
-                                    <label className={`${labelCls} mb-2`}>Qualifizierungsstufen</label>
-                                    <div className="space-y-1.5">
-                                        {Object.entries(STUFEN_LABELS).map(([key, label]) => (
-                                            <label key={key} className="flex items-center gap-2 cursor-pointer p-2 rounded-lg border border-border hover:bg-muted/40">
-                                                <input type="checkbox" checked={form.stufen.includes(key)}
-                                                       onChange={() => toggleStufe(key)} className="accent-amber-500" />
-                                                <span className="text-sm">{label}</span>
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-                            </>
-                        )}
-
-                        <div className="mb-3">
-                            <label className={labelCls}>Notizen (intern)</label>
-                            <textarea
-                                value={form.notes}
-                                onChange={e => setForm(f => ({ ...f, notes: e.target.value }))}
-                                placeholder="z. B. telefonisch reserviert am ..."
-                                rows={2}
-                                className={`${inputCls} resize-none`}
-                            />
-                        </div>
-
-                        <label className="flex items-center gap-2.5 cursor-pointer mb-4 p-3 rounded-xl bg-muted/30 border border-border">
-                            <input type="checkbox" checked={form.issueNow}
-                                   onChange={e => setForm(f => ({ ...f, issueNow: e.target.checked }))}
-                                   className="accent-amber-500 w-4 h-4" />
-                            <div>
-                                <p className="text-sm font-semibold">Zertifikat sofort ausstellen</p>
-                                <p className="text-xs text-muted-foreground">Kurs als abgeschlossen markieren, Zertifikat per E-Mail senden</p>
-                            </div>
-                        </label>
-
-                        {error && (
-                            <p className="text-red-400 text-xs mb-3 bg-red-500/10 rounded-lg px-3 py-2 flex items-center gap-2">
-                                <AlertCircle className="w-3.5 h-3.5" /> {error}
-                            </p>
-                        )}
-
-                        <div className="flex gap-3">
-                            <Button variant="outline" className="flex-1" onClick={onClose} disabled={loading}>
-                                Abbrechen
-                            </Button>
-                            <Button className="flex-1 bg-amber-500 hover:bg-amber-400 text-black" onClick={submit}
-                                    disabled={loading || (dateFull && !force)}>
-                                {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <UserPlus className="w-4 h-4 mr-2" />}
-                                Hinzufügen
-                            </Button>
-                        </div>
-                    </>
-                )}
-            </div>
-        </div>
+                <SheetSection title="Notizen (intern)">
+                    <div className="adm-f"><textarea aria-label="Notizen (intern)" className="border-input" rows={3} value={form.notes}
+                        placeholder="z. B. telefonisch reserviert am …" onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} /></div>
+                </SheetSection>
+            </>}
+        </AdmSheet>
     );
 };
 

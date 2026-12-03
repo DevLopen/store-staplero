@@ -19,8 +19,8 @@ import { getRecaptchaToken, loadRecaptcha } from "@/lib/recaptcha";
 import { CONTACT, FAQ, OG_IMAGE, PAGE_URL, SEO, buildJsonLd } from "@/seo/firmenschulung.seo";
 import heroImage from "@/assets/bodzio.webp";
 import warehouseImage from "@/assets/index-1.jpg";
-import controlsImage from "@/assets/forklift-controls.jpg";
-import trainingImage from "@/assets/sala.jpg";
+import controlsImage from "@/assets/forklift-controls.webp";
+import trainingImage from "@/assets/sala.webp";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
