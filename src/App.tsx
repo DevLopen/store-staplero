@@ -34,6 +34,8 @@ import AdminCourses from "./pages/admin/AdminCourses";
 import Checkout from "./pages/Checkout";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import Invitation from "./pages/Invitation";
+import FirmaPanel from "./pages/firma/FirmaPanel";
+import StartCode from "./pages/firma/StartCode";
 import CheckoutCancel from "./pages/CheckoutCancel";
 import ScrollToTop from "@/components/ScrollToTop";
 import ChatWidget from "./components/ChatWidget";
@@ -71,7 +73,7 @@ const AppContent = () => {
       location.pathname.startsWith("/lernen");
 
   // Na kasie czat zasłania formularz i dolny pasek z ceną (zwłaszcza na mobile)
-  const hideChat = isPanelArea || location.pathname === "/checkout";
+  const hideChat = isPanelArea || location.pathname === "/checkout" || location.pathname.startsWith("/firma/") || location.pathname === "/start";
 
   return (
       <>
@@ -95,6 +97,9 @@ const AppContent = () => {
           <Route path="/checkout/success" element={<CheckoutSuccess />} />
           <Route path="/checkout/cancel" element={<CheckoutCancel />} />
           <Route path="/einladung/:token" element={<Invitation />} />
+          {/* Firmenzugang: panel firmy (link z maila) i start pracownika kodem z karty */}
+          <Route path="/firma/:token" element={<FirmaPanel />} />
+          <Route path="/start" element={<StartCode />} />
 
           {/* --- PANEL UŻYTKOWNIKA --- */}
           <Route path="/dashboard" element={<Panel />} />

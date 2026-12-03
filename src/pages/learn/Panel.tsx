@@ -279,7 +279,7 @@ export default function Panel() {
                     <button type="button" className="pn-avatar" aria-haspopup="menu" aria-expanded={menu} aria-label={user.name} onClick={() => setMenu(m => !m)}>{initials}</button>
                     {menu && (
                         <div className="pn-menu" role="menu">
-                            <div className="who"><b>{user.name}</b><span>{user.email}</span></div>
+                            <div className="who"><b>{user.name}</b>{user.email && <span>{user.email}</span>}</div>
                             {user.isAdmin && <Link to="/admin" role="menuitem">{t("panel.adminPanel")}</Link>}
                             <Link to={href("profil")} role="menuitem" onClick={() => setMenu(false)}>{p("profile")}</Link>
                             <Link to="/" role="menuitem">{t("panel.website")}</Link>
@@ -445,11 +445,11 @@ export default function Panel() {
                         <div className="pn-hd"><h3>{p("account")}</h3></div>
                         <dl className="pn-dl">
                             <div><dt>{t("panel.name")}</dt><dd>{user.name}</dd></div>
-                            <div><dt>{t("panel.email")}</dt><dd>{user.email}</dd></div>
+                            {user.email && <div><dt>{t("panel.email")}</dt><dd>{user.email}</dd></div>}
                             <div><dt>{p("language")}</dt><dd>{LANG_NAMES[lang] ?? "Deutsch"}</dd></div>
                         </dl>
                         <div className="pn-acts" style={{ padding: "0 20px 20px" }}>
-                            <Link className="pn-btn o" to="/forgot-password">{t("panel.changePassword")}</Link>
+                            {!(user as any).companyAccess && <Link className="pn-btn o" to="/forgot-password">{t("panel.changePassword")}</Link>}
                             <button type="button" className="pn-btn o" onClick={() => { clearUserSession(); nav("/login"); }}>{t("panel.logout")}</button>
                             {user.isAdmin && <Link className="pn-btn p" to="/admin">{t("panel.adminPanel")}</Link>}
                         </div>
