@@ -149,7 +149,9 @@ export const getDashboard = async (req: AuthRequest, res: Response) => {
       seatBookings,
       user: {
         name: req.user.name,
-        email: req.user.email,
+        // Firmenzugang: konto z kodu ma tylko techniczny adres (.invalid), którego nie pokazujemy
+        email: (req.user as any).companyId ? "" : req.user.email,
+        ...((req.user as any).companyId ? { companyAccess: true } : {}),
         isAdmin: isSuperAdmin, // Return the computed value, not raw DB value
       },
       courses: coursesWithStatus,

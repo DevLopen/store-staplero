@@ -27,6 +27,7 @@ import uploadRoutes      from "./routes/uploadRoutes";
 import productRoutes     from "./routes/productRoutes";
 import learningRoutes    from "./routes/learningRoutes";
 import inboxRoutes       from "./routes/inbox.routes";
+import companyRoutes     from "./routes/company.routes";
 
 import orderService from "./services/order.service";
 import { pollInbox, imapEnabled } from "./services/inboxImap.service";
@@ -98,6 +99,7 @@ app.use("/api/certificates",           certificateRoutes);
 app.use("/api/upload",                 uploadRoutes);
 app.use("/api/products",               productRoutes);
 app.use("/api/learning",               learningRoutes);
+app.use("/api/firmen",                 companyRoutes);
 
 // ── MongoDB ───────────────────────────────────────────────────────────────────
 const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/staplerschein";

@@ -157,3 +157,24 @@ export const seatActionRateLimiter = rateLimit({
     validate: { xForwardedForHeader: false },
     skip: skipLocalAuth,
 });
+
+// Firmenzugang: wpisywanie kodu i PIN-u (/api/firmen/code/*): max 120 zapytań / 15 minut z jednego IP.
+// Do tego blokada PIN-u na miejscu (company.service: po 5 błędach 15 min, potem coraz dłużej).
+export const companyCodeRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 120, // cała sala szkoleniowa za jednym NAT-em (ok. 3 zapytania na osobę); 31^8 kodów i tak nie da się zgadnąć
+    message: { code: "RATE_LIMITED", message: "Zu viele Versuche. Bitte versuchen Sie es in 15 Minuten erneut." },
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
+});
+
+// Panel firmy (link z maila): max 120 zapytań / 15 minut z jednego IP (zgadywanie tokenu nie ma szans, to tylko hamulec).
+export const companyPanelRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 120,
+    message: { code: "RATE_LIMITED", message: "Zu viele Anfragen. Bitte versuchen Sie es später erneut." },
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
+});

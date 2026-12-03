@@ -25,6 +25,9 @@ export interface UserDoc extends Document {
     // Reset hasła: w bazie tylko hash SHA-256 tokenu, nigdy sam token
     passwordResetTokenHash?: string;
     passwordResetExpires?: Date;
+    // Firmenzugang: konto pracownika z kodu (bez prawdziwego e-maila, adres techniczny w domenie .invalid)
+    companyId?: string;
+    companySeatId?: string;
     createdAt: Date;
     comparePassword(candidatePassword: string): Promise<boolean>;
 }
@@ -53,6 +56,8 @@ const UserSchema = new Schema<UserDoc>(
         purchasedCourses: [PurchasedCourseSchema],
         passwordResetTokenHash: { type: String, index: true, select: false },
         passwordResetExpires: { type: Date, select: false },
+        companyId: { type: String, index: true, sparse: true },
+        companySeatId: { type: String },
     },
     { timestamps: true }
 );
