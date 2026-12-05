@@ -4,6 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+  <!-- Wersja świąteczna (czapka na logo) od 1.12 do 6.01 włącznie. ?saison=weihnachten albo ?saison=aus nadpisuje datę
+       do końca sesji. Atrybut ustawia się przed renderem, więc logo nie miga. Daty: V (od) i B (do). -->
+  <script>
+    (function () {
+      var V = { m: 12, d: 1 }, B = { m: 1, d: 6 }, q = null;
+      try { q = new URLSearchParams(location.search).get('saison'); if (q) sessionStorage.setItem('saison', q); else q = sessionStorage.getItem('saison'); } catch (e) {}
+      var h = new Date(), m = h.getMonth() + 1, t = h.getDate();
+      var im = (m > V.m || (m === V.m && t >= V.d)) || (m < B.m || (m === B.m && t <= B.d));
+      if (q === 'weihnachten' || (q !== 'aus' && im)) document.documentElement.setAttribute('data-saison', 'weihnachten');
+    })();
+  </script>
+  <!-- Strona główna: zdjęcie z pierwszego ekranu ładuje się od razu (AVIF, osobny kadr dla telefonu), zanim wczyta się aplikacja.
+       Tylko na „/”: ten plik HTML jest wspólny dla wszystkich adresów. -->
+  <script>
+    (function () {
+      if (location.pathname !== '/') return;
+      [['(max-width: 860px)', 'hoch', [600, 900], '100vw'], ['(min-width: 861px)', 'quer', [1280, 1600, 2000, 2400], 'max(100vw, 177.7vh)']].forEach(function (v) {
+        var l = document.createElement('link');
+        l.rel = 'preload'; l.as = 'image'; l.type = 'image/avif'; l.media = v[0];
+        l.setAttribute('imagesrcset', v[2].map(function (w) { return '/img/start/hero-' + v[1] + '-' + w + '.avif ' + w + 'w'; }).join(', '));
+        l.setAttribute('imagesizes', v[3]);
+        l.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(l);
+      });
+    })();
+  </script>
+  <!-- Krój nowej belki i strony głównej (Sofia Sans, lokalnie, SIL OFL) -->
+  <link rel="preload" href="/fonts/staplero/SofiaSansCondensed-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/staplero/SofiaSans-latin.woff2" as="font" type="font/woff2" crossorigin />
+
   <title>STAPLERO | Staplerschein in 48h - DGUV zertifizierte Ausbildung</title>
   <meta name="description" content="Erhalten Sie Ihren Staplerschein in nur 48h bei STAPLERO. DGUV Vorschrift 68 konforme Ausbildung, Theorie online oder vor Ort. Inhouse-Schulungen für Unternehmen." />
   <meta name="author" content="STAPLERO" />
@@ -46,15 +76,24 @@
     {
       "@context": "https://schema.org",
       "@type": "EducationalOrganization",
+      "@id": "https://staplero.de/#organization",
       "name": "STAPLERO",
       "url": "https://staplero.de",
       "logo": "https://staplero.de/web-app-manifest-512x512.png",
       "image": "https://staplero.de/og-image.jpg",
       "description": "Professionelle Staplerausbildung für Privatpersonen und Unternehmen gemäß DGUV.",
+      "telephone": "+49 160 92490070",
+      "email": "info@staplero.de",
       "address": {
         "@type": "PostalAddress",
         "addressCountry": "DE"
       },
+      "sameAs": [
+        "https://www.facebook.com/Staplero",
+        "https://www.instagram.com/staplero.ig/",
+        "https://www.linkedin.com/company/staplero/"
+      ],
+      "knowsLanguage": ["de", "en", "pl", "uk", "ru", "ro"],
       "offers": {
         "@type": "Offer",
         "name": "Staplerschein Ausbildung",
@@ -67,7 +106,10 @@
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
+      "@id": "https://staplero.de/#website",
       "name": "STAPLERO",
+      "inLanguage": "de",
+      "publisher": { "@id": "https://staplero.de/#organization" },
       "alternateName": "Staplero Staplerschein",
       "url": "https://staplero.de/"
     }
