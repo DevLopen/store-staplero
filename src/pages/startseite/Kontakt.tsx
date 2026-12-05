@@ -69,6 +69,7 @@ const Kontakt = forwardRef<HTMLAnchorElement, { kurssprache: CourseLanguage }>(f
       <span id="contact" className="anker-alt" aria-hidden="true" />
       <div className="kontakt-text">
         <h2>{tr(KONTAKT.titel)}</h2>
+        <p className="gross kontakt-satz">{tr(KONTAKT.text)}</p>
         <p className="kontakt-aktion">
           <Link className="knopf knopf-signal knopf-gross" id="ziel" to="/schulungen" ref={ziel}>
             {tr(KOPF.termin)}

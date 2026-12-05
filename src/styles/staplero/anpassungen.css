@@ -15,9 +15,8 @@ html:has(.stp-start){scroll-behavior:smooth}
    wielkość tak dobrana, żeby najdłuższe słowo mieściło się w kolumnie (DE: trzy linie). ── */
 .stp .hero h1.h1-produktion{width:auto;max-width:var(--col);font-size:calc(var(--F)*.95*var(--hf,1));line-height:.92}
 .stp .hero h1.h1-produktion span{display:block;font-size:inherit;line-height:inherit;white-space:normal;text-wrap:balance}
-.stp .hero h1.h1-produktion .w0{letter-spacing:.01em}
 @media (max-width:860px){
-  .stp .hero h1.h1-produktion{font-size:calc(var(--F)*.84*var(--hf,1));line-height:.94}
+  .stp .hero h1.h1-produktion{font-size:calc(var(--F)*.97*var(--hf,1));line-height:.94}
   /* Trzy linie nagłówka: jasna strefa zdjęcia sięga trochę niżej niż w makiecie (kontrast tekstu) */
   :root .stp .buehne::after{background:linear-gradient(180deg,rgba(243,245,246,.95) 0,rgba(243,245,246,.92) max(352px,41%),rgba(243,245,246,.45) max(392px,46%),rgba(243,245,246,0) max(432px,51%),rgba(243,245,246,0) 70%,rgba(226,230,232,.6) 100%)}
 }
@@ -85,3 +84,14 @@ html.hero-sichtbar .chat-knopf{opacity:0;pointer-events:none;transform:scale(.8)
 html:has(.stp-start) .cookie-banner,html:has(.stp-start) .cookie-banner button{font-family:"Sofia",system-ui,sans-serif}
 /* Telefon: wskazówka „Seitlich wischen” pod pasmem zdjęć dnia 2 (w makiecie dopisywana skryptem po paśmie) */
 @media (max-width:860px){.stp .tage .wisch-hinweis{order:2}}
+
+/* Zdanie pod nagłówkiem „In zwei Tagen zum Staplerschein” i nad przyciskiem w kontakcie (siła fraz, poprawka 5.12) */
+.stp .tage-kopf{grid-area:1/2;max-width:30rem;margin-bottom:clamp(32px,3.6vw,52px)}
+.stp .tage .tage-kopf h2{margin-bottom:0}
+.stp .tage-kopf p{margin-top:14px;color:var(--text-2)}
+.stp .kontakt-satz{margin-top:16px;max-width:30rem;color:var(--hell-2)}
+@media (max-width:860px){
+  .stp .tage-kopf{order:1;margin:0 0 18px 12px}
+  .stp .tage-kopf p{margin-top:8px;font-size:.96rem}
+  .stp .kontakt-satz{margin-top:10px;font-size:1rem}
+}

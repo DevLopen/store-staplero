@@ -12,7 +12,7 @@ const hoch = (typ: string) => [600, 900].map((w) => `${B}hero-hoch-${w}.${typ} $
 /** Zdjęcie wypełnia wysokość ekranu (object-fit: cover), więc potrzebna szerokość to co najmniej 16/9 wysokości */
 const SIZES_QUER = "max(100vw, 177.7vh)";
 
-/** Długie tłumaczenia „Staplerschein in 48h” dostają mniejszy krój, żeby nagłówek miał najwyżej trzy linie */
+/** Długie tłumaczenia „Staplerschein in 48h” dostają mniejszy krój, żeby nagłówek miał najwyżej trzy linie (DE: dwie) */
 const groesse = (s: string) => (s.length <= 21 ? 1 : s.length <= 25 ? 0.9 : 0.66);
 
 interface Props {
@@ -50,9 +50,8 @@ const Hero = ({ kurssprache, onSprache }: Props) => {
       </div>
 
       <div className="hero-text">
-        {/* H1 jak na produkcji („STAPLERO” + „Staplerschein in 48h”), wygląd z makiety */}
+        {/* H1: „Staplerschein in 48h” jak w produkcji, bez „STAPLERO” (marka jest w logo i w title; decyzja właściciela 5.12.2026) */}
         <h1 className="h1-produktion" style={{ "--hf": groesse(unterzeile) } as CSSProperties}>
-          <span className="w0">{t("hero.headline")}</span>{" "}
           <span className="w1">{unterzeile}</span>
         </h1>
         <p className="hero-satz"><strong>{tr(HERO.satzStark)}</strong> {tr(HERO.satz)}</p>

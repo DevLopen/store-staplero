@@ -68,10 +68,10 @@ export const FUSS = {
 
 export const HERO = {
   bildAlt: d(
-    "Praktische Ausbildung in der Schulungshalle: Teilnehmer in Staplero-Warnweste fährt einen Elektro-Gabelstapler an ein Übungsregal. Der linke Teil der Halle ist digital erweitert",
-    "Practical training in the training hall: a participant in a Staplero safety vest drives an electric forklift to a practice rack. The left part of the hall is digitally extended",
-    "Szkolenie praktyczne w hali: uczestnik w kamizelce Staplero podjeżdża elektrycznym wózkiem widłowym do regału ćwiczebnego. Lewa część hali jest cyfrowo poszerzona",
-    "Практичне навчання в залі: учасник у жилеті Staplero під’їжджає електронавантажувачем до навчального стелажа. Ліву частину залу розширено цифровим способом"
+    "Praktische Staplerschein-Ausbildung in der Schulungshalle: Teilnehmer in Staplero-Warnweste fährt einen Elektro-Gabelstapler an ein Übungsregal. Der linke Teil der Halle ist digital erweitert",
+    "Practical forklift licence training in the hall: a participant in a Staplero safety vest drives an electric forklift to a practice rack. The left part of the hall is digitally extended",
+    "Praktyczne szkolenie na wózek widłowy w hali: uczestnik w kamizelce Staplero podjeżdża elektrycznym wózkiem widłowym do regału ćwiczebnego. Lewa część hali jest cyfrowo poszerzona",
+    "Практичне навчання на навантажувач у залі: учасник у жилеті Staplero під’їжджає електронавантажувачем до навчального стелажа. Ліву частину залу розширено цифровим способом"
   ),
   satzStark: d(
     "Ausbildung zum Staplerfahrer nach DGUV Vorschrift 68 und Grundsatz 308-001.",
@@ -113,10 +113,10 @@ export const THEORIE = {
   ),
   titel: d("Die Theorie lernen Sie online, bevor der Kurs beginnt", "You learn the theory online before the course starts", "Teorii uczysz się online, zanim zacznie się kurs", "Теорію ви вивчаєте онлайн ще до початку курсу"),
   text: d(
-    "Mit der Buchung erhalten Sie die Zugangsdaten per E-Mail. So bereiten Sie sich in Ruhe auf den ersten Kurstag und die schriftliche Prüfung vor.",
-    "With your booking you receive the login details by email. This lets you prepare calmly for the first course day and the written exam.",
-    "Po rezerwacji dostajesz dane dostępu e-mailem. Spokojnie przygotujesz się do pierwszego dnia kursu i do egzaminu pisemnego.",
-    "Після бронювання ви отримаєте дані для входу електронною поштою. Так ви спокійно підготуєтеся до першого дня курсу та письмового іспиту."
+    "Mit der Buchung erhalten Sie die Zugangsdaten per E-Mail. So bereiten Sie sich vor dem ersten Ausbildungstag in Ruhe auf die schriftliche Prüfung vor.",
+    "With your booking you receive the login details by email. This lets you prepare calmly for the written exam before the first training day.",
+    "Po rezerwacji dostajesz dane dostępu e-mailem. Przed pierwszym dniem szkolenia spokojnie przygotujesz się do egzaminu pisemnego.",
+    "Після бронювання ви отримаєте дані для входу електронною поштою. Так ви спокійно підготуєтеся до письмового іспиту ще до першого дня навчання."
   ),
   linien: [
     [d("Online-Kurs in vier Sprachen", "Online course in four languages", "Kurs online w czterech językach", "Онлайн-курс чотирма мовами"), null],
@@ -127,7 +127,7 @@ export const THEORIE = {
 };
 
 export const TEST = {
-  titel: d("Fragen aus unserem Test", "Questions from our test", "Pytania z naszego testu", "Запитання з нашого тесту"),
+  titel: d("Fragen aus unserem Staplerschein-Test", "Questions from our forklift licence test", "Pytania z naszego testu na wózek widłowy", "Запитання з нашого тесту на навантажувач"),
   text: d(
     "Vier von 20 Fragen aus dem kostenlosen Staplerschein-Test nach DGUV Vorschrift 68. Zu jeder Lösung gibt es eine kurze Erklärung.",
     "Four of the 20 questions from the free forklift licence test according to DGUV Regulation 68. Each answer comes with a short explanation.",
@@ -142,7 +142,13 @@ export const TEST = {
 
 export const ABLAUF = {
   titel: d("In zwei Tagen zum Staplerschein", "Your forklift licence in two days", "Uprawnienia na wózek w dwa dni", "Права на навантажувач за два дні"),
-  altSala: d("Theorieunterricht im Schulungsraum: Ausbilder vor dem Bildschirm, Teilnehmende am Tisch", "Theory lesson in the classroom: instructor at the screen, participants at the table", "Zajęcia teoretyczne w sali: instruktor przy ekranie, uczestnicy przy stole", "Теоретичне заняття в класі: інструктор біля екрана, учасники за столом"),
+  text: d(
+    "Kompakte Ausbildung mit 16 Stunden Theorie und Praxis, schriftlicher Prüfung und Fahrprüfung.",
+    "Compact training with 16 hours of theory and practice, a written exam and a driving test.",
+    "Kompaktowe szkolenie: 16 godzin teorii i praktyki, egzamin pisemny i egzamin z jazdy.",
+    "Компактне навчання: 16 годин теорії та практики, письмовий іспит та іспит з водіння."
+  ),
+  altSala: d("Theorieunterricht zum Staplerschein im Schulungsraum: Ausbilder vor dem Bildschirm, Teilnehmende am Tisch", "Forklift licence theory lesson in the classroom: instructor at the screen, participants at the table", "Zajęcia teoretyczne na wózek widłowy w sali: instruktor przy ekranie, uczestnicy przy stole", "Теоретичне заняття з навантажувача в класі: інструктор біля екрана, учасники за столом"),
   altParcours: d("Fahrübung in der Schulungshalle: Elektro-Gabelstapler im Parcours mit Pylonen und Absperrketten", "Driving exercise in the training hall: electric forklift on a course with cones and barrier chains", "Ćwiczenie jazdy w hali: elektryczny wózek widłowy na torze z pachołkami i łańcuchami", "Вправа з водіння в залі: електронавантажувач на трасі з конусами й ланцюгами"),
   altFahrer: d("Blick vom Fahrersitz eines Gabelstaplers: Lenkrad, Bedienhebel und der Übungsparcours", "View from the driver’s seat of a forklift: steering wheel, control levers and the practice course", "Widok z fotela operatora wózka: kierownica, dźwignie i tor ćwiczebny", "Вигляд із сидіння водія навантажувача: кермо, важелі керування та навчальна траса"),
   band: d("Fotos aus der Übungshalle, seitlich wischen oder mit den Pfeiltasten blättern", "Photos from the training hall, swipe sideways or use the arrow keys", "Zdjęcia z hali ćwiczeń, przesuń w bok lub użyj strzałek", "Фото з навчального залу, гортайте вбік або стрілками"),
@@ -150,14 +156,14 @@ export const ABLAUF = {
   wischen: d("Seitlich wischen", "Swipe sideways", "Przesuń w bok", "Гортайте вбік"),
   tag1T: d("Tag 1: Theorie und schriftliche Prüfung", "Day 1: Theory and written exam", "Dzień 1: teoria i egzamin pisemny", "День 1: теорія та письмовий іспит"),
   tag1: d(
-    "Rechtsgrundlagen, Unfallverhütung, Einsatzprüfung, Tragfähigkeit und Standsicherheit. Am Ende des Tages legen Sie die schriftliche Prüfung ab.",
-    "Legal basics, accident prevention, pre-use inspection, load capacity and stability. At the end of the day you take the written exam.",
-    "Podstawy prawne, zapobieganie wypadkom, kontrola przed użyciem, udźwig i stateczność. Na koniec dnia zdajesz egzamin pisemny.",
-    "Правові основи, запобігання нещасним випадкам, перевірка перед роботою, вантажопідйомність і стійкість. Наприкінці дня ви складаєте письмовий іспит."
+    "Rechtsgrundlagen, Unfallverhütung, Einsatzprüfung, Tragfähigkeit und Standsicherheit. Am Ende des ersten Ausbildungstages legen Sie die schriftliche Prüfung ab.",
+    "Legal basics, accident prevention, pre-use inspection, load capacity and stability. At the end of the first training day you take the written exam.",
+    "Podstawy prawne, zapobieganie wypadkom, kontrola przed użyciem, udźwig i stateczność. Na koniec pierwszego dnia szkolenia zdajesz egzamin pisemny.",
+    "Правові основи, запобігання нещасним випадкам, перевірка перед роботою, вантажопідйомність і стійкість. Наприкінці першого дня навчання ви складаєте письмовий іспит."
   ),
   tag2T: d("Tag 2: Praxis und Fahrprüfung", "Day 2: Practice and driving test", "Dzień 2: praktyka i egzamin z jazdy", "День 2: практика та іспит з водіння"),
   tag2: d(
-    "Anfahren, Bremsen und Lenken, Rangieren auf engem Raum, Paletten aufnehmen und absetzen. Sie üben am Frontgabelstapler mit einem erfahrenen Ausbilder.",
+    "Anfahren, Bremsen und Lenken, Rangieren auf engem Raum, Paletten aufnehmen und absetzen. Die praktische Ausbildung findet am Frontgabelstapler mit einem erfahrenen Ausbilder statt.",
     "Starting, braking and steering, manoeuvring in tight spaces, picking up and setting down pallets. You practise on a counterbalance forklift with an experienced instructor.",
     "Ruszanie, hamowanie i skręcanie, manewrowanie na małej przestrzeni, podejmowanie i odkładanie palet. Ćwiczysz na wózku czołowym z doświadczonym instruktorem.",
     "Рушання, гальмування й кермування, маневрування в тісному просторі, підйом і встановлення палет. Ви тренуєтеся на фронтальному навантажувачі з досвідченим інструктором."
@@ -200,10 +206,10 @@ export const INHALTE = {
 export const KURSE = {
   titel: d("Kurse und Preise", "Courses and prices", "Kursy i ceny", "Курси та ціни"),
   text: d(
-    "In jedem Kurs mit Online-Zugang lernen Sie die Theorie vorab. Der Preis gilt pro Person inklusive Mehrwertsteuer.",
-    "In every course with online access you learn the theory in advance. The price is per person including VAT.",
-    "W każdym kursie z dostępem online uczysz się teorii wcześniej. Cena dotyczy jednej osoby i zawiera VAT.",
-    "У кожному курсі з онлайн-доступом ви вивчаєте теорію заздалегідь. Ціна вказана за особу з ПДВ."
+    "In jedem Staplerschein-Kurs mit Online-Zugang lernen Sie die Theorie vor der Ausbildung in der Halle. Der Preis gilt pro Person inklusive Mehrwertsteuer.",
+    "In every forklift licence course with online access you learn the theory before the training in the hall. The price is per person including VAT.",
+    "W każdym kursie na wózek widłowy z dostępem online uczysz się teorii przed szkoleniem w hali. Cena dotyczy jednej osoby i zawiera VAT.",
+    "У кожному курсі на навантажувач з онлайн-доступом ви вивчаєте теорію ще до навчання в залі. Ціна вказана за особу з ПДВ."
   ),
   naechster: d("Nächster Termin", "Next date", "Najbliższy termin", "Найближча дата"),
   inStadt: d("{datum} in {stadt}", "{datum} in {stadt}", "{datum}, {stadt}", "{datum}, {stadt}"),
@@ -221,10 +227,10 @@ export const FIRMEN = {
   alt: d("Kursgruppe mit Ausbildern vor der Halle neben einem Gabelstapler", "Course group with instructors in front of the hall next to a forklift", "Grupa kursowa z instruktorami przed halą obok wózka widłowego", "Група курсу з інструкторами перед залом біля навантажувача"),
   titel: d("Schulung für Ihr Team, bei Ihnen im Betrieb", "Training for your team, at your company", "Szkolenie dla Twojego zespołu, w Twojej firmie", "Навчання для вашої команди у вашій компанії"),
   text: d(
-    "Inhouse-Schulungen deutschlandweit, mit Preisen je nach Zahl der Mitarbeitenden und einem festen Ansprechpartner für Ihr Unternehmen.",
-    "In-house training throughout Germany, with prices depending on the number of employees and a dedicated contact person for your company.",
-    "Szkolenia w firmie w całych Niemczech, z ceną zależną od liczby pracowników i stałą osobą kontaktową dla Twojej firmy.",
-    "Корпоративне навчання по всій Німеччині, ціни залежно від кількості працівників і постійна контактна особа для вашої компанії."
+    "Staplerausbildung als Inhouse-Schulung deutschlandweit, mit Preisen je nach Zahl der Mitarbeitenden und einem festen Ansprechpartner für Ihr Unternehmen.",
+    "Forklift training as in-house training throughout Germany, with prices depending on the number of employees and a dedicated contact person for your company.",
+    "Szkolenie na wózki widłowe w Twojej firmie w całych Niemczech, z ceną zależną od liczby pracowników i stałą osobą kontaktową.",
+    "Навчання на навантажувачі у вашій компанії по всій Німеччині, ціни залежно від кількості працівників і постійна контактна особа."
   ),
   mehr: d("Mehr anzeigen", "Show more", "Pokaż więcej", "Показати більше"),
   linien: [
@@ -248,7 +254,7 @@ export const FRAGEN = {
 /** FAQ: pięć pierwszych widać od razu, reszta pod „Weitere Fragen anzeigen”. Odpowiedź może zawierać [tekst](/link). */
 export const FAQ: { f: L; a: L }[] = [
   { f: d("Welche Voraussetzungen muss ich erfüllen?", "What are the requirements?", "Jakie są wymagania?", "Які вимоги до учасників?"),
-    a: d("Sie sind mindestens 18 Jahre alt, körperlich und geistig geeignet und verstehen den Unterricht in einer der Kurssprachen.", "You are at least 18 years old, physically and mentally fit and understand the lessons in one of the course languages.", "Masz co najmniej 18 lat, jesteś sprawny fizycznie i psychicznie i rozumiesz zajęcia w jednym z języków kursu.", "Вам щонайменше 18 років, ви фізично й психічно придатні та розумієте заняття однією з мов курсу.") },
+    a: d("Für die Ausbildung sind Sie mindestens 18 Jahre alt, körperlich und geistig geeignet und verstehen den Unterricht in einer der Kurssprachen.", "For the training you are at least 18 years old, physically and mentally fit and understand the lessons in one of the course languages.", "Na szkolenie musisz mieć co najmniej 18 lat, być sprawnym fizycznie i psychicznie i rozumieć zajęcia w jednym z języków kursu.", "Для навчання вам щонайменше 18 років, ви фізично й психічно придатні та розумієте заняття однією з мов курсу.") },
   { f: d("Wie läuft die Anmeldung ab?", "How does registration work?", "Jak przebiegają zapisy?", "Як відбувається реєстрація?"),
     a: d("Sie wählen Termin und Sprache, registrieren sich online und bezahlen die Schulungsgebühr. Damit ist Ihr Platz reserviert.", "You choose the date and language, register online and pay the training fee. Your place is then reserved.", "Wybierasz termin i język, rejestrujesz się online i opłacasz szkolenie. Wtedy Twoje miejsce jest zarezerwowane.", "Ви обираєте дату й мову, реєструєтеся онлайн і оплачуєте навчання. Після цього ваше місце зарезервовано.") },
   { f: d("Kann ich kostenlos stornieren?", "Can I cancel free of charge?", "Czy mogę bezpłatnie zrezygnować?", "Чи можу я безкоштовно скасувати?"),
@@ -258,7 +264,7 @@ export const FAQ: { f: L; a: L }[] = [
   { f: d("Kann ich die Prüfungsfragen vorher bekommen?", "Can I get the exam questions in advance?", "Czy mogę wcześniej dostać pytania egzaminacyjne?", "Чи можу я отримати екзаменаційні запитання заздалегідь?"),
     a: d("Nein, die Fragen sind offiziell. Zur Vorbereitung empfehlen wir unseren Online-Theoriekurs.", "No, the questions are official. To prepare, we recommend our online theory course.", "Nie, pytania są oficjalne. Do przygotowania polecamy nasz kurs teorii online.", "Ні, запитання офіційні. Для підготовки радимо наш онлайн-курс теорії.") },
   { f: d("Wie lange dauert die Ausbildung?", "How long does the training take?", "Jak długo trwa szkolenie?", "Скільки триває навчання?"),
-    a: d("In der Regel 2 Tage. Tag 1: Theorie. Tag 2: Praxis und Prüfung.", "Usually 2 days. Day 1: theory. Day 2: practice and exam.", "Zwykle 2 dni. Dzień 1: teoria. Dzień 2: praktyka i egzamin.", "Зазвичай 2 дні. День 1: теорія. День 2: практика та іспит.") },
+    a: d("Die Ausbildung dauert in der Regel 2 Tage. Tag 1: Theorie. Tag 2: Praxis und Prüfung.", "The training usually takes 2 days. Day 1: theory. Day 2: practice and exam.", "Szkolenie trwa zwykle 2 dni. Dzień 1: teoria. Dzień 2: praktyka i egzamin.", "Навчання зазвичай триває 2 дні. День 1: теорія. День 2: практика та іспит.") },
   { f: d("Was kostet die Schulung?", "How much does the training cost?", "Ile kosztuje szkolenie?", "Скільки коштує навчання?"),
     a: d("279,99 € netto (zuzüglich 19 % MwSt.), inklusive Theorie, Praxis, Prüfung und offiziellem Staplerschein.", "€279.99 net (plus 19% VAT), including theory, practice, exam and the official forklift licence.", "279,99 € netto (plus 19% VAT), w cenie teoria, praktyka, egzamin i oficjalne uprawnienia.", "279,99 € нетто (плюс 19% ПДВ), включно з теорією, практикою, іспитом та офіційними правами.") },
   { f: d("Gibt es zusätzliche Kosten?", "Are there additional costs?", "Czy są dodatkowe koszty?", "Чи є додаткові витрати?"),
@@ -281,6 +287,12 @@ export const FAQ: { f: L; a: L }[] = [
 
 export const KONTAKT = {
   titel: d("Wählen Sie Ihren Termin", "Choose your date", "Wybierz swój termin", "Оберіть свою дату"),
+  text: d(
+    "Starten Sie Ihre Ausbildung und erhalten Sie Ihren Staplerschein in 48 Stunden.",
+    "Start your training and get your forklift licence in 48 hours.",
+    "Zacznij szkolenie i zdobądź uprawnienia na wózek widłowy w 48 godzin.",
+    "Почніть навчання й отримайте права на навантажувач за 48 годин."
+  ),
   aendern: d("Sprache ändern", "Change language", "Zmień język", "Змінити мову"),
   orte: d("Mo-Fr 9:00-17:00 Uhr. Standorte: Berlin, Görlitz/Zgorzelec, München.", "Mon-Fri 9:00-17:00. Locations: Berlin, Görlitz/Zgorzelec, Munich.", "pon.-pt. 9:00-17:00. Lokalizacje: Berlin, Görlitz/Zgorzelec, Monachium.", "Пн-Пт 9:00-17:00. Локації: Берлін, Гьорліц/Згожелець, Мюнхен."),
   formular: d("Oder schreiben Sie uns", "Or write to us", "Albo napisz do nas", "Або напишіть нам"),

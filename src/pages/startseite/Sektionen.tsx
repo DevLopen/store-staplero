@@ -195,7 +195,10 @@ export const Ablauf = () => {
   return (
     <section className="ablauf papier" id="ablauf">
       <div className="tage">
-        <h2>{tr(ABLAUF.titel)}</h2>
+        <div className="tage-kopf">
+          <h2>{tr(ABLAUF.titel)}</h2>
+          <p>{tr(ABLAUF.text)}</p>
+        </div>
         <div className="tag tag-1">
           <figure className="duo tag-bild">
             <img src={`${B}sala.webp`} srcSet={`${B}sala-640.webp 640w, ${B}sala.webp 1013w`} sizes="(max-width: 860px) 1px, 45vw"
