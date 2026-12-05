@@ -1,14 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import PasswordInput from "@/components/auth/PasswordInput";
-import { Mail, Loader2, Ticket, Lock, AlertCircle, CheckCircle } from "lucide-react";
+import { KasseSeite, PwFeld } from "@/components/staplero/Kasse";
 import { useAuth } from "@/context/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Language } from "@/i18n/translations";
@@ -19,6 +12,7 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 // Strona zaproszenia na miejsce: /einladung/:token. Warianty: nowe konto, logowanie, zalogowany
 // właściwą osobą, zalogowany kimś innym, link nieważny. Pełny e-mail nie trafia do przeglądarki.
+// Nowy wygląd (makieta, runda 20); stany, endpointy i komunikaty bez zmian.
 
 type Info =
     | { status: "valid"; kind: "online" | "practical"; course: string; buyer: { name: string; company?: string; label: string };
@@ -190,27 +184,28 @@ const Invitation = () => {
     };
 
     const errorText = error === "__wrong" ? L("errWrong") : error === "__exists" ? L("errExists") : error ? t(error) : "";
-    const errorBox = error && (
-        <div id="invite-error" role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 px-3.5 py-3 text-sm text-destructive">{errorText}</div>
-    );
+    const errorBox = error && <p id="invite-error" role="alert" className="k-fehler">{errorText}</p>;
     const contactLine = (
-        <p className="mt-6 text-center text-sm text-muted-foreground">
-            {L("contact")} <a href="mailto:info@staplero.de" className="text-primary font-medium hover:underline">info@staplero.de</a>
+        <p className="konto-kontakt">
+            {L("contact")} <a href="mailto:info@staplero.de">info@staplero.de</a>
         </p>
     );
 
     const shell = (children: React.ReactNode) => (
-        <div className="min-h-screen bg-background flex flex-col">
-            <Navbar />
-            <main className="flex-1 flex items-start sm:items-center justify-center pt-24 pb-16 md:py-24 px-4">{children}</main>
-            <Footer />
-        </div>
+        <KasseSeite art="konto">
+            <main id="inhalt" className="kasse2 konto">{children}</main>
+        </KasseSeite>
     );
 
     if (!info) {
         return shell(loadFailed
-            ? <Card className="w-full max-w-md"><CardContent className="pt-6 text-center space-y-4"><p className="text-muted-foreground">{error ? t(error) : t("register.errServer")}</p><Button onClick={load}>OK</Button></CardContent></Card>
-            : <p className="text-muted-foreground flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />{t("checkoutSuccess.loading").replace(/\.\.\.$/, "")}</p>);
+            ? (
+                <div className="konto-karte blatt">
+                    <p role="alert">{error ? t(error) : t("register.errServer")}</p>
+                    <div className="konto-knoepfe"><button className="knopf knopf-signal" type="button" onClick={load}>OK</button></div>
+                </div>
+            )
+            : <p className="ko-laden" role="status">{t("checkoutSuccess.loading").replace(/\.\.\.$/, "")}</p>);
     }
 
     // ── Nieważny / wygasły / już użyty link ─────────────────────────────────
@@ -218,23 +213,16 @@ const Invitation = () => {
         const used = info.status === "used";
         const mine = used && info.mine;
         return shell(
-            <Card className="w-full max-w-md border-0 shadow-none sm:border sm:shadow-xl">
-                <CardHeader className="text-center px-0 pt-2 sm:px-6 sm:pt-6">
-                    <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center ${mine ? "bg-success/10" : "bg-muted"}`} aria-hidden="true">
-                        {mine ? <CheckCircle className="w-8 h-8 text-success" /> : <AlertCircle className="w-8 h-8 text-muted-foreground" />}
+            <div className="konto-karte blatt">
+                <h1>{mine ? L("activated") : used ? L("usedTitle") : L("badTitle")}</h1>
+                <p className="konto-lead">{mine ? L("activatedTx") : used ? L("usedTx") : info.status === "expired" ? L("expiredTx") : L("invalidTx")}</p>
+                {(mine || used) && (
+                    <div className="konto-knoepfe">
+                        <Link className="knopf knopf-signal" to={mine ? "/dashboard#kurse" : "/login"}>{mine ? L("toAccount") : L("toLogin")}</Link>
                     </div>
-                    <CardTitle className="font-display text-2xl">{mine ? L("activated") : used ? L("usedTitle") : L("badTitle")}</CardTitle>
-                    <CardDescription className="text-base">{mine ? L("activatedTx") : used ? L("usedTx") : info.status === "expired" ? L("expiredTx") : L("invalidTx")}</CardDescription>
-                </CardHeader>
-                <CardContent className="px-0 sm:px-6">
-                    {(mine || used) && (
-                        <Button asChild className="w-full" size="lg">
-                            <Link to={mine ? "/dashboard#kurse" : "/login"}>{mine ? L("toAccount") : L("toLogin")}</Link>
-                        </Button>
-                    )}
-                    {contactLine}
-                </CardContent>
-            </Card>
+                )}
+                {contactLine}
+            </div>
         );
     }
 
@@ -243,156 +231,122 @@ const Invitation = () => {
     const p = info.practical;
     const courseDate = p
         ? p.endDate && p.endDate !== p.startDate
-            ? `${fmtDate(p.startDate, lang, { day: "numeric", month: "long" })} – ${fmtDate(p.endDate, lang, { day: "numeric", month: "long", year: "numeric" })}`
+            ? `${fmtDate(p.startDate, lang, { day: "numeric", month: "long" })} - ${fmtDate(p.endDate, lang, { day: "numeric", month: "long", year: "numeric" })}`
             : fmtDate(p.startDate, lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" })
         : "";
     const viewer = auth.isLoggedIn ? info.viewer : "anonymous";
 
     const lockedEmail = (
-        <div className="space-y-2">
-            <Label htmlFor="invite-email">{t("login.email")}</Label>
-            <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-                <Input id="invite-email" value={info.maskedEmail} readOnly aria-readonly="true" tabIndex={-1} className="h-11 pl-10 pr-10 bg-muted/60 text-foreground" />
-                <Lock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
-            </div>
-        </div>
+        <label className="d-voll">
+            {t("login.email")}
+            <input id="invite-email" value={info.maskedEmail} readOnly aria-readonly="true" tabIndex={-1} className="fest" />
+        </label>
     );
 
     const legal = t("register.legal").split(/(\{terms\}|\{privacy\})/).map((part, i) =>
-        part === "{terms}" ? <Link key={i} to="/agb" target="_blank" className="underline underline-offset-2 hover:text-foreground">{t("register.terms")}</Link>
-            : part === "{privacy}" ? <Link key={i} to="/datenschutz" target="_blank" className="underline underline-offset-2 hover:text-foreground">{t("register.privacy")}</Link>
+        part === "{terms}" ? <Link key={i} to="/agb" target="_blank">{t("register.terms")}</Link>
+            : part === "{privacy}" ? <Link key={i} to="/datenschutz" target="_blank">{t("register.privacy")}</Link>
                 : part);
 
     let action: React.ReactNode;
     if (viewer === "match") {
         action = (
-            <form onSubmit={(e) => submit(e, "claim")} className="space-y-4" noValidate>
-                <div>
-                    <h2 className="font-display text-xl font-bold text-foreground">{L("matchTitle")}</h2>
-                    <p className="text-sm text-muted-foreground mt-1">{L("matchSub")}</p>
-                </div>
+            <form onSubmit={(e) => submit(e, "claim")} noValidate>
+                <h2>{L("matchTitle")}</h2>
+                <p className="k-hilfe">{L("matchSub")}</p>
                 {errorBox}
-                <Button type="submit" className="w-full" size="lg" disabled={busy || done} aria-busy={busy}>
-                    {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" /> : null}{L("matchTitle")}
-                </Button>
+                <button className="knopf knopf-signal" type="submit" disabled={busy || done} aria-busy={busy}>{L("matchTitle")}</button>
             </form>
         );
     } else if (viewer === "other") {
         action = (
-            <div className="space-y-4">
-                <div>
-                    <h2 className="font-display text-xl font-bold text-foreground">{L("otherTitle")}</h2>
-                    <p className="text-sm text-muted-foreground mt-1">{L("otherSub", { e: info.maskedEmail, me: auth.userEmail })}</p>
-                </div>
-                <Button type="button" variant="outline" className="w-full" size="lg" onClick={logout}>{L("logout")}</Button>
+            <div>
+                <h2>{L("otherTitle")}</h2>
+                <p className="k-hilfe">{L("otherSub", { e: info.maskedEmail, me: auth.userEmail })}</p>
+                <div className="konto-knoepfe"><button className="knopf knopf-rand" type="button" onClick={logout}>{L("logout")}</button></div>
             </div>
         );
     } else if (info.accountExists) {
         action = (
-            <form onSubmit={(e) => submit(e, "login")} className="space-y-4" noValidate>
-                <div>
-                    <h2 className="font-display text-xl font-bold text-foreground">{L("loginTitle")}</h2>
-                    <p className="text-sm text-muted-foreground mt-1">{L("loginSub")}</p>
+            <form onSubmit={(e) => submit(e, "login")} noValidate>
+                <h2>{L("loginTitle")}</h2>
+                <p className="k-hilfe">{L("loginSub")}</p>
+                <div className="k-felder d-felder konto-felder">
+                    {lockedEmail}
+                    <label className="d-voll">
+                        {t("login.password")}
+                        <PwFeld id="invite-password" ref={passwordRef} autoComplete="current-password" value={form.password}
+                            onChange={(e) => setForm({ ...form, password: e.target.value })}
+                            aria-invalid={!!error || undefined} aria-describedby={error ? "invite-error" : undefined} />
+                    </label>
                 </div>
-                {lockedEmail}
-                <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-3">
-                        <Label htmlFor="invite-password">{t("login.password")}</Label>
-                        <button type="button" onClick={forgot} className="text-sm text-primary hover:underline font-medium min-h-[44px] sm:min-h-0">{t("login.forgot")}</button>
-                    </div>
-                    <PasswordInput id="invite-password" ref={passwordRef} autoComplete="current-password" value={form.password}
-                        onChange={(e) => setForm({ ...form, password: e.target.value })} className="h-11"
-                        aria-invalid={!!error || undefined} aria-describedby={error ? "invite-error" : undefined} />
-                </div>
-                {forgotSent && <p role="status" className="rounded-md border border-border bg-muted/50 px-3.5 py-3 text-sm text-foreground">{L("forgotSent", { e: info.maskedEmail })}</p>}
+                <p className="konto-neben"><button type="button" onClick={forgot} className="textlink d-textknopf">{t("login.forgot")}</button></p>
+                {forgotSent && <p role="status" className="k-status">{L("forgotSent", { e: info.maskedEmail })}</p>}
                 {errorBox}
-                <Button type="submit" className="w-full" size="lg" disabled={busy || done} aria-busy={busy}>
-                    {busy ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />{t("login.loading")}</> : L("loginSubmit")}
-                </Button>
+                <button className="knopf knopf-signal" type="submit" disabled={busy || done} aria-busy={busy}>
+                    {busy ? t("login.loading") : L("loginSubmit")}
+                </button>
             </form>
         );
     } else {
         action = (
-            <form onSubmit={(e) => submit(e, "register")} className="space-y-4" noValidate>
-                <div>
-                    <h2 className="font-display text-xl font-bold text-foreground">{L("newTitle")}</h2>
-                    <p className="text-sm text-muted-foreground mt-1">{L("newSub")}</p>
-                </div>
-                {lockedEmail}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="invite-first">{t("register.firstName")}</Label>
-                        <Input id="invite-first" autoComplete="given-name" value={form.firstName} maxLength={50}
-                            onChange={(e) => setForm({ ...form, firstName: e.target.value })} className="h-11" placeholder={t("register.firstNamePlaceholder")} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="invite-last">{t("register.lastName")}</Label>
-                        <Input id="invite-last" autoComplete="family-name" value={form.lastName} maxLength={50}
-                            onChange={(e) => setForm({ ...form, lastName: e.target.value })} className="h-11" placeholder={t("register.lastNamePlaceholder")} />
-                    </div>
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="invite-new-password">{t("register.password")}</Label>
-                    <PasswordInput id="invite-new-password" autoComplete="new-password" value={form.password} minLength={6}
-                        onChange={(e) => setForm({ ...form, password: e.target.value })} className="h-11" aria-describedby="invite-pw-hint" />
-                    <p id="invite-pw-hint" className="text-xs text-muted-foreground">{t("register.passwordHint")}</p>
+            <form onSubmit={(e) => submit(e, "register")} noValidate>
+                <h2>{L("newTitle")}</h2>
+                <p className="k-hilfe">{L("newSub")}</p>
+                <div className="k-felder d-felder konto-felder">
+                    {lockedEmail}
+                    <label>
+                        {t("register.firstName")}
+                        <input id="invite-first" autoComplete="given-name" autoCapitalize="words" value={form.firstName} maxLength={50}
+                            onChange={(e) => setForm({ ...form, firstName: e.target.value })} />
+                    </label>
+                    <label>
+                        {t("register.lastName")}
+                        <input id="invite-last" autoComplete="family-name" autoCapitalize="words" value={form.lastName} maxLength={50}
+                            onChange={(e) => setForm({ ...form, lastName: e.target.value })} />
+                    </label>
+                    <label className="d-voll">
+                        {t("register.password")}
+                        <PwFeld id="invite-new-password" autoComplete="new-password" value={form.password} minLength={6}
+                            onChange={(e) => setForm({ ...form, password: e.target.value })} aria-describedby="invite-pw-hint" />
+                        <span id="invite-pw-hint" className="k-hilfe">{t("register.passwordHint")}</span>
+                    </label>
                 </div>
                 {errorBox}
-                <Button type="submit" className="w-full" size="lg" disabled={busy || done} aria-busy={busy}>
-                    {busy ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" aria-hidden="true" />{t("register.loading")}</> : L("newSubmit")}
-                </Button>
-                <p className="text-xs text-muted-foreground text-center">{legal}</p>
+                <button className="knopf knopf-signal" type="submit" disabled={busy || done} aria-busy={busy}>
+                    {busy ? t("register.loading") : L("newSubmit")}
+                </button>
+                <p className="k-hilfe konto-recht">{legal}</p>
             </form>
         );
     }
 
     return shell(
-        <Card className="w-full max-w-lg border-0 shadow-none sm:border sm:shadow-xl">
-            <CardHeader className="text-center px-0 pt-2 sm:px-6 sm:pt-6">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-primary to-accent flex items-center justify-center" aria-hidden="true">
-                    <Ticket className="w-8 h-8 text-primary-foreground" />
-                </div>
-                <CardTitle className="font-display text-2xl">{L("title")}</CardTitle>
-                <CardDescription className="text-base">{L("bookedBy", { buyer: info.buyer.label })}</CardDescription>
-            </CardHeader>
-            <CardContent className="px-0 sm:px-6 space-y-6">
-                <dl className="rounded-lg border border-border divide-y divide-border text-sm">
-                    <div className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:gap-4">
-                        <dt className="text-muted-foreground sm:w-32 shrink-0">{L("course")}</dt>
-                        <dd className="font-semibold text-foreground">{info.course}</dd>
-                    </div>
-                    {p && <>
-                        <div className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:gap-4">
-                            <dt className="text-muted-foreground sm:w-32 shrink-0">{L("date")}</dt>
-                            <dd className="font-semibold text-foreground">{courseDate}</dd>
-                        </div>
-                        <div className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:gap-4">
-                            <dt className="text-muted-foreground sm:w-32 shrink-0">{L("place")}</dt>
-                            <dd className="text-foreground"><span className="font-semibold">{p.location}</span>{p.address && <span className="block text-muted-foreground">{p.address}</span>}</dd>
-                        </div>
-                    </>}
-                    {info.onlineExpiresAt && (
-                        <div className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:gap-4">
-                            <dt className="text-muted-foreground sm:w-32 shrink-0">{L("access")}</dt>
-                            <dd className="font-semibold text-foreground">{L("until", { d: fmtDate(info.onlineExpiresAt, lang, { day: "numeric", month: "long", year: "numeric" }) })}</dd>
-                        </div>
-                    )}
-                    <div className="flex flex-col gap-0.5 px-4 py-3 sm:flex-row sm:gap-4">
-                        <dt className="text-muted-foreground sm:w-32 shrink-0">{L("forEmail")}</dt>
-                        <dd className="font-semibold text-foreground break-all">{info.maskedEmail}</dd>
-                    </div>
-                </dl>
-                {info.onlineExpiresAt && <p className="text-sm text-muted-foreground -mt-2">{L("accessNote")}</p>}
+        <div className="konto-karte konto-breit blatt">
+            <div>
+                <h1>{L("title")}</h1>
+                <p className="konto-lead">{L("bookedBy", { buyer: info.buyer.label })}</p>
+            </div>
+            <dl className="ku-daten einl-daten">
+                <div><dt>{L("course")}</dt><dd>{info.course}</dd></div>
+                {p && <>
+                    <div><dt>{L("date")}</dt><dd>{courseDate}</dd></div>
+                    <div><dt>{L("place")}</dt><dd>{p.location}{p.address && <span className="ka-adresse">{p.address}</span>}</dd></div>
+                </>}
+                {info.onlineExpiresAt && (
+                    <div><dt>{L("access")}</dt><dd>{L("until", { d: fmtDate(info.onlineExpiresAt, lang, { day: "numeric", month: "long", year: "numeric" }) })}</dd></div>
+                )}
+                <div><dt>{L("forEmail")}</dt><dd>{info.maskedEmail}</dd></div>
+            </dl>
+            {info.onlineExpiresAt && <p className="k-hilfe">{L("accessNote")}</p>}
 
-                {action}
+            {action}
 
-                <p className="text-xs text-muted-foreground text-center">
-                    {L("linkValid", { d: fmtDate(info.linkExpiresAt, lang, { day: "numeric", month: "long", year: "numeric" }) })}
-                </p>
-                {contactLine}
-            </CardContent>
-        </Card>
+            <p className="k-hilfe einl-gueltig">
+                {L("linkValid", { d: fmtDate(info.linkExpiresAt, lang, { day: "numeric", month: "long", year: "numeric" }) })}
+            </p>
+            {contactLine}
+        </div>
     );
 };
 

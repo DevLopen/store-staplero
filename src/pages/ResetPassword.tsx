@@ -1,29 +1,28 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useToast } from "@/hooks/use-toast";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
-import { Lock, ShieldCheck, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { KasseSeite, PwFeld } from "@/components/staplero/Kasse";
+import { KASSE, tx } from "@/i18n/kasse.i18n";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 const MIN_PASSWORD_LENGTH = 6;
 
 type Status = "checking" | "invalid" | "form" | "done";
 
+// „Neues Passwort” w nowym wyglądzie (makieta, runda 20). Sprawdzenie linku, warunki hasła, endpointy i przejście
+// do logowania po 3,5 s jak na produkcji; komunikaty błędów stoją w karcie zamiast w dymku.
 const ResetPassword = () => {
   const { token = "" } = useParams();
   const navigate = useNavigate();
-  const { toast } = useToast();
+  const { language, t } = useLanguage();
+  const L = (o: Parameters<typeof tx>[0]) => tx(o, language);
 
   const [status, setStatus] = useState<Status>("checking");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<{ text: string; feld?: "password" | "confirm" } | null>(null);
 
   // Beim Öffnen prüfen, ob der Link noch gültig ist
   useEffect(() => {
@@ -36,13 +35,16 @@ const ResetPassword = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
 
     if (password.length < MIN_PASSWORD_LENGTH) {
-      toast({ title: "Fehler", description: `Das Passwort muss mindestens ${MIN_PASSWORD_LENGTH} Zeichen lang sein.`, variant: "destructive" });
+      setError({ text: t("register.errPassword"), feld: "password" });
+      document.getElementById("password")?.focus();
       return;
     }
     if (password !== confirm) {
-      toast({ title: "Fehler", description: "Die Passwörter stimmen nicht überein.", variant: "destructive" });
+      setError({ text: L(KASSE.ungleich), feld: "confirm" });
+      document.getElementById("confirm")?.focus();
       return;
     }
 
@@ -60,109 +62,94 @@ const ResetPassword = () => {
         if (res.status === 400 && /link/i.test(data.message || "")) {
           setStatus("invalid");
         } else {
-          toast({ title: "Fehler", description: data.message || "Das Passwort konnte nicht geändert werden.", variant: "destructive" });
+          setError({ text: data.message || L(KASSE.nichtGeaendert) });
         }
       } else {
         setStatus("done");
         setTimeout(() => navigate("/login"), 3500);
       }
     } catch {
-      toast({ title: "Fehler", description: "Server nicht erreichbar", variant: "destructive" });
+      setError({ text: t("login.serverError") });
     }
     setIsLoading(false);
   };
 
-  const header = {
-    checking: { icon: <Lock className="w-8 h-8" />, title: "Link wird geprüft", desc: "Einen Moment bitte..." },
-    invalid: { icon: <ShieldAlert className="w-8 h-8" />, title: "Link ungültig", desc: "Dieser Link ist abgelaufen oder wurde bereits verwendet." },
-    form: { icon: <ShieldCheck className="w-8 h-8" />, title: "Neues Passwort", desc: "Legen Sie ein neues Passwort für Ihr Konto fest." },
-    done: { icon: <CheckCircle2 className="w-8 h-8" />, title: "Passwort geändert", desc: "Sie können sich jetzt mit Ihrem neuen Passwort anmelden." },
+  const kopf = {
+    checking: { title: L(KASSE.pruefTitel), desc: L(KASSE.pruefLead) },
+    invalid: { title: L(KASSE.ungueltigTitel), desc: L(KASSE.ungueltigLead) },
+    form: { title: L(KASSE.neuTitel), desc: L(KASSE.neuLead) },
+    done: { title: L(KASSE.geaendertTitel), desc: L(KASSE.geaendertLead) },
   }[status];
+  const fehlerAn = (f: "password" | "confirm") =>
+    error && (error.feld === f || !error.feld) ? { "aria-invalid": true as const, "aria-describedby": "np-fehler" } : {};
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
+    <KasseSeite art="konto">
       <Seo
         title="Neues Passwort festlegen | STAPLERO"
         description="Legen Sie ein neues Passwort für Ihr STAPLERO Konto fest."
         url="https://staplero.de/reset-password"
       />
-      <Navbar />
+      <main id="inhalt" className="kasse2 konto">
+        <div className="konto-karte blatt">
+          <div role={status === "checking" ? "status" : undefined}>
+            <h1>{kopf.title}</h1>
+            <p className="konto-lead">{kopf.desc}</p>
+          </div>
 
-      <main className="flex-1 flex items-center justify-center py-24 px-4">
-        <Card className="w-full max-w-md shadow-xl">
-          <CardHeader className="text-center">
-            <div className={`w-16 h-16 mx-auto mb-4 flex items-center justify-center rounded-lg ${status === "invalid" ? "bg-destructive text-destructive-foreground" : "bg-primary text-[hsl(var(--on-primary))]"}`}>
-              {header.icon}
+          {status === "form" && (
+            <form onSubmit={handleSubmit}>
+              <div className="k-felder d-felder konto-felder">
+                <label className="d-voll">
+                  {L(KASSE.neuesPasswort)}
+                  <PwFeld
+                    id="password"
+                    autoComplete="new-password"
+                    placeholder={t("register.passwordHint")}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    minLength={MIN_PASSWORD_LENGTH}
+                    required
+                    {...fehlerAn("password")}
+                  />
+                </label>
+                <label className="d-voll">
+                  {L(KASSE.wiederholen)}
+                  <PwFeld
+                    id="confirm"
+                    autoComplete="new-password"
+                    value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    required
+                    {...fehlerAn("confirm")}
+                  />
+                </label>
+              </div>
+              {error && <p id="np-fehler" className="k-fehler" role="alert">{error.text}</p>}
+              <button className="knopf knopf-signal" type="submit" disabled={isLoading}>
+                {isLoading ? L(KASSE.wirdGespeichert) : L(KASSE.speichern)}
+              </button>
+            </form>
+          )}
+
+          {status === "invalid" && (
+            <div className="konto-knoepfe">
+              <Link className="knopf knopf-signal" to="/forgot-password">{L(KASSE.neuerLink)}</Link>
             </div>
-            <CardTitle className="font-display text-3xl">{header.title}</CardTitle>
-            <CardDescription>{header.desc}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {status === "form" && (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="password">Neues Passwort</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="password"
-                      type="password"
-                      autoComplete="new-password"
-                      placeholder={`Mindestens ${MIN_PASSWORD_LENGTH} Zeichen`}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="pl-10"
-                      minLength={MIN_PASSWORD_LENGTH}
-                      required
-                    />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="confirm">Passwort wiederholen</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <Input
-                      id="confirm"
-                      type="password"
-                      autoComplete="new-password"
-                      value={confirm}
-                      onChange={(e) => setConfirm(e.target.value)}
-                      className="pl-10"
-                      required
-                    />
-                  </div>
-                </div>
-                <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
-                  {isLoading ? "Wird gespeichert..." : "Passwort speichern"}
-                </Button>
-              </form>
-            )}
+          )}
 
-            {status === "invalid" && (
-              <div className="space-y-3">
-                <Link to="/forgot-password">
-                  <Button className="w-full" size="lg">Neuen Link anfordern</Button>
-                </Link>
-              </div>
-            )}
+          {status === "done" && (
+            <div className="konto-knoepfe">
+              <Link className="knopf knopf-signal" to="/login">{L(KASSE.zurAnmeldungKnopf)}</Link>
+            </div>
+          )}
 
-            {status === "done" && (
-              <Link to="/login">
-                <Button className="w-full" size="lg">Zur Anmeldung</Button>
-              </Link>
-            )}
-
-            {status !== "done" && (
-              <div className="mt-6 text-center text-sm">
-                <Link to="/login" className="text-primary hover:underline font-medium">Zurück zur Anmeldung</Link>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+          {status !== "done" && (
+            <p className="konto-wechsel"><Link to="/login">{L(KASSE.zurAnmeldung)}</Link></p>
+          )}
+        </div>
       </main>
-
-      <Footer />
-    </div>
+    </KasseSeite>
   );
 };
 
