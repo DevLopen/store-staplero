@@ -13,9 +13,10 @@ import { COURSE_LANGUAGES, CourseLanguage, Product, ProductLocation, currentPric
 import { LISTE, SITE_URL, kursSeo, listeJsonLd } from "@/seo/kurse.seo";
 import { BILD, geldFormat, datumFormat, naechsterTermin, freiText } from "./kursDaten";
 import "@/styles/staplero/makieta-kurs.css";
+import "@/styles/staplero/kurse-uklad.css";
 
 /**
- * /schulungen: wszystkie kursy z API (jak produkcja: getProducts()), w układzie makiety kurse.html.
+ * /schulungen: wszystkie kursy z API (jak produkcja: getProducts()), jako zwarta lista do porównania (jeden kurs = jeden wiersz).
  * Filtr języka kursu: przy każdym kursie najbliższy wolny termin w tym języku (terminy z karty kursu, to samo API).
  */
 const KursListe = () => {
@@ -41,29 +42,31 @@ const KursListe = () => {
       <Seo title={LISTE.title} description={LISTE.description} url={`${SITE_URL}${LISTE.path}`} image={`${SITE_URL}/og-image.jpg`} jsonLd={listeJsonLd()} />
       <Kopf />
       <main id="inhalt" className="strecke">
-        <section className="kl" id="top">
-          <div className="kl-kopf">
-            <h1>{t("products.title")}</h1>
-            <p className="gross">{t("products.subtitle")} {(isLoading || sprachen.length > 1) && tr(KURSSEITE.listeText)}</p>
+        <section className="kl kz" id="top">
+          <div className="kz-kopf">
+            <div>
+              <h1>{t("products.title")}</h1>
+              <p className="kz-lead">{t("products.subtitle")} {(isLoading || sprachen.length > 1) && tr(KURSSEITE.listeText)}</p>
+            </div>
+            {(isLoading || sprachen.length > 1) && (
+              <form className="kz-filter" onSubmit={(e) => e.preventDefault()}>
+                <fieldset className="kauf-feld">
+                  <legend>{t("products.courseLanguage")}</legend>
+                  <div className="chips">
+                    <label className="chip"><input type="radio" name="klsprache" value="alle" checked={gewaehlt === "alle"} onChange={() => setSprache("alle")} /><span>{t("products.filterAll")}</span></label>
+                    {sprachen.map((s) => (
+                      <label className="chip" key={s}>
+                        <input type="radio" name="klsprache" value={s} checked={gewaehlt === s} onChange={() => setSprache(s)} />
+                        <span lang={s}><i className={`sw-fl fl-${s}`} aria-hidden="true" />{ENDONYM[s]}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              </form>
+            )}
           </div>
-          {(isLoading || sprachen.length > 1) && (
-            <form className="kl-filter" onSubmit={(e) => e.preventDefault()}>
-              <fieldset className="kauf-feld">
-                <legend>{t("products.courseLanguage")}</legend>
-                <div className="chips">
-                  <label className="chip"><input type="radio" name="klsprache" value="alle" checked={gewaehlt === "alle"} onChange={() => setSprache("alle")} /><span>{t("products.filterAll")}</span></label>
-                  {sprachen.map((s) => (
-                    <label className="chip" key={s}>
-                      <input type="radio" name="klsprache" value={s} checked={gewaehlt === s} onChange={() => setSprache(s)} />
-                      <span lang={s}><i className={`sw-fl fl-${s}`} aria-hidden="true" />{ENDONYM[s]}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            </form>
-          )}
-          <ul className="kl-liste blatt" aria-busy={isLoading}>
-            {isLoading && <li className="kl-kurs kurse-laden">{tr(KTX.laden)}</li>}
+          <ul className="kz-liste blatt" aria-busy={isLoading}>
+            {isLoading && <li className="kurse-laden">{tr(KTX.laden)}</li>}
             {kurse.map((p, i) => (
               <KursZeile key={p._id} p={p} haupt={i === 0 && !!p.nextDate} sprache={gewaehlt} orte={orte[p.slug]} geld={geld} datum={datum} />
             ))}
@@ -89,34 +92,38 @@ const KursZeile = ({ p, haupt, sprache, orte, geld, datum }: {
   const termin = naechsterTermin(p, orte, sprache);
   const passt = sprache === "alle" || (p.languages ?? []).includes(sprache);
 
+  const punkte = localizeList(p.benefits, language).filter(Boolean).slice(0, 4);
+
+  // Jeden kurs to jeden wiersz: grafika, nazwa z opisem, czas i języki, najbliższy termin, cena, przycisk.
+  // Punkty kursu i oznaczenie teorii online stoją w drugiej linii wiersza (układ w kurse-uklad.css).
   return (
-    <li className={`kl-kurs${haupt ? " kl-haupt" : ""}${passt ? "" : " kl-aus"}`}>
+    <li className={`kz-kurs${haupt ? " kz-haupt" : ""}${passt ? "" : " kz-aus"}`}>
       {bild
-        ? <img className="kl-bild" src={bild.src} srcSet={bild.srcSet} sizes={bild.srcSet ? "(max-width: 860px) 70vw, 20vw" : undefined} alt={tr(bild.alt)} width={bild.w} height={bild.h} loading="lazy" decoding="async" />
-        : p.thumbnailUrl ? <img className="kl-bild" src={p.thumbnailUrl} alt="" loading="lazy" decoding="async" /> : <span className="kl-bild" aria-hidden="true" />}
-      <div className="kl-text">
+        ? <img className="kz-bild" src={bild.src} srcSet={bild.srcSet} sizes={bild.srcSet ? "(max-width: 860px) 30vw, 130px" : undefined} alt={tr(bild.alt)} width={bild.w} height={bild.h} loading="lazy" decoding="async" />
+        : p.thumbnailUrl ? <img className="kz-bild kz-foto" src={p.thumbnailUrl} alt="" loading="lazy" decoding="async" /> : <span className="kz-bild" aria-hidden="true" />}
+      <div className="kz-text">
         <h2><Link to={ziel}>{titel}</Link></h2>
         <p>{localize(p.shortDescription, language).replace(/\*\*([^*]+)\*\*/g, "$1")}</p>
-        {localizeList(p.benefits, language).filter(Boolean).length > 0 && (
-          <ul className="kl-punkte">{localizeList(p.benefits, language).filter(Boolean).slice(0, 4).map((b, i) => <li key={i}>{b.replace(/\*\*([^*]+)\*\*/g, "$1")}</li>)}</ul>
-        )}
       </div>
-      <dl className="kl-daten">
+      <dl className="kz-daten">
         {p.durationDays ? <div><dt>{tr(KURSSEITE.dauer)}</dt><dd>{fill(tr(p.durationDays === 1 ? KURSSEITE.tag : KURSSEITE.tage), { n: p.durationDays })}</dd></div> : null}
         {(p.languages ?? []).length > 0 && (
           <div><dt>{tr(KURSSEITE.sprachen)}</dt><dd>{(p.languages ?? []).map((s, i) => <span key={s}>{i > 0 && ", "}<span lang={s}>{ENDONYM[s]}</span></span>)}</dd></div>
         )}
       </dl>
       {p.type === "online"
-        ? <p className="kl-termin"><strong className="kl-datum">{t("products.onlineAnytime")}</strong></p>
+        ? <p className="kz-termin"><strong className="kz-datum">{t("products.onlineAnytime")}</strong></p>
         : termin
-          ? <p className="kl-termin"><span className="kl-label">{tr(KTX.naechster)}</span><strong className="kl-datum">{datum(termin.date.startDate)}</strong><span className="kl-frei">{freiText(t, termin.date.availableSpots) ? fill(tr(KURSSEITE.frei), { frei: freiText(t, termin.date.availableSpots), ort: termin.location.place || termin.location.city }) : termin.location.place || termin.location.city}</span></p>
-          : <p className="kl-termin"><span className="kl-label">{tr(KTX.termine)}</span><strong className="kl-datum">{sprache !== "alle" && orte ? tr(KURSSEITE.keinTermin) : tr(KTX.aufAnfrage)}</strong></p>}
-      <p className="kl-preis">{promo && <s>{geld(grossOf(p.price))}</s>}<strong>{geld(grossOf(currentPrice(p)))}</strong><span>{t("products.perPersonGross")}</span></p>
-      <OnlineBand product={p} className="kl-online" />
+          ? <p className="kz-termin"><span className="kz-label">{tr(KTX.naechster)}</span><strong className="kz-datum">{datum(termin.date.startDate)}</strong><span className="kz-frei">{freiText(t, termin.date.availableSpots) ? fill(tr(KURSSEITE.frei), { frei: freiText(t, termin.date.availableSpots), ort: termin.location.place || termin.location.city }) : termin.location.place || termin.location.city}</span></p>
+          : <p className="kz-termin"><span className="kz-label">{tr(KTX.termine)}</span><strong className="kz-datum">{sprache !== "alle" && orte ? tr(KURSSEITE.keinTermin) : tr(KTX.aufAnfrage)}</strong></p>}
+      <p className="kz-preis">{promo && <s>{geld(grossOf(p.price))}</s>}<strong>{geld(grossOf(currentPrice(p)))}</strong><span>{t("products.perPersonGross")}</span></p>
       <Link className={`knopf ${haupt ? "knopf-signal" : "knopf-dunkel"}`} to={ziel} aria-label={`${p.nextDate ? tr(KOPF.termin) : tr(KTX.anfragen)}: ${titel}`}>
         {p.nextDate ? tr(KOPF.termin) : tr(KTX.anfragen)}
       </Link>
+      {punkte.length > 0 && (
+        <ul className="kz-punkte">{punkte.map((b, i) => <li key={i}>{b.replace(/\*\*([^*]+)\*\*/g, "$1")}</li>)}</ul>
+      )}
+      <OnlineBand product={p} className="kz-online" />
     </li>
   );
 };

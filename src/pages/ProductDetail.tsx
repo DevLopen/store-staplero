@@ -8,10 +8,11 @@ import RichText, { renderInline } from "@/components/RichText";
 import Seo from "@/components/Seo";
 import OnlineBand from "@/components/staplero/OnlineBand";
 import { ENDONYM } from "@/components/staplero/sprache";
-import { FAQ, FRAGEN, KURSSEITE } from "@/i18n/startseite.i18n";
+import { FAQ, FRAGEN, KURSSEITE, fill } from "@/i18n/startseite.i18n";
 import { SITE_URL, kursJsonLd, kursSeo, kursUrl } from "@/seo/kurse.seo";
 import { BILD, geldFormat } from "@/pages/kurse/kursDaten";
 import "@/styles/staplero/makieta-kurs.css";
+import "@/styles/staplero/kurse-uklad.css";
 import { Blob } from "@/components/SectionDecor";
 import CourseLanguageFlags from "@/components/CourseLanguageFlags";
 import { leseKurssprache } from "@/components/staplero/sprache";
@@ -417,6 +418,8 @@ const ProductDetail = () => {
   const bild = seo ? BILD[seo.bild] : null;
   const ort = !isOnline && locations.length > 0 ? (multiplePlaces ? places.map((p) => p.name).join(", ") : places[0].address || places[0].name) : null;
   const faq = [1, 2, 12, 3].map((i) => FAQ[i]);
+  // Języki kursu jak na liście kursów (pole kursu), bez niego języki z terminów
+  const kursSprachen = product.languages?.length ? product.languages : availableLanguages;
 
   return (
     <div className="stp kursseite">
@@ -427,17 +430,24 @@ const ProductDetail = () => {
       })} />}
       <Navbar cta={false} />
       <main id="inhalt" className="strecke">
-        {/* Karta kursu: z lewej kurs, z prawej blok zakupu (język, termin, liczba osób, cena, przycisk) jak w sklepie */}
-        <section className="karte" id="top">
-          <div className="karte-info">
+        {/* Karta kursu jak karta produktu: z lewej treść (nagłówek, zdjęcie, co zawiera, opis, pytania),
+            z prawej blok zakupu, który na komputerze stoi w miejscu przy przewijaniu. Na telefonie blok zakupu zaraz po nagłówku. */}
+        <section className="karte kp" id="top">
+          <div className="kp-kopf">
             <p className="zurueck"><Link to="/schulungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6" /></svg>{t("products.backToList")}</Link></p>
             <h1>{title}</h1>
-            {shortDescription && <p className="gross">{renderInline(shortDescription)}</p>}
-            <OnlineBand product={product} className="karte-online" />
-            <figure className="karte-bild">
-              {product.thumbnailUrl && <img className="k-foto" src={product.thumbnailUrl} alt={title} loading="eager" decoding="async" />}
-              {bild && <img className="k-stapler" src={bild.src} alt={bild.alt[language] ?? bild.alt.de} width={bild.w} height={bild.h} decoding="async" />}
-            </figure>
+            {shortDescription && <p className="gross kp-lead">{renderInline(shortDescription)}</p>}
+            <div className="kp-fakten">
+              <OnlineBand product={product} className="kp-online" />
+              {(product.durationDays || kursSprachen.length > 0) && (
+                <dl className="kp-daten">
+                  {product.durationDays ? <div><dt>{tr(KURSSEITE.dauer)}</dt><dd>{fill(tr(product.durationDays === 1 ? KURSSEITE.tag : KURSSEITE.tage), { n: product.durationDays })}</dd></div> : null}
+                  {kursSprachen.length > 0 && (
+                    <div><dt>{tr(KURSSEITE.sprachen)}</dt><dd>{kursSprachen.map((l, i) => <span key={l}>{i > 0 && ", "}<span lang={l}>{ENDONYM[l]}</span></span>)}</dd></div>
+                  )}
+                </dl>
+              )}
+            </div>
           </div>
 
           <div className="kauf blatt" id="kauf">
@@ -447,12 +457,14 @@ const ProductDetail = () => {
                 <strong>{geld(grossPrice)}</strong>
                 <span>{product.priceUnit === "monthly" ? t("pricing.perMonth") : t("products.perPersonGross")} · {t("practical.courseNet") || "Netto"} {geld(netPrice)}</span>
               </p>
-              {ort && <p className="kauf-ort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>{ort}</p>}
             </div>
 
             {!isOnline && (
               <section id="booking-dates" className="kauf-termine">
-                <h2 className="kauf-titel">{t("products.datesTitle")}</h2>
+                <div className="kauf-titelzeile">
+                  <h2 className="kauf-titel" id="kauf-titel">{t("products.datesTitle")}</h2>
+                  {ort && <p className="kauf-ort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>{ort}</p>}
+                </div>
                 {bookableDates.length === 0 ? (
                   <>
                     <p className="kauf-leer">{locations.length === 0 ? t("products.noLocations") : t("products.noDates")}</p>
@@ -485,8 +497,7 @@ const ProductDetail = () => {
                         </div>
                       </fieldset>
                     )}
-                    <fieldset className="kauf-feld">
-                      <legend className="nur-leser">{t("products.datesTitle")}</legend>
+                    <div className="kauf-wahl" role="radiogroup" aria-labelledby="kauf-titel">
                       {filteredDates.length === 0 ? (
                         <p className="kauf-leer">{t("products.noDatesFilter")}</p>
                       ) : (
@@ -516,7 +527,7 @@ const ProductDetail = () => {
                           )}
                         </div>
                       )}
-                    </fieldset>
+                    </div>
                     {!selected && (
                       <details className="kauf-melden" open={showNotify} onToggle={(e) => setShowNotify((e.target as HTMLDetailsElement).open)}>
                         <summary>{t("products.notifyTitle")}</summary>
@@ -561,39 +572,47 @@ const ProductDetail = () => {
               {product.includesOnlineAccess && <li>{t("products.includesOnline")}</li>}
             </ul>
           </div>
-        </section>
 
-        {benefits.length > 0 && (
-          <section className="k-enthalten papier" id="enthalten">
-            <h2>{t("products.included")}</h2>
-            <div><ul className="haken">{benefits.map((b, i) => <li key={i}>{renderInline(b)}</li>)}</ul></div>
-          </section>
-        )}
+          <div className="kp-inhalt">
+            <div className="kp-schau">
+              <figure className="karte-bild kp-bild">
+                {product.thumbnailUrl && <img className="k-foto" src={product.thumbnailUrl} alt={title} loading="eager" decoding="async" />}
+                {bild && <img className="k-stapler" src={bild.src} alt={bild.alt[language] ?? bild.alt.de} width={bild.w} height={bild.h} decoding="async" />}
+              </figure>
+              {benefits.length > 0 && (
+                <section className="kp-enthalten" id="enthalten">
+                  <h2>{t("products.included")}</h2>
+                  <ul className="haken">{benefits.map((b, i) => <li key={i}>{renderInline(b)}</li>)}</ul>
+                </section>
+              )}
+            </div>
 
-        {description && (
-          <section className="k-beschreibung beton" id="kursinfo">
-            <h2>{t("products.aboutCourse")}</h2>
-            <div className="k-text blatt"><RichText text={description} /></div>
-          </section>
-        )}
+            {description && (
+              <section className="kp-text" id="kursinfo">
+                <h2>{t("products.aboutCourse")}</h2>
+                <div className="k-text blatt"><RichText text={description} /></div>
+              </section>
+            )}
 
-        <section className="fragen papier" id="fragen">
-          <div className="fragen-liste blatt">
-            {faq.map((q, i) => (
-              <details key={i} open={i === 0}>
-                <summary>{tr(q.f)}</summary>
-                <p>{tr(q.a)}</p>
-              </details>
-            ))}
-          </div>
-          <div className="fragen-kopf">
-            <h2>{tr(FRAGEN.titel)}</h2>
-            <p><Link className="textlink" to="/#fragen">{tr(KURSSEITE.alleFragen)}</Link></p>
+            <section className="kp-fragen" id="fragen">
+              <div className="kp-fragen-kopf">
+                <h2>{tr(FRAGEN.titel)}</h2>
+                <p><Link className="textlink" to="/#fragen">{tr(KURSSEITE.alleFragen)}</Link></p>
+              </div>
+              <div className="fragen-liste blatt">
+                {faq.map((q, i) => (
+                  <details key={i} open={i === 0}>
+                    <summary>{tr(q.f)}</summary>
+                    <p>{tr(q.a)}</p>
+                  </details>
+                ))}
+              </div>
+            </section>
           </div>
         </section>
       </main>
 
-      {/* Cena i przycisk: na telefonie zawsze widoczne, na komputerze gdy przycisk w karcie zniknie z ekranu (jak produkcja) */}
+      {/* Cena i przycisk: pasek na dole, gdy przycisk w bloku zakupu zniknie z ekranu (telefon; komputer tylko przy niskim oknie, gdzie blok zakupu nie stoi w miejscu) */}
       {showStickyBar && (isOnline || bookableDates.length > 0) && (
         <div className="kauf-leiste">
           <div>

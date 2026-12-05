@@ -1,0 +1,221 @@
+/* Układ listy kursów (/schulungen) i karty kursu (/schulungen/:slug). Poprawka układu po uwagach właściciela (5.12.2026).
+   Plik pisany ręcznie, ładowany po makieta-kurs.css. Wszystko wewnątrz .stp.
+   Lista: jeden kurs = jeden niski wiersz z tymi samymi kolumnami (grafika, nazwa, czas i języki, termin, cena, przycisk).
+   Karta kursu: treść z lewej, blok zakupu z prawej stoi przy przewijaniu; telefon ma własną kolejność. */
+
+/* ═════════ Lista kursów ═════════ */
+.stp .kl.kz{padding-top:clamp(92px,11svh,112px)!important;padding-bottom:clamp(40px,5vw,72px)!important}
+/* Kolumny nagłówka mają stałą szerokość (nie zależą od liczby języków w filtrze), sekcja sięga do dołu okna:
+   po wczytaniu kursów nic się nie przesuwa (CLS) */
+.stp .kl.kz{min-height:100svh}
+.stp .kz-kopf{display:grid;grid-template-columns:minmax(0,36rem) minmax(0,1fr);gap:14px clamp(20px,3vw,48px);align-items:end}
+.stp .kz-filter{justify-self:start;min-width:0}
+.stp .kz h1{font-size:calc(clamp(2.5rem,3.7vw,3.6rem)*var(--ks));line-height:1}
+.stp .kz-lead{margin-top:10px;max-width:36rem;color:#2D3237;font-size:1.04rem;line-height:1.5}
+.stp .kz-filter{margin:0}
+.stp .kz-filter legend{margin-bottom:6px;font-size:.95rem}
+.stp .kz-liste{margin-top:clamp(16px,1.8vw,24px);overflow:hidden}
+.stp .kz-liste .kurse-laden{padding:24px}
+
+.stp .kz-kurs{display:grid;grid-template-columns:108px minmax(0,1fr) 12.6rem 9.4rem 8.2rem 10rem;
+  grid-template-areas:"bild text daten termin preis knopf" "bild punkte punkte online online online";
+  gap:8px clamp(16px,1.6vw,24px);align-items:start;padding:15px clamp(16px,1.7vw,24px) 15px 14px;border-top:1px solid rgba(29,33,37,.14)}
+.stp .kz-kurs:first-of-type{border-top:0}
+.stp .kz-kurs.kz-aus{opacity:.55}
+.stp .kz-bild{grid-area:bild;align-self:center;justify-self:center;width:100%;max-height:104px;object-fit:contain}
+.stp .kz-bild.kz-foto{height:84px;object-fit:cover;border-radius:3px}
+.stp .kz-text{grid-area:text}
+.stp .kz-text h2{font-size:calc(1.5rem*(var(--ks) + .06));line-height:1.08;text-wrap:pretty}
+.stp .kz-text h2 a{display:inline-block;padding:2px 0;text-decoration:none}
+.stp .kz-text h2 a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--signal)}
+.stp .kz-text p{margin-top:4px;font-size:.94rem;line-height:1.45;color:var(--text-2)}
+.stp .kz-daten{grid-area:daten;display:grid;gap:3px;margin:0;padding-top:5px;font-size:.92rem;line-height:1.4}
+.stp .kz-daten div{display:grid;grid-template-columns:4.9em minmax(0,1fr);gap:8px}
+.stp .kz-daten dt{color:var(--text-2)}
+.stp .kz-daten dd{margin:0;font-weight:500}
+.stp .kz-termin{grid-area:termin;display:grid;gap:0;padding-top:5px;line-height:1.35}
+.stp .kz-label{font-size:.88rem;color:var(--text-2)}
+.stp .kz-datum{font-weight:700;font-size:1.04rem}
+.stp .kz-frei{font-size:.88rem;color:var(--text-2)}
+.stp .kz-preis{grid-area:preis;text-align:right;white-space:nowrap;line-height:1.3}
+.stp .kz-preis strong{display:block;font:800 calc(1.95rem*(var(--ks) + .06))/1.05 var(--kopf);letter-spacing:var(--kl)}
+.stp .kz-preis s{display:block;font-size:.88rem;color:var(--text-2)}
+.stp .kz-preis span{display:block;margin-top:2px;font-size:.8rem;color:var(--text-2)}
+.stp .kz-kurs>.knopf{grid-area:knopf;justify-self:stretch;min-height:48px;padding:0 14px;white-space:nowrap}
+.stp .kz-punkte{grid-area:punkte;display:flex;flex-wrap:wrap;gap:2px 18px;align-self:center;font-size:.9rem;line-height:1.45;color:var(--text-2)}
+.stp .kz-punkte li{position:relative;padding-left:19px}
+.stp .kz-punkte li::before{content:"";position:absolute;left:2px;top:.42em;width:10px;height:6px;border-left:2px solid var(--text);border-bottom:2px solid var(--text);transform:rotate(-45deg)}
+.stp .kz-kurs>.kz-online{grid-area:online;justify-self:end;align-self:center;margin:2px 6px 2px 0;padding:6px 20px 6px 16px}
+.stp .kz-online svg{width:21px;height:21px}
+.stp .kz-online strong{font-size:.92rem}
+.stp .kz-online .ob-text span{font-size:.82rem}
+
+/* Węższy komputer i tablet poziomo: czas i języki schodzą do drugiej linii wiersza */
+@media (min-width:861px) and (max-width:1439px){.stp .kz-kopf{grid-template-columns:minmax(0,1fr)}}
+@media (min-width:861px) and (max-width:1240px){
+  .stp .kz-kurs{grid-template-columns:96px minmax(0,1fr) 9.4rem 8.2rem 10rem;
+    grid-template-areas:"bild text termin preis knopf" "bild punkte punkte punkte punkte" "bild daten daten online online"}
+  .stp .kz-daten{display:flex;flex-wrap:wrap;gap:2px 22px;padding-top:0;align-self:center}
+  .stp .kz-daten div{display:flex}
+}
+
+@media (max-width:860px){
+  .stp .kl.kz{padding-top:70px!important;padding-bottom:28px!important}
+  .stp .kz-kopf{grid-template-columns:minmax(0,1fr);gap:12px}
+  .stp .kz-filter{justify-self:stretch;min-width:0}
+  .stp .kz h1{font-size:calc(2.35rem*var(--ks))}
+  .stp .kz-lead{margin-top:6px;font-size:.96rem}
+  .stp .kz-filter .chips{margin:0 calc(var(--gx)*-1);padding:2px var(--gx) 6px}
+  .stp .kz-liste{margin:12px -6px 0}
+  /* Telefon: grafika obok nazwy, potem opis i punkty na całą szerokość, termin i cena w jednej linii nad przyciskiem */
+  .stp .kz-kurs{grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:"kopf kopf" "text text" "punkte punkte" "daten daten" "online online" "termin preis" "knopf knopf";
+    gap:8px 12px;padding:14px 14px 16px}
+  .stp .kz-text{display:contents}
+  .stp .kz-bild{grid-area:kopf;justify-self:start;align-self:center;width:88px;max-height:64px}
+  .stp .kz-bild.kz-foto{height:60px}
+  .stp .kz-text h2{grid-area:kopf;align-self:center;margin-left:100px;font-size:calc(1.5rem*(var(--ks) + .06))}
+  .stp .kz-text h2 a{display:inline-flex;align-items:center;min-height:44px;padding:0}
+  .stp .kz-text p{grid-area:text;margin-top:0;font-size:.93rem}
+  .stp .kz-punkte{gap:1px 14px;font-size:.88rem}
+  .stp .kz-daten{display:flex;flex-wrap:wrap;gap:1px 18px;padding-top:8px;border-top:1px solid rgba(29,33,37,.12);font-size:.9rem}
+  .stp .kz-daten div{display:flex;gap:6px}
+  .stp .kz-kurs>.kz-online{justify-self:start;margin:2px 0 2px 6px}
+  .stp .kz-termin{align-self:end;padding-top:0}
+  .stp .kz-preis{align-self:end}
+  .stp .kz-preis strong{font-size:calc(1.75rem*(var(--ks) + .06))}
+  .stp .kz-kurs>.knopf{min-height:50px}
+}
+
+/* ═════════ Karta kursu ═════════ */
+.stp .karte.kp{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,30vw,420px);grid-template-rows:auto 1fr;
+  column-gap:clamp(28px,3.6vw,56px);row-gap:0;align-items:start;
+  padding-top:clamp(84px,10svh,104px)!important;padding-bottom:clamp(40px,5vw,72px)!important}
+.stp .kp-kopf{grid-column:1;grid-row:1;min-width:0}
+.stp .kp-inhalt{grid-column:1;grid-row:2;min-width:0}
+.stp .karte.kp h1{font-size:calc(clamp(2.5rem,3.9vw,3.8rem)*var(--ks));line-height:.98;max-width:17em}
+.stp .karte.kp .kp-lead{margin-top:12px;max-width:40rem;font-size:clamp(1.04rem,1.2vw,1.16rem);color:#2D3237}
+.stp .kp-fakten{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:16px}
+.stp .kp-online{margin-left:6px}
+.stp .kp-daten{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0;font-size:.98rem}
+.stp .kp-daten div{display:grid;gap:0}
+.stp .kp-daten dt{font-size:.86rem;color:var(--text-2);line-height:1.3}
+.stp .kp-daten dd{margin:0;font-weight:600;line-height:1.35}
+
+/* Zdjęcie kursu i „Im Preis enthalten” obok siebie */
+.stp .kp-schau{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(28px,3.4vw,52px);align-items:start;margin-top:clamp(22px,2.4vw,32px)}
+.stp .kp-bild{margin:0;max-width:none;padding-bottom:6%}
+.stp .kp-bild .k-foto{aspect-ratio:4/3}
+.stp .kp-bild .k-stapler{right:-7%;width:44%}
+.stp .kp-bild:not(:has(.k-foto)){padding:0}
+.stp .kp-bild:not(:has(.k-foto)) .k-stapler{position:static;width:min(100%,420px)}
+.stp .kp-inhalt h2{font-size:calc(clamp(1.9rem,2.5vw,2.4rem)*var(--ks));line-height:1.02}
+.stp .kp-enthalten .haken{grid-template-columns:minmax(0,1fr);margin-top:10px}
+.stp .kp-enthalten .haken li{padding:8px 0 8px 30px;font-size:.98rem;line-height:1.4}
+.stp .kp-enthalten .haken li:first-child{border-top:0}
+.stp .kp-enthalten .haken li::before{top:.72em}
+
+/* Opis kursu z panelu */
+.stp .kp-text,.stp .kp-fragen{margin-top:clamp(32px,3.6vw,52px)}
+.stp .kp-text .k-text{margin-top:14px;padding:clamp(18px,2.2vw,30px) clamp(18px,2.4vw,34px);color:var(--text-2)}
+.stp .kp-text .k-text h2,.stp .kp-text .k-text h3{color:var(--text);font-family:var(--kopf);font-weight:800;font-size:calc(1.46rem*(var(--ks) + .06));margin:20px 0 6px;line-height:1.1;text-wrap:balance}
+.stp .kp-text .k-text>div>:first-child{margin-top:0}
+.stp .kp-text .k-text strong{color:var(--text)}
+.stp .kp-text .k-text p{margin:0 0 10px;max-width:46rem}
+.stp .kp-text .k-text ul{list-style:disc;padding-left:1.2em;margin:0 0 12px}
+.stp .kp-text .k-text li{break-inside:avoid}
+@media (min-width:1241px){.stp .kp-text .k-text ul{columns:2;column-gap:44px}}
+
+/* Pytania */
+.stp .kp-fragen-kopf{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px}
+.stp .kp-fragen .fragen-liste{margin-top:10px;padding:2px clamp(18px,2.4vw,34px)}
+.stp .kp-fragen summary{min-height:58px;font-size:calc(1.34rem*(var(--ks) + .1))}
+.stp .kp-fragen details p{padding:0 40px 18px 0;max-width:44rem}
+
+/* Blok zakupu: stoi przy przewijaniu, nigdy nie jest wyższy niż okno (lista terminów przewija się w środku) */
+.stp .kp .kauf{grid-column:2;grid-row:1 / span 2;position:sticky;top:84px;display:flex;flex-direction:column;gap:12px;
+  max-height:calc(100vh - 84px - 16px);overflow-y:auto;scrollbar-width:thin;padding:18px 22px 16px}
+.stp .kp .kauf>*{flex:none}
+.stp .kp .kauf-kopf{display:block;padding-bottom:12px}
+.stp .kp .kauf-preis{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:0 14px}
+.stp .kp .kauf-preis s{grid-column:1/-1;font-size:.92rem}
+.stp .kp .kauf-preis strong{font-size:calc(clamp(2.3rem,3vw,2.9rem)*var(--ks))}
+.stp .kp .kauf-preis span{margin:0 0 3px;font-size:.84rem;line-height:1.3}
+.stp .kp .kauf-titelzeile{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px}
+.stp .kp .kauf-ort{align-items:baseline;gap:6px;font-size:.9rem;font-weight:500;color:var(--text-2)}
+.stp .kp .kauf-ort svg{width:15px;height:15px;align-self:center}
+.stp .kp .kauf-termine{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:10px}
+.stp .kp .kauf-termine>*{flex:none}
+.stp .kp .kauf-titel{margin:0;font-size:calc(1.5rem*(var(--ks) + .06))}
+.stp .kp .kauf-feld legend{margin-bottom:5px;font-size:.92rem;color:var(--text-2);font-weight:500}
+.stp .kp .chip{padding:0 11px;font-size:.95rem}
+.stp .kp .kauf-wahl{flex:1 1 auto;min-height:118px;overflow-y:auto;margin:-4px -8px;padding:4px 8px;scrollbar-width:thin}
+.stp .kp .termin-liste{gap:6px}
+.stp .kp .termin-opt{grid-template-columns:22px auto minmax(0,1fr);min-height:52px;padding:6px 12px;line-height:1.3}
+.stp .kp .to-datum{white-space:nowrap}
+.stp .kp .to-datum strong{font-size:.98rem}
+.stp .kp .to-datum span,.stp .kp .to-frei{font-size:.86rem}
+.stp .kp .to-sprache{font-size:.9rem}
+.stp .kp .kauf-mehr{min-height:40px;margin-top:0}
+.stp .kp .kauf-melden summary{min-height:40px;font-size:.94rem}
+.stp .kp .kauf-personen{padding-top:10px}
+.stp .kp .kauf-cta{min-height:54px}
+.stp .kp .kauf-summe{margin-top:-6px;font-size:.9rem}
+.stp .kp .kauf-hinweise{display:flex;flex-wrap:wrap;gap:2px 18px;padding-top:10px;font-size:.86rem}
+/* Czat i „Nach oben” stoją w prawym dolnym rogu okna: karta kursu zostawia im wolny pas z prawej, żeby nie nachodziły na blok zakupu */
+@media (min-width:861px){.stp .karte.kp{padding-right:max(var(--gx),96px)!important}}
+
+/* Niższe okno na komputerze (laptop 1366x768, 1280x720): blok zakupu ciaśniej, żeby lista terminów miała miejsce */
+@media (min-width:861px) and (max-height:840px){
+  .stp .kp .kauf{top:80px;max-height:calc(100vh - 80px - 12px);gap:9px;padding:14px 18px 12px}
+  .stp .kp .kauf-kopf{padding-bottom:9px}
+  .stp .kp .kauf-preis strong{font-size:calc(2.2rem*var(--ks))}
+  .stp .kp .kauf-termine{gap:8px}
+  .stp .kp .chip{min-height:38px}
+  .stp .kp .termin-opt{min-height:46px;padding:4px 12px}
+  .stp .kp .kauf-cta{min-height:50px}
+  .stp .kp .kauf-personen{padding-top:8px}
+  .stp .kp .zaehler button{width:40px;height:40px}
+  .stp .kp .kauf-hinweise{padding-top:8px}
+}
+/* Bardzo niskie okno: blok zakupu nie stoi (nie zmieściłby się), cenę i przycisk trzyma pasek na dole */
+@media (min-width:861px) and (max-height:639px){
+  .stp .kp .kauf{position:static;max-height:none;overflow:visible}
+  .stp .kp .kauf-wahl{overflow:visible;min-height:0}
+  .stp .kauf-leiste{display:flex}
+}
+@media (min-width:861px) and (max-width:1240px){
+  .stp .kp-schau{grid-template-columns:minmax(0,1fr)}
+  .stp .kp-bild{max-width:34rem;margin-right:8%}
+  .stp .kp-enthalten .haken{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stp .kp-enthalten .haken li:nth-child(2){border-top:0}
+}
+
+@media (max-width:860px){
+  /* Telefon: nazwa, oznaczenie teorii online, blok zakupu, dopiero potem opis, zdjęcie i reszta. Cena i przycisk w pasku na dole. */
+  .stp .karte.kp{display:flex;flex-direction:column;align-items:stretch;padding-top:62px!important;padding-bottom:28px!important}
+  .stp .kp-kopf{display:contents}
+  .stp .kp .zurueck{order:1}
+  .stp .karte.kp h1{order:2;font-size:calc(min(2.35rem,10vw)*var(--ks));line-height:1}
+  .stp .kp-fakten{display:contents}
+  .stp .kp-online{order:3;align-self:flex-start;margin:10px 0 0 6px}
+  .stp .kp-daten{order:6;gap:2px 22px;margin-top:12px;font-size:.94rem}
+  .stp .kp .kauf{order:4;position:static;max-height:none;overflow:visible;margin:14px -6px 0;padding:14px 14px 12px;gap:10px}
+  .stp .karte.kp .kp-lead{order:5;margin-top:20px;font-size:1rem}
+  .stp .kp-inhalt{order:7}
+  .stp .kp .kauf-kopf{padding-bottom:10px}
+  .stp .kp .kauf-preis strong{font-size:calc(2.2rem*var(--ks))}
+  .stp .kp .kauf-ort{font-size:.9rem}
+  .stp .kp .kauf-wahl{overflow:visible;min-height:0;margin:0;padding:0}
+  .stp .kp .chips{margin:0 -14px;padding:2px 14px 4px}
+  .stp .kp .chip{padding:0 12px}
+  .stp .kp .kauf-mehr,.stp .kp .kauf-melden summary{min-height:44px}
+  .stp .kp-schau{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:16px}
+  .stp .kp-bild{order:0;margin:0 7% 0 0}
+  .stp .kp-inhalt h2{font-size:calc(1.85rem*var(--ks))}
+  .stp .kp-enthalten .haken li{padding:8px 0 8px 30px}
+  .stp .kp-text,.stp .kp-fragen{margin-top:30px}
+  .stp .kp-text .k-text{margin:12px -6px 0;padding:16px 16px 8px;font-size:.98rem}
+  .stp .kp-fragen .fragen-liste{margin:8px -6px 0;padding:2px 16px}
+  .stp .kp-fragen details p{padding-right:8px}
+}
