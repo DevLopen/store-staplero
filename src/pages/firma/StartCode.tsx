@@ -5,12 +5,13 @@
  */
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import logo from "@/assets/staplero-white-cropped.svg";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import type { Language } from "@/i18n/translations";
 import { LANG_NATIVE, START, tr } from "@/i18n/firmen.i18n";
-import "./firmen.css";
+import { KasseSeite } from "@/components/staplero/Kasse";
+import "@/styles/staplero/makieta-bereich.css";
+import "@/styles/staplero/konto-uklad.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 const LANGS: Language[] = ["de", "en", "pl", "uk"];
@@ -29,9 +30,6 @@ const complete = (c: string) => /^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(c);
 const badChars = (c: string) => [...c.replace("-", "")].some(ch => !ALPHA.includes(ch));
 const fmtDay = (ymd: string, lang: Language) => new Date(`${ymd}T12:00:00`).toLocaleDateString({ de: "de-DE", en: "en-GB", pl: "pl-PL", uk: "uk-UA" }[lang], { day: "2-digit", month: "2-digit", year: "numeric" });
 
-const Ic = ({ d }: { d: string }) => <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
-const CHECK = "M5 12.5l4.5 4.5L19 7.5";
-const X = "M6 6l12 12M18 6 6 18";
 
 export default function StartCode() {
     const { language, setLanguage } = useLanguage();
@@ -137,75 +135,89 @@ export default function StartCode() {
         finally { setBusy(false); }
     };
 
-    const top = <div className="st-top">
-        <Link to="/" aria-label="STAPLERO"><img src={logo} alt="STAPLERO" width={95} height={34} /></Link>
-        <label><span className="sr-only">{T("uiLang")}</span>
-            <select className="st-lang" value={lang} onChange={e => setLanguage(e.target.value as Language)}>
-                {LANGS.map(l => <option key={l} value={l} lang={l}>{LANG_NATIVE[l]}</option>)}
-            </select></label>
-    </div>;
+    // Wygląd makiety start.html (runda 23): wąski nagłówek z językiem strony i telefonem, karta konta.
+    const seite = (inhalt: React.ReactNode) => (
+        <KasseSeite art="konto" klasse="bereich-seite start-bereich" wo="">
+            <main id="inhalt" className="kasse2 konto bereich" lang={lang}>{inhalt}</main>
+        </KasseSeite>
+    );
+    const kontakt = <p className="konto-kontakt">{T("contact")} <a href="mailto:info@staplero.de">info@staplero.de</a></p>;
 
-    if (done) return <div className="st" lang={lang}><div className="st-wrap">{top}
-        <section className="st-card st-done" aria-live="polite">
-            <span className="st-okc"><Ic d={CHECK} /></span>
-            <h2>{T("doneTitle", { name: done.name })}</h2>
-            <p>{T("doneText")}</p>
-            <div className="st-box"><small>{T("yourCode")}</small><b className="st-code">{done.code}</b></div>
-            <button type="button" className="st-go" onClick={() => nav(`/lernen/${done.courseId}`, { replace: true })}>{T("toCourse")}</button>
-        </section></div></div>;
+    if (done) return seite(
+        <div className="konto-karte blatt" aria-live="polite">
+            <div>
+                <h1>{T("doneTitle", { name: done.name })}</h1>
+                <p className="konto-lead">{T("doneText")}</p>
+                <p className="st-box"><span className="k-hilfe">{T("yourCode")}</span><strong className="b-code">{done.code}</strong></p>
+                <div className="konto-knoepfe"><button type="button" className="knopf knopf-signal" onClick={() => nav(`/lernen/${done.courseId}`, { replace: true })}>{T("toCourse")}</button></div>
+            </div>
+            {kontakt}
+        </div>);
 
     const langs = (check?.courseLanguages?.length ? check.courseLanguages : LANGS) as Language[];
-    const codeOk = codeMsg?.tone === "good";
-    return <div className="st" lang={lang}><div className="st-wrap">
-        {top}
-        <div><h1>{mode === "login" ? T("loginTitle") : T("title")}</h1><p className="st-lead">{mode === "login" ? T("loginLead") : T("lead")}</p></div>
-        <form className="st-card" onSubmit={submit} noValidate>
-            <div className={`st-f ${codeOk ? "ok" : ""}`}>
-                <label htmlFor="st-code">{T("code")}</label>
-                <input id="st-code" className="st-code" value={code} onChange={e => setCode(shape(e.target.value))} maxLength={9} placeholder="XXXX-XXXX"
-                    autoComplete="off" autoCapitalize="characters" spellCheck={false} inputMode="text" aria-describedby="st-code-h st-code-m"
-                    aria-invalid={codeMsg?.tone === "err" || undefined} autoFocus={!code} />
-                <span className="st-hint" id="st-code-h">{T("codeHint")}</span>
-                <span id="st-code-m" aria-live="polite">
-                    {checking ? <span className="st-msg info">{T("checking")}</span>
-                        : codeMsg && <span className={`st-msg ${codeMsg.tone}`}>{codeMsg.tone !== "info" && <Ic d={codeMsg.tone === "good" ? CHECK : X} />}<span>{codeMsg.text()}</span></span>}
-                </span>
+    const msgClass = (t: "good" | "err" | "info") => `st-meldung ${t === "good" ? "gut" : t === "err" ? "schlecht" : ""}`;
+    return seite(
+        <div className="konto-karte blatt">
+            <div>
+                <h1>{mode === "login" ? T("loginTitle") : T("title")}</h1>
+                <p className="konto-lead">{mode === "login" ? T("loginLead") : T("lead")}</p>
             </div>
-
-            {mode === "new" && <>
-                <div className="st-2">
-                    <div className="st-f"><label htmlFor="st-first">{T("firstName")}</label>
-                        <input id="st-first" value={first} onChange={e => { setFirst(e.target.value); setErrs(x => ({ ...x, first: false })); }} autoComplete="given-name" maxLength={50}
-                            aria-invalid={errs.first || undefined} aria-describedby={errs.first ? "st-first-e" : undefined} />
-                        {errs.first && <span className="st-msg err" id="st-first-e"><Ic d={X} /><span>{T("need")}</span></span>}</div>
-                    <div className="st-f"><label htmlFor="st-last">{T("lastName")}</label>
-                        <input id="st-last" value={last} onChange={e => { setLast(e.target.value); setErrs(x => ({ ...x, last: false })); }} autoComplete="family-name" maxLength={50}
-                            aria-invalid={errs.last || undefined} aria-describedby={errs.last ? "st-last-e" : undefined} />
-                        {errs.last && <span className="st-msg err" id="st-last-e"><Ic d={X} /><span>{T("need")}</span></span>}</div>
+            <form onSubmit={submit} noValidate>
+                <div className="k-felder d-felder konto-felder">
+                    <label className="d-voll">{T("code")}
+                        <input id="st-code" className="b-codefeld" value={code} onChange={e => setCode(shape(e.target.value))} maxLength={9} placeholder="XXXX-XXXX"
+                            autoComplete="off" autoCapitalize="characters" spellCheck={false} inputMode="text" aria-describedby="st-code-h st-code-m"
+                            aria-invalid={codeMsg?.tone === "err" || undefined} autoFocus={!code} />
+                        <span className="k-hilfe" id="st-code-h">{T("codeHint")}</span>
+                        <span id="st-code-m" aria-live="polite">
+                            {checking ? <span className="st-meldung">{T("checking")}</span>
+                                : codeMsg && <span className={msgClass(codeMsg.tone)}>{codeMsg.text()}</span>}
+                        </span>
+                    </label>
+                    {mode === "new" && <>
+                        <label>{T("firstName")}
+                            <input id="st-first" value={first} onChange={e => { setFirst(e.target.value); setErrs(x => ({ ...x, first: false })); }} autoComplete="given-name" maxLength={50}
+                                aria-invalid={errs.first || undefined} aria-describedby={errs.first ? "st-first-e" : undefined} />
+                            {errs.first && <span className="k-feldfehler" id="st-first-e">{T("need")}</span>}
+                        </label>
+                        <label>{T("lastName")}
+                            <input id="st-last" value={last} onChange={e => { setLast(e.target.value); setErrs(x => ({ ...x, last: false })); }} autoComplete="family-name" maxLength={50}
+                                aria-invalid={errs.last || undefined} aria-describedby={errs.last ? "st-last-e" : undefined} />
+                            {errs.last && <span className="k-feldfehler" id="st-last-e">{T("need")}</span>}
+                        </label>
+                    </>}
                 </div>
-                <div className="st-f"><span className="lab" id="st-cl">{T("courseLang")}</span>
-                    <div className="st-langs" role="group" aria-labelledby="st-cl">
-                        {langs.map(l => <button key={l} type="button" lang={l} aria-pressed={courseLang === l} onClick={() => { setCourseLang(l); setLanguage(l); }}>{LANG_NATIVE[l]}</button>)}
-                    </div></div>
-            </>}
-
-            <div className="st-f"><label htmlFor="st-pin">{mode === "login" ? T("pin") : T("pinNew")}</label>
-                <div className="st-pin">
-                    <input id="st-pin" type={showPin ? "text" : "password"} inputMode="numeric" pattern="[0-9]*" maxLength={4} value={pin}
-                        onChange={e => { setPin(e.target.value.replace(/\D/g, "").slice(0, 4)); setErrs(x => ({ ...x, pin: false })); }}
-                        autoComplete={mode === "login" ? "current-password" : "new-password"} aria-invalid={errs.pin || undefined} aria-describedby="st-pin-h" />
-                    <button type="button" onClick={() => setShowPin(s => !s)} aria-pressed={showPin}>{showPin ? T("hide") : T("show")}</button>
+                {mode === "new" && (
+                    <fieldset className="st-sprachen">
+                        <legend>{T("courseLang")}</legend>
+                        <div className="chips">
+                            {langs.map(l => (
+                                <label key={l} className="chip">
+                                    <input type="radio" name="kurssprache-start" value={l} checked={courseLang === l} onChange={() => { setCourseLang(l); setLanguage(l); }} />
+                                    <span className="ku-fl"><i className={`fl fl-${l}`} aria-hidden="true" /><span lang={l}>{LANG_NATIVE[l]}</span></span>
+                                </label>
+                            ))}
+                        </div>
+                    </fieldset>
+                )}
+                <div className="k-felder d-felder konto-felder">
+                    <label className="d-voll">{mode === "login" ? T("pin") : T("pinNew")}
+                        <span className="pw">
+                            <input id="st-pin" type={showPin ? "text" : "password"} inputMode="numeric" pattern="[0-9]*" maxLength={4} value={pin}
+                                onChange={e => { setPin(e.target.value.replace(/\D/g, "").slice(0, 4)); setErrs(x => ({ ...x, pin: false })); }}
+                                autoComplete={mode === "login" ? "current-password" : "new-password"} aria-invalid={errs.pin || undefined} aria-describedby="st-pin-h" />
+                            <button className="pw-zeigen" type="button" onClick={() => setShowPin(s => !s)} aria-pressed={showPin}>{showPin ? T("hide") : T("show")}</button>
+                        </span>
+                        <span id="st-pin-h">{errs.pin ? <span className="k-feldfehler">{T("pinErr")}</span> : mode !== "login" && <span className="k-hilfe">{T("pinHint")}</span>}</span>
+                    </label>
                 </div>
-                <span className="st-hint" id="st-pin-h">{errs.pin ? <span className="st-msg err"><Ic d={X} /><span>{T("pinErr")}</span></span> : mode !== "login" && T("pinHint")}</span>
-            </div>
-
-            {formMsg && <p className="st-msg err" role="alert"><Ic d={X} /><span>{typeof formMsg === "function" ? formMsg() : formMsg}</span></p>}
-            <button type="submit" className="st-go" disabled={busy} aria-busy={busy || undefined}>{mode === "login" ? T("goLogin") : mode === "pin" ? T("goPin") : T("go")}</button>
-            {mode === "new" && <p className="st-fine">{T("fine")} <Link to="/datenschutz" target="_blank">{T("ds")}</Link>.</p>}
-            <p className="st-alt">{mode === "new"
-                ? <>{T("alt")} <button type="button" onClick={() => { setMode("login"); setFormMsg(""); }}>{T("altA")}</button></>
-                : <>{T("altNew")} <button type="button" onClick={() => { setMode("new"); setFormMsg(""); lastChecked.current = ""; setCode(c => c); }}>{T("altNewA")}</button></>}</p>
-        </form>
-        <p className="st-help">{T("contact")} <a href="mailto:info@staplero.de">info@staplero.de</a></p>
-    </div></div>;
+                {formMsg && <p className="k-fehler" role="alert">{typeof formMsg === "function" ? formMsg() : formMsg}</p>}
+                <button type="submit" className="knopf knopf-signal" disabled={busy} aria-busy={busy || undefined}>{mode === "login" ? T("goLogin") : mode === "pin" ? T("goPin") : T("go")}</button>
+                {mode === "new" && <p className="k-hilfe konto-recht">{T("fine")} <Link to="/datenschutz" target="_blank">{T("ds")}</Link>.</p>}
+                <p className="konto-wechsel">{mode === "new"
+                    ? <>{T("alt")} <button type="button" className="d-textknopf" onClick={() => { setMode("login"); setFormMsg(""); }}>{T("altA")}</button></>
+                    : <>{T("altNew")} <button type="button" className="d-textknopf" onClick={() => { setMode("new"); setFormMsg(""); lastChecked.current = ""; setCode(c => c); }}>{T("altNewA")}</button></>}</p>
+            </form>
+            {kontakt}
+        </div>);
 }
