@@ -23,6 +23,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem('language', lang);
   };
 
+  // Język dokumentu dla czytników ekranu i przeglądarki (tłumaczenie, dzielenie wyrazów)
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
   // Helper function dla tłumaczeń
   const translate = (key: string) => t(key, language);
 

@@ -7,6 +7,7 @@ import {
 import RichText, { renderInline } from "@/components/RichText";
 import { Blob } from "@/components/SectionDecor";
 import CourseLanguageFlags from "@/components/CourseLanguageFlags";
+import { leseKurssprache } from "@/components/staplero/sprache";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
@@ -252,6 +253,15 @@ const ProductDetail = () => {
     [allDates]
   );
 
+  // Język kursu wybrany na stronie głównej (flagi w pierwszym ekranie) ustawia filtr terminów, jeśli taki termin istnieje
+  const kursspracheGesetzt = useRef(false);
+  useEffect(() => {
+    if (kursspracheGesetzt.current || availableLanguages.length < 2) return;
+    kursspracheGesetzt.current = true;
+    const gewaehlt = leseKurssprache();
+    if (gewaehlt && availableLanguages.includes(gewaehlt)) setLanguageFilter(gewaehlt);
+  }, [availableLanguages]);
+
   const filteredDates = allDates.filter(
     ({ date, location }) =>
       (locationFilter === "all" || placeKey(location) === locationFilter) &&
@@ -447,7 +457,7 @@ const ProductDetail = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar />
+      <Navbar cta={false} />
 
       <main className="relative pt-20 md:pt-24 pb-24 overflow-hidden">
         <Blob tone="primary" className="w-[28rem] h-[28rem] -top-40 -right-40" />

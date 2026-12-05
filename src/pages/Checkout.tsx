@@ -434,7 +434,7 @@ const Checkout = () => {
 
     return (
         <div className="min-h-screen bg-background flex flex-col">
-            <Navbar />
+            <Navbar variante="kasse" cta={false} />
 
             <main className="flex-1 pt-24 pb-12 lg:pb-12">
                 <div className="container mx-auto px-4">

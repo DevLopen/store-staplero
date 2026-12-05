@@ -58,7 +58,7 @@ const CookieBanner = () => {
   if (!visible) return null;
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 bg-industrial border-t border-primary-foreground/20 shadow-2xl">
+    <div className="fixed bottom-0 left-0 right-0 z-[80] bg-industrial border-t border-primary-foreground/20 shadow-2xl">
       <div className="container mx-auto px-4 py-4 flex flex-col sm:flex-row items-start sm:items-center gap-4">
         <p className="text-primary-foreground/80 text-sm flex-1">
           {t.message}{" "}

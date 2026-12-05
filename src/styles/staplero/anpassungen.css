@@ -1,0 +1,83 @@
+/* Poprawki wdrożenia (etap 1) do makieta.css: rzeczy, których makieta nie miała (H1 z produkcji, dane z API,
+   formularz z produkcji, czat, stare kotwice, inne strony z nową belką). Wszystko wewnątrz .stp. */
+
+/* ── Opakowania: belka i stopka są na każdej stronie, strona główna ma własne tło ── */
+.stp-kopfbereich,.stp-fussbereich{background:none;overflow:visible}
+.stp-kopfbereich{position:static;height:0}
+html:has(.stp-start){scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html:has(.stp-start){scroll-behavior:auto}}
+.stp-start{min-height:100vh}
+/* Stare adresy kotwic (/#features, /#pricing, /#contact, #quiz, #b2b) prowadzą do odpowiednich sekcji */
+.stp .anker-alt{position:absolute;left:0;top:0;width:1px;height:1px;pointer-events:none}
+.stp .strecke>section{scroll-margin-top:0}
+
+/* ── H1 z produkcji: „STAPLERO” i „Staplerschein in 48h”. Ten sam krój i wielkość, każda część od nowej linii,
+   wielkość tak dobrana, żeby najdłuższe słowo mieściło się w kolumnie (DE: trzy linie). ── */
+.stp .hero h1.h1-produktion{width:auto;max-width:var(--col);font-size:calc(var(--F)*.95*var(--hf,1));line-height:.92}
+.stp .hero h1.h1-produktion span{display:block;font-size:inherit;line-height:inherit;white-space:normal;text-wrap:balance}
+.stp .hero h1.h1-produktion .w0{letter-spacing:.01em}
+@media (max-width:860px){
+  .stp .hero h1.h1-produktion{font-size:calc(var(--F)*.84*var(--hf,1));line-height:.94}
+  /* Trzy linie nagłówka: jasna strefa zdjęcia sięga trochę niżej niż w makiecie (kontrast tekstu) */
+  :root .stp .buehne::after{background:linear-gradient(180deg,rgba(243,245,246,.95) 0,rgba(243,245,246,.92) max(352px,41%),rgba(243,245,246,.45) max(392px,46%),rgba(243,245,246,0) max(432px,51%),rgba(243,245,246,0) 70%,rgba(226,230,232,.6) 100%)}
+}
+
+/* ── Kursy z API ── */
+.stp .kurs-titel{color:inherit;text-decoration:none}
+.stp .kurs-titel:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-color:var(--signal)}
+.stp .kurs-blatt[aria-busy="true"]{min-height:420px}
+.stp .kurse-laden{padding:clamp(20px,3vw,40px);color:var(--text-2)}
+.stp span.kurs-bild{display:block;min-height:1px}
+@media (max-width:860px){.stp .kurs-blatt[aria-busy="true"]{min-height:360px}}
+
+/* ── FAQ: link w odpowiedzi ── */
+.stp details p a{font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.stp details p a:hover{text-decoration-color:var(--signal)}
+.stp .frage h3.f-text{margin:0}
+
+/* ── Formularz kontaktu jak na produkcji (pola e-mail i telefon, pole-pułapka, komunikat) ── */
+.stp .formular input[type=email],.stp .formular input[type=tel]{width:100%;min-height:52px;padding:12px 14px;border:1px solid rgba(242,239,232,.34);border-radius:2px;background:var(--tinte);color:var(--hell);font:400 1rem/1.4 var(--lauf)}
+.stp .formular textarea{min-height:96px}
+.stp .falle{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;overflow:hidden}
+.stp .formular{position:relative}
+.stp .formular-status{min-height:1.4em;font-size:.95rem;color:var(--hell)}
+.stp .formular-status:empty{min-height:0}
+.stp .formular .knopf[disabled]{opacity:.7;cursor:wait}
+@media (max-width:860px){.stp .formular input[type=email],.stp .formular input[type=tel]{min-height:48px;padding:10px 12px}}
+
+/* ── Menü: wylogowanie w pasie kontaktu (tylko po zalogowaniu) ── */
+.stp .tr-abmelden{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:#fff;font:600 1rem/1 var(--lauf);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;cursor:pointer}
+.stp .tr-abmelden:focus-visible{outline-color:#fff}
+
+/* ── Stopka: linki stron i kontakt z produkcji ── */
+.stp .fuss-logo{display:inline-flex}
+.stp .fuss-seiten,.stp .fuss-kontakt,.stp .fuss-sozial{display:flex;flex-wrap:wrap;gap:0 22px}
+.stp .fuss-kontakt a{font-variant-numeric:tabular-nums}
+.stp .fuss a{color:var(--hell);text-decoration:none}
+.stp .fuss a:hover{text-decoration:underline;text-underline-offset:4px}
+.stp .fuss-dev{font-size:.85rem}
+.stp .fuss-dev a{min-height:44px;color:var(--hell-2);text-decoration:underline}
+.stp .fuss .entwurf{color:var(--hell-2);font-size:.85rem}
+
+/* ── Inne strony: belka na telefonie nad paskiem zakupu karty kursu (--cta-bar-h ustawia ProductDetail) ── */
+@media (max-width:860px){
+  .stp .leiste{bottom:calc(12px + var(--cta-bar-h,0px) + env(safe-area-inset-bottom))}
+  .stp.stp-kopfbereich::after{bottom:var(--cta-bar-h,0px)}
+  /* Kasa: bez dolnej belki (kasa ma własny pasek z ceną), jak w makiecie kasy */
+  .stp-kopfbereich[data-variante="kasse"] .leiste,.stp-kopfbereich[data-variante="kasse"] .tafel,.stp-kopfbereich[data-variante="kasse"] .schleier{display:none}
+  .stp.stp-kopfbereich[data-variante="kasse"]::after{display:none}
+}
+/* Miejsce dolnej belki dla innych pływających elementów (czat): */
+html{--leiste-h:0px}
+@media (max-width:860px){html.stp-mit-leiste{--leiste-h:74px}}
+
+/* „Nach oben” obok czatu: na komputerze nad przyciskiem czatu, na telefonie z lewej nad belką */
+html.stp-mit-chat .stp .nach-oben{bottom:calc(24px + 56px + 16px)}
+@media (max-width:860px){
+  html.stp-mit-chat .stp .nach-oben{right:auto;left:22px;bottom:calc(12px + 56px + 14px + var(--cta-bar-h,0px) + env(safe-area-inset-bottom))}
+}
+
+/* Globalne style nagłówków aplikacji (index.css: wersaliki, Barlow) nie obowiązują w nowym wyglądzie */
+.stp h1,.stp h2,.stp h3,.stp h4{text-transform:none}
+/* Czat: dopóki widać pierwszy ekran strony głównej, przycisk czatu nie zasłania przycisków i tabliczki faktów */
+html.hero-sichtbar .chat-knopf{opacity:0;pointer-events:none;transform:scale(.8)}
