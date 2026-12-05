@@ -7,20 +7,24 @@ import { useToast } from "@/hooks/use-toast";
 import { Language } from "@/i18n/translations";
 import { API, authHeaders, Booking, PanelCertificate, bookingsFromOrders, calendarUrl, fill, fmtDate, fmtMoney, routeUrl, verifyUrl } from "@/components/dashboard/panelUtils";
 import { clearUserSession } from "@/utils/auth";
-import logo from "@/assets/staplero-white-cropped.svg";
 import { MyCourse, useMyCourses } from "@/learning/api";
 import { Lang, tx } from "@/learning/types";
 import WalletCard from "@/components/dashboard/WalletCard";
 import OrderSeats from "@/components/dashboard/OrderSeats";
-import "@/learning/panel.css";
+import { KasseSeite } from "@/components/staplero/Kasse";
+import { ENDONYM } from "@/components/staplero/sprache";
+import "@/styles/staplero/makieta-bereich.css";
+import "@/styles/staplero/makieta-karte.css";
+import "@/styles/staplero/konto-uklad.css";
 
-// Panel kursanta v2 według zaakceptowanej makiety: Übersicht, Meine Kurse, Zertifikate, Bestellungen, Profil.
-// Dane: /api/dashboard (zamówienia, terminy praktyki), /api/certificates/my, /api/learning/my (kursy v2).
+// Konto kursanta (etap 4) w wyglądzie makiety konto.html (rundy 23-25): wąski nagłówek z „Kundenbereich”,
+// wyborem języka strony (decyzja właściciela 5.12, zapis jak na reszcie strony: LanguageContext, localStorage)
+// i imieniem; zakładki Übersicht, Kurse und Termine, Zertifikate, Bestellungen, Profil (na telefonie na dole).
+// Dane i akcje bez zmian: /api/dashboard, /api/certificates/my, /api/learning/my, PDF i Wallet, miejsca zamówienia.
 
 type Tab = "home" | "kurse" | "zert" | "best" | "profil";
 const HASH: Record<Tab, string> = { home: "", kurse: "#kurse", zert: "#zertifikate", best: "#bestellungen", profil: "#profil" };
 const tabOf = (h: string): Tab => (Object.entries(HASH).find(([, v]) => v && v === h)?.[0] as Tab) || "home";
-const COVER = "/img/kurs/cover-linie.webp";
 
 const P = {
     questionsOf: { de: "{a} von {b} Fragen beantwortet", en: "{a} of {b} questions answered", pl: "Odpowiedziano na {a} z {b} pytań", uk: "Відповіли на {a} з {b} питань" },
@@ -94,30 +98,20 @@ const P = {
     score:      { de: "bestanden mit {s} %", en: "passed with {s} %", pl: "zdane z wynikiem {s} %", uk: "складено з результатом {s} %" },
     account:    { de: "Konto", en: "Account", pl: "Konto", uk: "Обліковий запис" },
     language:   { de: "Sprache", en: "Language", pl: "Język", uk: "Мова" },
+    tabKurse:   { de: "Kurse und Termine", en: "Courses and dates", pl: "Kursy i terminy", uk: "Курси та дати" },
+    tabKurz:    { de: "Kurse", en: "Courses", pl: "Kursy", uk: "Курси" },
+    invoiceMail:{ de: "Rechnungen erhalten Sie jeweils per E-Mail.", en: "You receive each invoice by email.", pl: "Faktury otrzymujesz e-mailem.", uk: "Рахунки ви отримуєте електронною поштою." },
+    order:      { de: "Bestellung", en: "Order", pl: "Zamówienie", uk: "Замовлення" },
+    product:    { de: "Produkt", en: "Product", pl: "Produkt", uk: "Продукт" },
+    status:     { de: "Status", en: "Status", pl: "Status", uk: "Статус" },
+    amount:     { de: "Betrag", en: "Amount", pl: "Kwota", uk: "Сума" },
 } satisfies Record<string, Record<Lang, string>>;
 
-const LANG_NAMES: Record<Lang, string> = { de: "Deutsch", en: "English", pl: "Polski", uk: "Українська" };
-const Icon = ({ d }: { d: string }) => <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
-const ICONS = {
-    home: "M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
-    kurse: "M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM4 19V5",
-    zert: "M12 3a6 6 0 1 1 0 12 6 6 0 0 1 0-12zM8.5 14L7 21l5-3 5 3-1.5-7",
-    best: "M3 4h2l2.5 11h11L21 8H7M9 19.5a1 1 0 1 0 0-.01M18 19.5a1 1 0 1 0 0-.01",
-    profil: "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21c1-4 4-6 8-6s7 2 8 6",
-    next: "M9 6l6 6-6 6",
-    test: "M8 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M9 3h6v3H9zM8.5 13l2.5 2.5 4.5-5",
-};
-const APPLE = <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" /></svg>;
-const GOOGLE = <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" /><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" /><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" /><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" /></svg>;
-const INFO = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5v.01" /></svg>;
-const COPY = <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V5a1 1 0 0 1 1-1h10" /></svg>;
-const SHIELD = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></svg>;
-const DOWNLOAD = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg>;
-const CAL = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>;
-const CHECK = <svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="currentColor" strokeWidth="4"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
+const ICH = "M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5";
 
 export default function Panel() {
-    const { t, language, setLanguage } = useLanguage();
+    const { t, language } = useLanguage();
     const lang = language as Lang;
     const p = (k: keyof typeof P, v: Record<string, string | number> = {}) => fill(P[k][lang] ?? P[k].de, v);
     const nav = useNavigate();
@@ -126,10 +120,9 @@ export default function Panel() {
     const [data, setData] = useState<DashboardData | null>(null);
     const [certs, setCerts] = useState<PanelCertificate[]>([]);
     const [loading, setLoading] = useState(true);
-    const [menu, setMenu] = useState(false);
-    const menuRef = useRef<HTMLDivElement>(null);
     const my = useMyCourses(true);
     const tab = tabOf(loc.hash);
+    const h1Ref = useRef<HTMLHeadingElement>(null);
 
     useEffect(() => {
         if (!localStorage.getItem("token")) { nav("/login"); return; }
@@ -146,34 +139,35 @@ export default function Panel() {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
     useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
-    useEffect(() => {
-        const close = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenu(false); };
-        addEventListener("mousedown", close);
-        return () => removeEventListener("mousedown", close);
-    }, []);
 
     // własne zamówienia + miejsca na kursie praktycznym z zaproszenia (kupił ktoś inny)
     const bookings: Booking[] = useMemo(() => (data ? bookingsFromOrders([...data.orders, ...(((data as any).seatBookings as any[]) || [])], data.user.name) : []), [data]);
-    if (loading) return <div className="pn" style={{ display: "grid", placeItems: "center" }}><p className="pn-muted">{t("panel.loading")}</p></div>;
-    if (!data) return <div className="pn" style={{ display: "grid", placeItems: "center" }}><p className="pn-muted">{t("panel.loadError")}</p></div>;
+    const seite = (inhalt: React.ReactNode, name?: string) => (
+        <KasseSeite art="konto" klasse="bereich-seite konto-bereich" wo={t("panel.area")}
+            rechts={name ? <Link className="b-ich" to="/dashboard#profil"><Icon d={ICH} /><span>{name}</span></Link> : null}>
+            {inhalt}
+        </KasseSeite>
+    );
+    if (loading) return seite(<main id="inhalt" className="kasse2 konto bereich"><p className="ko-laden" role="status">{t("panel.loading")}</p></main>);
+    if (!data) return seite(<main id="inhalt" className="kasse2 konto bereich"><h1 className="nur-leser">{t("panel.area")}</h1><p className="k-fehler" role="alert">{t("panel.loadError")}</p></main>);
 
     const { user, orders } = data;
+    const L = language as Language;
     const everything = my.data ?? [];
-    // wygasłe zakupy tylko w „Meine Produkte” → Abgelaufen; reszta panelu widzi wyłącznie aktywne
+    // wygasłe zakupy tylko w „Kurse und Termine” → Abgelaufen; reszta konta widzi wyłącznie aktywne
     const expired = everything.filter(c => c.expired);
     const all = everything.filter(c => !c.expired);
     const courses = all.filter(c => c.kind !== "bank");
-    // katalogi pytań (osobny produkt): pokazywane w „Meine Kurse”, ale nie w drodze do Staplerschein
+    // katalogi pytań (osobny produkt): pokazywane w „Kurse”, ale nie w drodze do Staplerschein
     const banks = all.filter(c => c.kind === "bank");
     const bankHref = (c: MyCourse) => `/lernen/fragen/${c.id}`;
-    // kursy ze starego systemu (/course/...), żeby po przełączeniu panelu nikomu nic nie zniknęło
+    // kursy ze starego systemu (/course/...), żeby po przełączeniu konta nikomu nic nie zniknęło
     const legacy = (data.courses ?? []) as DashboardCourse[];
     const main = courses[0] as MyCourse | undefined;
     const practicalCert = certs.find(c => c.type === "practical");
     const theoryCert = certs.find(c => c.type === "online");
     const nextBooking = bookings.find(b => !b.finished);
     const firstName = user.name.split(" ")[0];
-    const initials = user.name.split(" ").filter(Boolean).map(n => n[0]).join("").slice(0, 2).toUpperCase();
     const coursePct = (c: MyCourse) => (c.lessonCount ? Math.round(c.lessonsDone / c.lessonCount * 100) : 0);
     const daysTo = (d: string) => Math.max(0, Math.ceil((new Date(d).getTime() - Date.now()) / 864e5));
     const lessonHref = (c: MyCourse) => (c.lastLessonId ? `/lernen/${c.id}/${c.lastLessonId}` : `/lernen/${c.id}`);
@@ -186,303 +180,234 @@ export default function Panel() {
         : (o.buyerParticipates === false ? 0 : 1) + (o.practicalCourseDetails?.additionalParticipants?.length || 0);
     const seatOrders = orders.filter((o: any) => o.status === "paid" && (seatCount(o) > 1 || o.buyerParticipates === false));
     const showToast = (title: string, error?: boolean) => toast({ title, variant: error ? "destructive" : undefined });
-    const statusPill = (s: string) => (s === "paid" ? "ok" : s === "pending" ? "warn" : "draft");
-    const orderTitle = (o: any) => (o.items || []).filter((it: any) => it.type !== "practical-addon").map((it: any) => it.courseName).join(", ") || "—";
+    // stan zamówienia: kolor i słowo (zielony zapłacone, pomarańczowy otwarte, szary reszta)
+    const orderStand = (s: string) => (s === "paid" ? "fertig" : s === "pending" ? "offen" : "gebucht");
+    const orderTitle = (o: any) => (o.items || []).filter((it: any) => it.type !== "practical-addon").map((it: any) => it.courseName).join(", ") || "";
+    const progressStand = (pct: number, started: boolean) => (pct === 100 ? "fertig" : started ? "laeuft" : "gebucht");
+    const progressText = (pct: number, started: boolean) => p(pct === 100 ? "finished" : started ? "running" : "notStarted");
 
     // stan dostępu do zakupionego produktu: do kiedy aktywny albo kiedy wygasł
-    const access = (c: MyCourse) => c.expired
-        ? <p className="pn-acc off">{CAL}{p("expiredOn", { d: fmtDate(c.expiresAt!, language as Language) })}</p>
-        : <p className="pn-acc">{CAL}{c.expiresAt ? p("activeUntil", { d: fmtDate(c.expiresAt, language as Language), n: daysTo(c.expiresAt) }) : p("activeOpen")}</p>;
-    const tabs: { id: Tab; label: string }[] = [
-        { id: "home", label: p("overview") }, { id: "kurse", label: p("myCourses") }, { id: "zert", label: p("certs") },
-        { id: "best", label: p("orders") }, { id: "profil", label: p("profile") },
+    const access = (c: MyCourse) => (c.expired
+        ? p("expiredOn", { d: fmtDate(c.expiresAt!, L) })
+        : c.expiresAt ? p("activeUntil", { d: fmtDate(c.expiresAt, L), n: daysTo(c.expiresAt) }) : p("activeOpen"));
+    const tabs: { id: Tab; label: React.ReactNode }[] = [
+        { id: "home", label: p("overview") },
+        { id: "kurse", label: <><span className="nur-desktop">{p("tabKurse")}</span><span className="nur-telefon">{p("tabKurz")}</span></> },
+        { id: "zert", label: p("certs") },
+        { id: "best", label: p("orders") },
+        { id: "profil", label: p("profile") },
     ];
     const href = (id: Tab) => `/dashboard${HASH[id]}`;
-
-    /* ───────── bloki ───────── */
-    const LegacyRow = ({ c }: { c: DashboardCourse }) => (
-        <Link className="pn-row" to={`/course/${c._id}`}>
-            <div className="pn-thumb"><img src={c.thumbnailUrl || COVER} alt="" /></div>
-            <div className="t"><b>{c.title}</b>
-                <span className="s">{c.expiresAt ? p("daysLeft", { n: daysTo(c.expiresAt) }) : p("topicsOf", { a: c.completedTopics, b: c.totalTopics })}</span>
-                <div className="pn-bar" style={{ marginTop: 8, maxWidth: 220 }}><i style={{ width: `${Math.max(2, c.progressPercent)}%` }} /></div>
-            </div>
-            <span className={`pn-pill ${c.progressPercent === 100 ? "ok" : c.completedTopics ? "warn" : "draft"}`}>{p(c.progressPercent === 100 ? "finished" : c.completedTopics ? "running" : "notStarted")}</span>
-        </Link>
-    );
-    const CourseRow = ({ c }: { c: MyCourse }) => {
-        const pct = coursePct(c);
-        return (
-            <Link className="pn-row" to={`/lernen/${c.id}`}>
-                <div className="pn-thumb"><img src={c.coverUrl || COVER} alt="" /></div>
-                <div className="t"><b>{tx(c.title, lang)}</b>
-                    <span className="s">{c.expiresAt ? p("daysLeft", { n: daysTo(c.expiresAt) }) : p("topicsOf", { a: c.lessonsDone, b: c.lessonCount })}</span>
-                    <div className="pn-bar" style={{ marginTop: 8, maxWidth: 220 }}><i style={{ width: `${Math.max(2, pct)}%` }} /></div>
-                </div>
-                <span className={`pn-pill ${pct === 100 ? "ok" : c.lessonsDone || c.lastStep ? "warn" : "draft"}`}>{p(pct === 100 ? "finished" : c.lessonsDone || c.lastStep ? "running" : "notStarted")}</span>
-            </Link>
-        );
-    };
-    const BankRow = ({ c }: { c: MyCourse }) => {
-        const pct = coursePct(c);
-        return (
-            <Link className="pn-row" to={bankHref(c)}>
-                <div className="pn-thumb"><img src={COVER} alt="" /></div>
-                <div className="t"><b>{tx(c.title, lang)}</b>
-                    <span className="s">{c.expiresAt ? p("daysLeft", { n: daysTo(c.expiresAt) }) : p("questionsOf", { a: c.lessonsDone, b: c.lessonCount })}</span>
-                    <div className="pn-bar" style={{ marginTop: 8, maxWidth: 220 }}><i style={{ width: `${Math.max(2, pct)}%` }} /></div>
-                </div>
-                <span className={`pn-pill ${pct === 100 ? "ok" : c.lessonsDone ? "warn" : "draft"}`}>{p(pct === 100 ? "finished" : c.lessonsDone ? "running" : "notStarted")}</span>
-            </Link>
-        );
-    };
-    const BookingRow = ({ b }: { b: Booking }) => (
-        <Link className="pn-row" to={href("kurse")}>
-            <div className="pn-date"><b>{b.start.getDate()}</b><span>{b.start.toLocaleDateString(lang, { month: "short" })}</span></div>
-            <div className="t"><b>{p("practicalDay")}</b><span className="s">{b.city}</span></div>
-            <span className={`pn-pill ${b.finished ? "ok" : "draft"}`}>{p(b.finished ? "finished" : "booked")}</span>
-        </Link>
-    );
-    const Orders = ({ limit }: { limit?: number }) => (
-        <table className="pn-table resp">
-            <thead><tr><th>{t("panel.colOrder")}</th><th>{t("panel.colProduct")}</th><th>{t("panel.colStatus")}</th><th className="num">{t("panel.colAmount")}</th><th /></tr></thead>
-            <tbody>{(limit ? orders.slice(0, limit) : orders).map((o: any) => (
-                <tr key={o._id}>
-                    <td><b style={{ color: "var(--g900)" }}>{o.orderNumber}</b><div className="pn-muted" style={{ fontSize: 12.5 }}>{fmtDate(o.createdAt, language as Language)}</div></td>
-                    <td>{orderTitle(o)}{o.practicalCourseDetails && <div className="pn-muted" style={{ fontSize: 12.5 }}>{fill(t("panel.participants"), { n: (o.buyerParticipates === false ? 0 : 1) + (o.practicalCourseDetails.additionalParticipants?.length || 0) })} · {o.practicalCourseDetails.locationName}</div>}</td>
-                    <td><span className={`pn-pill ${statusPill(o.status)}`}>{t(`panel.status_${o.status}`)}</span></td>
-                    <td className="num">{fmtMoney(o.totalAmount, language as Language)}</td>
-                    <td className="num">{o.invoicePdfUrl && <a className="pn-btn o s" href={o.invoicePdfUrl} target="_blank" rel="noopener noreferrer">{p("invoice")}</a>}</td>
-                </tr>
-            ))}</tbody>
-        </table>
+    const balken = (pct: number) => (
+        <div className="b-balken" role="img" aria-label={`${pct} %`}><i style={{ width: `${Math.max(2, pct)}%` }} /></div>
     );
 
-    const roadStep = (state: "done" | "cur" | "", title: string, text: string, action?: React.ReactNode) => (
-        <li className={state}><span className="dot">{state === "done" && CHECK}</span><b>{title}</b><span>{text}</span>{action}</li>
-    );
+    /* ───────── Übersicht ───────── */
     const theoryDone = !!theoryCert || (main ? coursePct(main) === 100 : false);
     const roadIndex = practicalCert ? 4 : nextBooking && theoryDone ? 3 : theoryDone ? 2 : 1;
+    const schritt = (nr: number, done: boolean, title: string, text: string, action?: React.ReactNode) => (
+        <li data-stand={done ? "fertig" : nr === roadIndex ? "jetzt" : undefined}>
+            <strong>{title}</strong><span>{text}</span>{action}
+        </li>
+    );
+    const produkte = [
+        ...courses.map(c => ({ key: c.id, to: lessonHref(c), title: tx(c.title, lang), sub: p("topicsOf", { a: c.lessonsDone, b: c.lessonCount }), pct: coursePct(c), started: !!(c.lessonsDone || c.lastStep) })),
+        ...banks.map(c => ({ key: c.id, to: bankHref(c), title: tx(c.title, lang), sub: p("questionsOf", { a: c.lessonsDone, b: c.lessonCount }), pct: coursePct(c), started: !!c.lessonsDone })),
+        ...legacy.map(c => ({ key: c._id, to: `/course/${c._id}`, title: c.title, sub: p("topicsOf", { a: c.completedTopics, b: c.totalTopics }), pct: c.progressPercent, started: !!c.completedTopics })),
+    ];
+    const uebersicht = (
+        <section aria-labelledby="t-start">
+            <div className="b-kopf">
+                <h1 id="t-start" ref={h1Ref}>{fill(t("panel.hello"), { name: firstName })}</h1>
+                <p className="konto-lead">{subtitle}</p>
+            </div>
 
-    return (
-        <div className="pn">
-            <header className="pn-top">
-                <Link to="/" className="pn-logo" aria-label="Staplero"><img src={logo} alt="Staplero" /></Link>
-                <nav className="pn-nav" aria-label={t("panel.area")}>
-                    {tabs.map(x => <Link key={x.id} to={href(x.id)} aria-current={tab === x.id ? "page" : undefined}>{x.label}</Link>)}
-                </nav>
-                <span className="pn-sp" />
-                <div className="pn-lang" role="group" aria-label={p("language")}>
-                    {(Object.keys(LANG_NAMES) as Lang[]).map(l => <button key={l} type="button" title={LANG_NAMES[l]} aria-pressed={l === lang} onClick={() => setLanguage(l as Language)}>{l.toUpperCase()}</button>)}
-                </div>
-                <div className="pn-me" ref={menuRef}>
-                    <button type="button" className="pn-avatar" aria-haspopup="menu" aria-expanded={menu} aria-label={user.name} onClick={() => setMenu(m => !m)}>{initials}</button>
-                    {menu && (
-                        <div className="pn-menu" role="menu">
-                            <div className="who"><b>{user.name}</b>{user.email && <span>{user.email}</span>}</div>
-                            {user.isAdmin && <Link to="/admin" role="menuitem">{t("panel.adminPanel")}</Link>}
-                            <Link to={href("profil")} role="menuitem" onClick={() => setMenu(false)}>{p("profile")}</Link>
-                            <Link to="/" role="menuitem">{t("panel.website")}</Link>
-                            <button type="button" role="menuitem" onClick={() => { clearUserSession(); nav("/login"); }}>{t("panel.logout")}</button>
-                        </div>
-                    )}
-                </div>
-            </header>
-
-            <main className="pn-page">
-                {tab === "home" && <>
-                    <div className="pn-hello">
-                        <p className="d">{new Date().toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long" })}</p>
-                        <h1>{fill(t("panel.hello"), { name: firstName })}</h1>
-                        <p>{subtitle}</p>
+            {main && (
+                <div className="blatt b-weiter">
+                    <div>
+                        <h2>{tx(main.title, lang)}</h2>
+                        <p className="k-hilfe">{p("topicsOf", { a: main.lessonsDone, b: main.lessonCount })}{main.expiresAt ? ` · ${p("until", { d: fmtDate(main.expiresAt, L) })}` : ""}</p>
+                        {balken(coursePct(main))}
                     </div>
+                    <Link className="knopf knopf-signal" to={lessonHref(main)}>{p(main.lessonsDone || main.lastStep ? "resume" : "start")}</Link>
+                </div>
+            )}
 
-                    {main && (
-                        <section className="pn-card pn-resume" aria-label={p("resume")}>
-                            <div className="vis"><img src={main.coverUrl || COVER} alt="" /></div>
-                            <div className="body">
-                                <span className="pn-lt">{p("resumeLt", { c: tx(main.title, lang) })}</span>
-                                <h2>{tx(main.title, lang)}</h2>
-                                <p className="pn-muted">{p("topicsOf", { a: main.lessonsDone, b: main.lessonCount })}{main.expiresAt ? ` · ${p("until", { d: fmtDate(main.expiresAt, language as Language) })}` : ""}</p>
-                                <div className="row"><div className="pn-bar"><i style={{ width: `${Math.max(2, coursePct(main))}%` }} /></div><span className="pn-muted">{coursePct(main)} %</span></div>
-                                <div><Link className="pn-btn p" to={lessonHref(main)}>{p(main.lessonsDone || main.lastStep ? "resume" : "start")}<Icon d={ICONS.next} /></Link></div>
-                            </div>
-                        </section>
-                    )}
+            <div className={`blatt b-weg${practicalCert ? " kb-weg-fertig" : ""}`}>
+                <div className="b-titelzeile"><h2>{p("road")}</h2><span className="k-hilfe">{p("stepOf", { a: roadIndex })}</span></div>
+                <ol className="b-schritte">
+                    {schritt(1, theoryDone, p("rTheory"),
+                        main ? `${p("topicsOf", { a: main.lessonsDone, b: main.lessonCount })}` : p("noCourses"),
+                        main ? <Link to={`/lernen/${main.id}`}>{p("toCourse")}</Link> : <Link to="/schulungen">{t("panel.browse")}</Link>)}
+                    {schritt(2, !!theoryCert, p("rExam"), theoryCert?.score !== undefined ? p("score", { s: theoryCert.score }) : p("rExamTxt"),
+                        main && !theoryCert ? <Link to={`/lernen/${main.id}/tests`}>{p("toTests")}</Link> : undefined)}
+                    {schritt(3, !!practicalCert, p("rPractice"),
+                        practicalCert ? `${fmtDate(practicalCert.trainingDate, L)}${practicalCert.trainingLocation ? ` · ${practicalCert.trainingLocation.split("–")[0].trim()}` : ""}`
+                            : nextBooking ? `${fmtDate(nextBooking.start, L, { weekday: "short", day: "numeric", month: "long" })} · ${nextBooking.city}` : p("rNoDate"),
+                        nextBooking ? <Link to={href("kurse")}>{t("panel.toBooking")}</Link> : !practicalCert ? <Link to="/schulungen">{p("bookDate")}</Link> : undefined)}
+                    {schritt(4, !!practicalCert, p("rLicence"), practicalCert ? p("rIssued", { d: fmtDate(practicalCert.issuedAt, L) }) : p("rLicTxt"),
+                        <Link to={href("zert")}>{p("certs")}</Link>)}
+                </ol>
+            </div>
 
-                    <section className="pn-card" aria-label={p("road")}>
-                        <div className="pn-hd"><h3>{p("road")}</h3><span className="pn-muted">{p("stepOf", { a: roadIndex })}</span></div>
-                        <ol className="pn-road">
-                            {roadStep(theoryDone ? "done" : "cur", p("rTheory"),
-                                main ? `${coursePct(main)} %${main.expiresAt ? ` · ${p("until", { d: fmtDate(main.expiresAt, language as Language) })}` : ""}` : p("noCourses"),
-                                main ? <Link to={`/lernen/${main.id}`}>{p("toCourse")}</Link> : <Link to="/schulungen">{t("panel.browse")}</Link>)}
-                            {roadStep(theoryCert ? "done" : theoryDone ? "cur" : "", p("rExam"), theoryCert?.score !== undefined ? p("score", { s: theoryCert.score }) : p("rExamTxt"),
-                                main && !theoryCert ? <Link to={`/lernen/${main.id}/tests`}>{p("toTests")}</Link> : undefined)}
-                            {roadStep(practicalCert ? "done" : nextBooking && theoryDone ? "cur" : "", p("rPractice"),
-                                practicalCert ? `${fmtDate(practicalCert.trainingDate, language as Language)}${practicalCert.trainingLocation ? ` · ${practicalCert.trainingLocation.split("–")[0].trim()}` : ""}`
-                                    : nextBooking ? `${fmtDate(nextBooking.start, language as Language, { weekday: "short", day: "numeric", month: "long" })} · ${nextBooking.city}` : p("rNoDate"),
-                                nextBooking ? <a href={routeUrl(nextBooking.address)} target="_blank" rel="noopener noreferrer">{t("panel.route")}</a> : !practicalCert ? <Link to="/schulungen">{p("bookDate")}</Link> : undefined)}
-                            {roadStep(practicalCert ? "done" : "", p("rLicence"), practicalCert ? p("rIssued", { d: fmtDate(practicalCert.issuedAt, language as Language) }) : p("rLicTxt"),
-                                <Link to={href("zert")}>{p("certs")}</Link>)}
-                        </ol>
-                    </section>
-
-                    <div className="pn-two">
-                        <section className="pn-card">
-                            <div className="pn-hd"><h3>{p("myCourses")}</h3><Link to={href("kurse")}>{p("all")}</Link></div>
-                            {courses.map(c => <CourseRow key={c.id} c={c} />)}
-                            {banks.map(c => <BankRow key={c.id} c={c} />)}
-                            {legacy.map(c => <LegacyRow key={c._id} c={c} />)}
-                            {bookings.slice(0, 2).map(b => <BookingRow key={b.orderNumber} b={b} />)}
-                            {!courses.length && !banks.length && !legacy.length && !bookings.length && <div className="pn-empty"><b>{t("panel.noCoursesTitle")}</b><Link className="pn-btn o s" to="/schulungen">{t("panel.browse")}</Link></div>}
-                        </section>
-                        <section className="pn-card">
-                            <div className="pn-hd"><h3>{p("orders")}</h3><Link to={href("best")}>{p("all")}</Link></div>
-                            {orders.slice(0, 3).map((o: any) => (
-                                <Link key={o._id} className="pn-row" to={href("best")}>
-                                    <div className="t"><b>{orderTitle(o)}</b><span className="s">{o.orderNumber} · {fmtDate(o.createdAt, language as Language)}</span></div>
-                                    <div className="r"><b style={{ fontSize: 14 }}>{fmtMoney(o.totalAmount, language as Language)}</b><span className={`pn-pill ${statusPill(o.status)}`}>{t(`panel.status_${o.status}`)}</span></div>
-                                </Link>
+            <div className="b-zwei">
+                <div className="blatt">
+                    <div className="b-titelzeile"><h2>{p("myCourses")}</h2><Link to={href("kurse")}>{p("all")}</Link></div>
+                    {produkte.length || bookings.length ? (
+                        <ul className="b-liste">
+                            {produkte.map(x => (
+                                <li key={x.key}><Link to={x.to}><strong>{x.title}</strong><span>{x.sub}</span></Link><em data-stand={progressStand(x.pct, x.started)}>{progressText(x.pct, x.started)}</em></li>
                             ))}
-                            {!orders.length && <div className="pn-empty"><b>{t("panel.noOrdersTitle")}</b></div>}
-                            {orders.length > 0 && <div className="pn-ft">{p("invoicesHint")}</div>}
-                        </section>
-                    </div>
-                </>}
-
-                {tab === "kurse" && <>
-                    <div className="pn-hello"><h1>{p("myCourses")}</h1></div>
-                    {(courses.length > 0 || legacy.length > 0) && <h2 className="pn-sec">{p("secCourses")}</h2>}
-                    {courses.map(c => (
-                        <section key={c.id} className="pn-card pn-course">
-                            <div className="vis"><img src={c.coverUrl || COVER} alt="" /></div>
-                            <div className="body">
-                                <h3>{tx(c.title, lang)}</h3>
-                                {access(c)}
-                                <p className="pn-muted">{p("topicsOf", { a: c.lessonsDone, b: c.lessonCount })}</p>
-                                <div className="pn-bar" style={{ maxWidth: 360 }}><i style={{ width: `${Math.max(2, coursePct(c))}%` }} /></div>
-                                <div className="pn-acts">
-                                    <Link className="pn-btn p" to={lessonHref(c)}>{p(c.lessonsDone || c.lastStep ? "resume" : "start")}</Link>
-                                    <Link className="pn-btn o" to={`/lernen/${c.id}`}>{p("overviewC")}</Link>
-                                </div>
-                            </div>
-                        </section>
-                    ))}
-                    {legacy.map(c => (
-                        <section key={c._id} className="pn-card pn-course">
-                            <div className="vis"><img src={c.thumbnailUrl || COVER} alt="" /></div>
-                            <div className="body">
-                                <h3>{c.title}</h3>
-                                <p className="pn-muted">{p("topicsOf", { a: c.completedTopics, b: c.totalTopics })}{c.expiresAt ? ` · ${p("until", { d: fmtDate(c.expiresAt, language as Language) })}` : ""}</p>
-                                <div className="pn-bar" style={{ maxWidth: 360 }}><i style={{ width: `${Math.max(2, c.progressPercent)}%` }} /></div>
-                                <div className="pn-acts"><Link className="pn-btn p" to={`/course/${c._id}`}>{p(c.completedTopics ? "resume" : "start")}</Link></div>
-                            </div>
-                        </section>
-                    ))}
-                    {banks.length > 0 && <h2 className="pn-sec">{p("secTests")}</h2>}
-                    {banks.map(c => (
-                        <section key={c.id} className="pn-card pn-course">
-                            <div className="vis pn-vis-test"><Icon d={ICONS.test} /></div>
-                            <div className="body">
-                                <h3>{tx(c.title, lang)}</h3>
-                                {access(c)}
-                                <p className="pn-muted">{c.lastTest ? p("lastTest", { p: Math.round(c.lastTest.right / c.lastTest.n * 100), v: p(c.lastTest.passed ? "tPassed" : "tFailed") }) : p("noTest")} · {p("questionsOf", { a: c.lessonsDone, b: c.lessonCount })}</p>
-                                <div className="pn-acts">
-                                    <Link className="pn-btn p" to={bankHref(c)}>{p("startTest")}</Link>
-                                </div>
-                            </div>
-                        </section>
-                    ))}
-                    {bookings.length > 0 && <h2 className="pn-sec">{p("secDates")}</h2>}
-                    {bookings.map(b => (
-                        <section key={b.orderNumber} className="pn-card pn-ticket">
-                            <div className="when">
-                                <div className="pn-date"><b>{b.start.getDate()}</b><span>{b.start.toLocaleDateString(lang, { month: "short" })}</span></div>
-                                <div style={{ flex: 1, minWidth: 0 }}>
-                                    <h3 style={{ fontSize: 16 }}>{p("practicalDay")} · {b.city}</h3>
-                                    <p className="pn-muted">{fmtDate(b.start, language as Language, { weekday: "long", day: "numeric", month: "long" })} · {b.address}</p>
-                                    <p className="pn-muted">{fill(t("panel.participants"), { n: b.participants.length })}: {b.participants.join(", ")}</p>
-                                </div>
-                                <span className={`pn-pill ${b.finished ? "ok" : "draft"}`}>{p(b.finished ? "finished" : "booked")}</span>
-                            </div>
-                            {!b.finished && <div className="pn-acts">
-                                <a className="pn-btn o s" href={calendarUrl(b.start, b.address, b.orderNumber)} target="_blank" rel="noopener noreferrer">{t("panel.addCalendar")}</a>
-                                <a className="pn-btn o s" href={routeUrl(b.address)} target="_blank" rel="noopener noreferrer">{t("panel.route")}</a>
-                            </div>}
-                        </section>
-                    ))}
-                    {expired.length > 0 && <h2 className="pn-sec">{p("secExpired")}</h2>}
-                    {expired.map(c => (
-                        <section key={c.id} className="pn-card pn-course pn-expired">
-                            <div className="vis">{c.kind === "bank" ? <Icon d={ICONS.test} /> : <img src={c.coverUrl || COVER} alt="" />}</div>
-                            <div className="body">
-                                <h3>{tx(c.title, lang)}</h3>
-                                {access(c)}
-                                <div className="pn-acts"><Link className="pn-btn o" to="/schulungen">{p("buyAgain")}</Link></div>
-                            </div>
-                        </section>
-                    ))}
-                    {!courses.length && !banks.length && !legacy.length && !bookings.length && !expired.length && <section className="pn-card pn-empty"><b>{t("panel.noCoursesTitle")}</b><p className="pn-muted">{t("panel.noCoursesText")}</p><Link className="pn-btn p" to="/schulungen">{t("panel.browse")}</Link></section>}
-                </>}
-
-                {tab === "zert" && <>
-                    <div className="pn-hello"><h1>{p("certs")}</h1></div>
-                    {certs.map(c => <CertCard key={c._id} cert={c} p={p} language={language as Language} />)}
-                    {!practicalCert && (
-                        <PendingCert holder={user.name} booking={nextBooking} p={p} />
+                            {bookings.slice(0, 2).map(b => (
+                                <li key={b.orderNumber}><Link to={href("kurse")}><strong>{p("practicalDay")} · {b.city}</strong><span>{fmtDate(b.start, L, { weekday: "short", day: "numeric", month: "long" })}</span></Link><em data-stand={b.finished ? "fertig" : "gebucht"}>{p(b.finished ? "finished" : "booked")}</em></li>
+                            ))}
+                        </ul>
+                    ) : (
+                        <div className="b-leer"><strong>{t("panel.noCoursesTitle")}</strong><Link className="knopf knopf-dunkel" to="/schulungen">{t("panel.browse")}</Link></div>
                     )}
-                </>}
+                </div>
+                <div className="blatt">
+                    <div className="b-titelzeile"><h2>{p("orders")}</h2><Link to={href("best")}>{p("all")}</Link></div>
+                    {orders.length ? (
+                        <ul className="b-liste">
+                            {orders.slice(0, 3).map((o: any) => (
+                                <li key={o._id}><Link to={href("best")}><strong>{orderTitle(o)}</strong><span>{o.orderNumber} · {fmtMoney(o.totalAmount, L)}</span></Link><em data-stand={orderStand(o.status)}>{t(`panel.status_${o.status}`)}</em></li>
+                            ))}
+                        </ul>
+                    ) : <div className="b-leer"><strong>{t("panel.noOrdersTitle")}</strong></div>}
+                </div>
+            </div>
+        </section>
+    );
 
-                {tab === "best" && <>
-                    <div className="pn-hello"><h1>{p("orders")}</h1><p>{t("panel.ordersSub")}</p></div>
-                    <section className="pn-card">{orders.length ? <Orders /> : <div className="pn-empty"><b>{t("panel.noOrdersTitle")}</b><p className="pn-muted">{t("panel.noOrdersText")}</p></div>}</section>
-                    {seatOrders.map((o: any) => <OrderSeats key={o._id} orderId={o._id} title={orderTitle(o)} orderNumber={o.orderNumber} onToast={showToast} />)}
-                </>}
+    /* ───────── Kurse und Termine ───────── */
+    const produkt = (key: string, title: string, info: string, pct: number | null, knoepfe: React.ReactNode, cls = "") => (
+        <div key={key} className={`blatt b-produkt ${cls}`}>
+            <div><h3>{title}</h3><p className="k-hilfe">{info}</p>{pct !== null && balken(pct)}</div>
+            <div className="b-knoepfe">{knoepfe}</div>
+        </div>
+    );
+    const kurse = (
+        <section aria-labelledby="t-kurse">
+            <div className="b-kopf"><h1 id="t-kurse">{p("myCourses")}</h1><p className="konto-lead">{t("panel.coursesSub")}</p></div>
+            {(courses.length > 0 || legacy.length > 0) && <h2 className="b-gruppe">{p("secCourses")}</h2>}
+            {courses.map(c => produkt(c.id, tx(c.title, lang), `${p("topicsOf", { a: c.lessonsDone, b: c.lessonCount })} · ${access(c)}`, coursePct(c), <>
+                <Link className="knopf knopf-signal" to={lessonHref(c)}>{p(c.lessonsDone || c.lastStep ? "resume" : "start")}</Link>
+                <Link className="knopf knopf-rand" to={`/lernen/${c.id}`}>{p("overviewC")}</Link>
+            </>))}
+            {legacy.map(c => produkt(c._id, c.title, `${p("topicsOf", { a: c.completedTopics, b: c.totalTopics })}${c.expiresAt ? ` · ${p("until", { d: fmtDate(c.expiresAt, L) })}` : ""}`, c.progressPercent,
+                <Link className="knopf knopf-signal" to={`/course/${c._id}`}>{p(c.completedTopics ? "resume" : "start")}</Link>))}
+            {banks.length > 0 && <h2 className="b-gruppe">{p("secTests")}</h2>}
+            {banks.map(c => produkt(c.id, tx(c.title, lang),
+                `${c.lastTest ? p("lastTest", { p: Math.round(c.lastTest.right / c.lastTest.n * 100), v: p(c.lastTest.passed ? "tPassed" : "tFailed") }) : p("noTest")} · ${p("questionsOf", { a: c.lessonsDone, b: c.lessonCount })} · ${access(c)}`, null,
+                <Link className="knopf knopf-signal" to={bankHref(c)}>{p("startTest")}</Link>))}
+            {bookings.length > 0 && <h2 className="b-gruppe">{p("secDates")}</h2>}
+            {bookings.map(b => (
+                <div key={b.orderNumber} className="blatt b-termin">
+                    <div className="b-tag" aria-hidden="true"><b>{b.start.getDate()}</b><span>{fmtDate(b.start, L, { month: "short" }).replace(".", "")}</span></div>
+                    <div>
+                        <h3>{p("practicalDay")} · {b.city}</h3>
+                        <p>{fmtDate(b.start, L, { weekday: "long", day: "numeric", month: "long", year: "numeric" })} · {b.address}</p>
+                        {b.participants.length > 0 && <p className="k-hilfe">{fill(t("panel.participants"), { n: b.participants.length })}: {b.participants.join(", ")}</p>}
+                    </div>
+                    <em data-stand={b.finished ? "fertig" : "gebucht"}>{p(b.finished ? "finished" : "booked")}</em>
+                    {!b.finished && <div className="b-knoepfe">
+                        <a className="knopf knopf-dunkel" href={calendarUrl(b.start, b.address, b.orderNumber)} target="_blank" rel="noopener noreferrer">{t("panel.addCalendar")}</a>
+                        <a className="knopf knopf-rand" href={routeUrl(b.address)} target="_blank" rel="noopener noreferrer">{t("panel.route")}</a>
+                    </div>}
+                </div>
+            ))}
+            {expired.length > 0 && <h2 className="b-gruppe">{p("secExpired")}</h2>}
+            {expired.map(c => produkt(c.id, tx(c.title, lang), access(c), null, <Link className="knopf knopf-rand" to="/schulungen">{p("buyAgain")}</Link>, "kb-abgelaufen"))}
+            {!courses.length && !banks.length && !legacy.length && !bookings.length && !expired.length && (
+                <div className="blatt b-leer"><strong>{t("panel.noCoursesTitle")}</strong><p>{t("panel.noCoursesText")}</p><Link className="knopf knopf-signal" to="/schulungen">{t("panel.browse")}</Link></div>
+            )}
+        </section>
+    );
 
-                {tab === "profil" && <>
-                    <div className="pn-hello"><h1>{p("profile")}</h1><p>{t("panel.profileSub")}</p></div>
-                    <section className="pn-card">
-                        <div className="pn-hd"><h3>{p("account")}</h3></div>
-                        <dl className="pn-dl">
-                            <div><dt>{t("panel.name")}</dt><dd>{user.name}</dd></div>
-                            {user.email && <div><dt>{t("panel.email")}</dt><dd>{user.email}</dd></div>}
-                            <div><dt>{p("language")}</dt><dd>{LANG_NAMES[lang] ?? "Deutsch"}</dd></div>
-                        </dl>
-                        <div className="pn-acts" style={{ padding: "0 20px 20px" }}>
-                            {!(user as any).companyAccess && <Link className="pn-btn o" to="/forgot-password">{t("panel.changePassword")}</Link>}
-                            <button type="button" className="pn-btn o" onClick={() => { clearUserSession(); nav("/login"); }}>{t("panel.logout")}</button>
-                            {user.isAdmin && <Link className="pn-btn p" to="/admin">{t("panel.adminPanel")}</Link>}
-                        </div>
-                    </section>
-                </>}
-            </main>
+    /* ───────── Zertifikate ───────── */
+    const zertifikate = (
+        <section aria-labelledby="t-zert">
+            <div className="b-kopf"><h1 id="t-zert">{p("certs")}</h1><p className="konto-lead">{t("panel.certsSub")}</p></div>
+            {certs.map(c => <CertCard key={c._id} cert={c} p={p} language={L} />)}
+            {!practicalCert && <PendingCert holder={user.name} booking={nextBooking} p={p} />}
+        </section>
+    );
 
-            <nav className="pn-tabbar" aria-label={t("panel.area")}>
-                {tabs.map(x => <Link key={x.id} to={href(x.id)} aria-current={tab === x.id ? "page" : undefined}><Icon d={ICONS[x.id]} /><span>{x.label.replace(/^Meine |^My |^Moje |^Мої /, "")}</span></Link>)}
+    /* ───────── Bestellungen ───────── */
+    const bestellungen = (
+        <section aria-labelledby="t-best">
+            <div className="b-kopf"><h1 id="t-best">{p("orders")}</h1><p className="konto-lead">{p("invoiceMail")}</p></div>
+            {orders.length ? orders.map((o: any) => (
+                <div key={o._id} className="blatt b-bestellung">
+                    <dl>
+                        <div><dt>{p("order")}</dt><dd><strong>{o.orderNumber}</strong><span>{fmtDate(o.createdAt, L)}</span></dd></div>
+                        <div><dt>{p("product")}</dt><dd><span className="kb-produkt">{orderTitle(o)}</span>{o.practicalCourseDetails && <span>{fill(t("panel.participants"), { n: (o.buyerParticipates === false ? 0 : 1) + (o.practicalCourseDetails.additionalParticipants?.length || 0) })} · {o.practicalCourseDetails.locationName}</span>}</dd></div>
+                        <div><dt>{p("status")}</dt><dd><em data-stand={orderStand(o.status)}>{t(`panel.status_${o.status}`)}</em></dd></div>
+                        <div><dt>{p("amount")}</dt><dd><strong>{fmtMoney(o.totalAmount, L)}</strong></dd></div>
+                    </dl>
+                    {o.invoicePdfUrl && <a className="knopf knopf-rand" href={o.invoicePdfUrl} target="_blank" rel="noopener noreferrer">{p("invoice")}</a>}
+                </div>
+            )) : <div className="blatt b-leer"><strong>{t("panel.noOrdersTitle")}</strong><p>{t("panel.noOrdersText")}</p></div>}
+            {seatOrders.map((o: any) => <OrderSeats key={o._id} orderId={o._id} title={orderTitle(o)} orderNumber={o.orderNumber} onToast={showToast} />)}
+        </section>
+    );
+
+    /* ───────── Profil ───────── */
+    const profil = (
+        <section aria-labelledby="t-profil">
+            <div className="b-kopf"><h1 id="t-profil">{p("profile")}</h1><p className="konto-lead">{t("panel.profileSub")}</p></div>
+            <div className="blatt b-profil">
+                <h2>{p("account")}</h2>
+                <dl className="ku-daten">
+                    <div><dt>{t("panel.name")}</dt><dd>{user.name}</dd></div>
+                    {user.email && <div><dt>{t("panel.email")}</dt><dd className="kb-mail">{user.email}</dd></div>}
+                    <div><dt>{p("language")}</dt><dd><span className="ku-fl"><i className={`fl fl-${lang}`} aria-hidden="true" /><span lang={lang}>{ENDONYM[lang] ?? "Deutsch"}</span></span></dd></div>
+                </dl>
+                <div className="b-knoepfe">
+                    {!(user as any).companyAccess && <Link className="knopf knopf-rand" to="/forgot-password">{t("panel.changePassword")}</Link>}
+                    <button type="button" className="knopf knopf-dunkel" onClick={() => { clearUserSession(); nav("/login"); }}>{t("panel.logout")}</button>
+                    {user.isAdmin && <Link className="knopf knopf-rand" to="/admin">{t("panel.adminPanel")}</Link>}
+                </div>
+                <p className="k-hilfe"><Link to="/">{t("panel.website")}</Link></p>
+            </div>
+        </section>
+    );
+
+    return seite(
+        <main id="inhalt" className="kasse2 konto bereich">
+            <nav className="b-tabs" aria-label={t("panel.area")}>
+                {tabs.map(x => <Link key={x.id} to={href(x.id)} aria-current={tab === x.id ? "page" : undefined}>{x.label}</Link>)}
             </nav>
+            {tab === "home" && uebersicht}
+            {tab === "kurse" && kurse}
+            {tab === "zert" && zertifikate}
+            {tab === "best" && bestellungen}
+            {tab === "profil" && profil}
+        </main>,
+        user.name,
+    );
+}
+
+/** Staplerschein jeszcze niewystawiony: szara karta i co trzeba zrobić. */
+function PendingCert({ holder, booking, p }: { holder: string; booking?: Booking; p: PFn }) {
+    const { language } = useLanguage();
+    return (
+        <div className="blatt b-schein">
+            <WalletCard holder={holder} />
+            <div>
+                <h2>{p("certPract")} <em data-stand="offen">{p("pending")}</em></h2>
+                <p className="k-hilfe">{p("eyePract")}</p>
+                <p>{p("pendingTxt")}</p>
+                {booking
+                    ? <p>{p("practicalDay")}: <strong>{fmtDate(booking.start, language as Language, { weekday: "long", day: "numeric", month: "long" })} · {booking.city}</strong></p>
+                    : <div className="b-knoepfe"><Link className="knopf knopf-signal" to="/schulungen">{p("bookDate")}</Link></div>}
+            </div>
         </div>
     );
 }
 
-/** Staplerschein jeszcze niewystawiony: podgląd karty i co trzeba zrobić. */
-function PendingCert({ holder, booking, p }: { holder: string; booking?: Booking; p: PFn }) {
-    const { language } = useLanguage();
-    return (
-        <section className="pn-card pn-cred pending">
-            <div className="pn-pv"><WalletCard holder={holder} pendingDate={booking?.start} pendingCity={booking?.city} /></div>
-            <div className="body">
-                <p className="pn-eye">{p("eyePract")}</p>
-                <h3>{p("certPract")}<span className="pn-pill draft">{p("pending")}</span></h3>
-                <p className="pn-muted">{p("pendingTxt")}</p>
-                {booking
-                    ? <p className="pn-verify">{CAL}<span>{p("practicalDay")}: <b>{fmtDate(booking.start, language as Language, { weekday: "long", day: "numeric", month: "long" })} · {booking.city}</b></span></p>
-                    : <div className="pn-acts"><Link className="pn-btn p" to="/schulungen">{p("bookDate")}</Link></div>}
-            </div>
-        </section>
-    );
-}
-
-/** Certyfikat: jasna karta, PDF + Apple/Google Wallet (te same endpointy co dotąd). */
+/** Certyfikat: karta (Staplerschein jak dowód, teoria jako mała karta), dane, PDF + Apple/Google Wallet (te same endpointy co dotąd). */
 type PFn = (k: keyof typeof P, v?: Record<string, string | number>) => string;
 function CertCard({ cert, p, language }: { cert: PanelCertificate; p: PFn; language: Language }) {
     const { t } = useLanguage();
@@ -515,31 +440,30 @@ function CertCard({ cert, p, language }: { cert: PanelCertificate; p: PFn; langu
     const [copied, setCopied] = useState(false);
     const copy = () => navigator.clipboard?.writeText(cert.verificationCode).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {});
     const place = cert.trainingLocation?.split("–")[0].trim();
+    const url = verifyUrl(cert.verificationCode);
     return (
-        <section className="pn-card pn-cred">
-            <div className="pn-pv"><WalletCard cert={cert} holder={cert.userName} /></div>
-            <div className="body">
-                <p className="pn-eye">{practical ? p("eyePract") : p("eyeTheory")}</p>
-                <h3>{p(practical ? "certPract" : "certTheory")}<span className="pn-pill ok">{CHECK}{p("valid")}</span></h3>
-                <dl className="pn-facts">
+        <div className="blatt b-schein">
+            <WalletCard cert={cert} holder={cert.userName} />
+            <div>
+                <h2>{p(practical ? "certPract" : "certTheory")} <em data-stand="fertig">{p("valid")}</em></h2>
+                <p className="k-hilfe">{practical ? p("eyePract") : p("eyeTheory")}</p>
+                <dl className="ku-daten">
                     <div><dt>{p("holder")}</dt><dd>{cert.userName}</dd></div>
                     <div><dt>{p("issuedOn")}</dt><dd>{fmtDate(cert.issuedAt, language)}</dd></div>
                     {practical
                         ? <div><dt>{p("place")}</dt><dd>{place || "STAPLERO"}</dd></div>
-                        : <div><dt>{p("result")}</dt><dd>{cert.score !== undefined ? p("score", { s: cert.score }) : "—"}</dd></div>}
-                    <div><dt>{p("certNo")}</dt><dd className="mono">{cert.verificationCode}
-                        <button type="button" className="pn-copy" onClick={copy} aria-label={p("copy")}>{copied ? CHECK : COPY}<span>{copied ? p("copied") : p("copy")}</span></button></dd></div>
+                        : cert.score !== undefined && <div><dt>{p("result")}</dt><dd>{p("score", { s: cert.score })}</dd></div>}
+                    <div><dt>{p("certNo")}</dt><dd><span className="b-code">{cert.verificationCode}</span>
+                        <button type="button" className="d-textknopf" onClick={copy} aria-live="polite">{copied ? p("copied") : p("copy")}</button></dd></div>
                 </dl>
-                {!practical && <p className="pn-note">{INFO}{p("theoryNote")}</p>}
-                <p className="pn-verify">{SHIELD}<span>{p("verifyTxt")} <a href={verifyUrl(cert.verificationCode)} target="_blank" rel="noopener noreferrer">{verifyUrl(cert.verificationCode).replace(/^https?:\/\//, "")}</a></span></p>
-                <div className="pn-cacts">
-                    <button type="button" className="pn-wbtn pdf" disabled={!!busy} onClick={pdf}>{DOWNLOAD}{t("panel.downloadPdf")}</button>
-                    <div className="w">
-                        <button type="button" className="pn-wbtn" disabled={!!busy} onClick={() => wallet("apple")}>{APPLE}{p("apple")}</button>
-                        <button type="button" className="pn-wbtn" disabled={!!busy} onClick={() => wallet("google")}>{GOOGLE}{p("google")}</button>
-                    </div>
+                {!practical && <p className="kb-hinweis">{p("theoryNote")}</p>}
+                <p className="k-hilfe">{p("verifyTxt")} <a href={url} target="_blank" rel="noopener noreferrer">{url.replace(/^https?:\/\//, "")}</a></p>
+                <div className="b-knoepfe">
+                    <button type="button" className="knopf knopf-signal" disabled={!!busy} onClick={pdf}>{t("panel.downloadPdf")}</button>
+                    <button type="button" className="knopf knopf-rand" disabled={!!busy} onClick={() => wallet("apple")}>{p("apple")}</button>
+                    <button type="button" className="knopf knopf-rand" disabled={!!busy} onClick={() => wallet("google")}>{p("google")}</button>
                 </div>
             </div>
-        </section>
+        </div>
     );
 }

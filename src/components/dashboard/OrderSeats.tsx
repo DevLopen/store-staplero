@@ -66,7 +66,8 @@ const ERR: Record<string, SK> = {
     INVALID_EMAIL: "errEmail", DUPLICATE_EMAIL: "errDup", NAME_REQUIRED: "errName", NAME_TOO_LONG: "errName",
     RATE_LIMITED: "errRate", SEAT_EXPIRED: "errExpired", SEAT_CLAIMED: "errClaimed", MAIL_FAILED: "errMail",
 };
-const PILL: Record<SeatStatus, string> = { open: "draft", invited: "warn", claimed: "ok", expired: "bad" };
+// stan miejsca: słowo i kolor (makieta: offen pomarańczowy, eingeladen szary, aktiviert zielony)
+const STAND: Record<SeatStatus, string> = { open: "offen", invited: "gebucht", claimed: "fertig", expired: "gebucht" };
 
 export default function OrderSeats({ orderId, title, orderNumber, onToast }: {
     orderId: string; title: string; orderNumber: string; onToast: (msg: string, error?: boolean) => void;
@@ -144,7 +145,7 @@ export default function OrderSeats({ orderId, title, orderNumber, onToast }: {
         onToast(email && (updated.status === "invited" && (email !== seat.email || seat.status === "open")) ? s("sent", { e: email }) : s("saved"));
     };
 
-    if (failed) return <section className="pn-card"><div className="pn-hd"><h3>{s("title")} · {title}</h3></div><p className="pn-muted" style={{ padding: 16 }}>{s("loadErr")}</p></section>;
+    if (failed) return <div className="blatt b-plaetze"><h2>{s("title")} · {title}</h2><p className="k-fehler" role="alert">{s("loadErr")}</p></div>;
     if (!seats) return null;
     if (!seats.length) return null;
 
@@ -154,17 +155,15 @@ export default function OrderSeats({ orderId, title, orderNumber, onToast }: {
         : online ? s("hint", { d: fmtDate(online, lang) }) : course ? s("hintPract", { d: fmtDate(course, lang) }) : "";
     const free = seats.filter((x) => x.status === "open").length;
 
+    // Wygląd makiety konto.html (lista „Plätze”): numer miejsca, osoba, stan słowem i kolorem, akcje jako przyciski tekstowe
     return (
-        <section className="pn-card pn-seats" aria-label={`${s("title")} · ${orderNumber}`}>
-            <div className="pn-hd">
-                <div style={{ minWidth: 0 }}>
-                    <h3>{s("title")} · {title}</h3>
-                    <span className="pn-muted" style={{ fontSize: 12.5 }}>{orderNumber}</span>
-                </div>
-                {free > 0 && <span className="pn-pill draft">{free}× {s("open")}</span>}
+        <section className="blatt b-plaetze" aria-label={`${s("title")} · ${orderNumber}`}>
+            <div className="b-titelzeile">
+                <h2>{s("title")} · {title}</h2>
+                <span className="k-hilfe">{free > 0 ? `${free}× ${s("open")} · ` : ""}{orderNumber}</span>
             </div>
-            {hint && <p className="pn-seats-hint">{hint}</p>}
-            <ul className="pn-seat-list">
+            {hint && <p className="k-hilfe">{hint}</p>}
+            <ul className="pl-liste">
                 {seats.map((seat) => {
                     const name = [seat.firstName, seat.lastName].filter(Boolean).join(" ");
                     const editing = edit === seat.id;
@@ -172,62 +171,60 @@ export default function OrderSeats({ orderId, title, orderNumber, onToast }: {
                         : seat.courseEndsAt ? s("courseOn", { d: fmtDate(seat.courseEndsAt, lang) }) : "";
                     const claimedNote = s("claimedNote").split(/\[(.+?)\]/).map((part, i) =>
                         i % 2 ? <a key={i} href={`mailto:${part}`}>{part}</a> : part);
+                    const zeile = [seat.email || s("noEmail"), until, seat.status === "invited" && seat.invitedAt ? s("invitedOn", { d: fmtDate(seat.invitedAt, lang) }) : ""].filter(Boolean).join(" · ");
+                    const akt = seat.status === "open" ? (
+                        <button type="button" className="d-textknopf" onClick={() => startEdit(seat)}>{s("addEmail")}</button>
+                    ) : seat.status === "invited" ? (<>
+                        <button type="button" className="d-textknopf" disabled={busy === seat.id || seat.sendsLeft <= 0}
+                            title={s("sendsLeft", { n: seat.sendsLeft })}
+                            onClick={async () => { if (await call(seat, "/resend", "POST")) onToast(s("sent", { e: seat.email || "" })); }}>{s("resend")}</button>
+                        <button type="button" className="d-textknopf" onClick={() => startEdit(seat)}>{s("changeEmail")}</button>
+                        <button type="button" className="d-textknopf" onClick={() => { setEdit(null); setConfirm(seat.id); }}>{s("withdraw")}</button>
+                    </>) : null;
                     return (
-                        <li key={seat.id} className={`pn-seat ${seat.status}`}>
-                            <div className="pn-seat-top">
-                                <b>{s("seatN", { n: seat.seatIndex + 1 })}</b>
-                                <span className={`pn-pill ${PILL[seat.status]}`}>{s(seat.status)}</span>
-                            </div>
-                            <div className="pn-seat-who">
-                                <span className="n">{seat.isBuyer ? `${name || s("you")} (${s("you")})` : name || (seat.status === "open" || seat.status === "expired" ? s("noName") : "")}</span>
-                                <span className="e">{seat.email || s("noEmail")}</span>
-                                <span className="m">{[until, seat.status === "invited" && seat.invitedAt ? s("invitedOn", { d: fmtDate(seat.invitedAt, lang) }) : ""].filter(Boolean).join(" · ")}</span>
-                            </div>
+                        <li key={seat.id}>
+                            <span className="k-hilfe">{s("seatN", { n: seat.seatIndex + 1 })}</span>
+                            <span className="pl-wer">
+                                <strong>{seat.isBuyer ? `${name || s("you")} (${s("you")})` : name || (seat.status === "open" || seat.status === "expired" ? s("noName") : "")}</strong>
+                                <span>{zeile}</span>
+                            </span>
+                            <em data-stand={STAND[seat.status]}>{s(seat.status)}</em>
+                            {akt && !editing && confirm !== seat.id && <span className="pl-akt">{akt}</span>}
 
                             {editing ? (
-                                <form className="pn-seat-form" onSubmit={(e) => { e.preventDefault(); save(seat); }} noValidate>
-                                    {seat.kind === "practical" && (
-                                        <div className="row2">
-                                            <label className="pn-field"><span>{s("firstName")}</span>
+                                <form className="pl-form" onSubmit={(e) => { e.preventDefault(); save(seat); }} noValidate>
+                                    <div className="k-felder d-felder">
+                                        {seat.kind === "practical" && <>
+                                            <label>{s("firstName")}
                                                 <input autoComplete="off" value={form.firstName} maxLength={50} onChange={(e) => setForm({ ...form, firstName: e.target.value })} /></label>
-                                            <label className="pn-field"><span>{s("lastName")}</span>
+                                            <label>{s("lastName")}
                                                 <input autoComplete="off" value={form.lastName} maxLength={50} onChange={(e) => setForm({ ...form, lastName: e.target.value })} /></label>
-                                        </div>
-                                    )}
-                                    <label className="pn-field"><span>{s("email")}</span>
-                                        <input type="email" inputMode="email" autoCapitalize="none" spellCheck={false} autoComplete="off" value={form.email}
-                                            aria-invalid={!!formErr || undefined} onChange={(e) => { setForm({ ...form, email: e.target.value }); setFormErr(null); }} /></label>
-                                    {seat.status === "invited" && <p className="pn-note">{s("changeNote")}</p>}
-                                    {formErr && <p className="pn-seat-err" role="alert">{formErr}</p>}
-                                    <div className="pn-acts">
-                                        <button type="submit" className="pn-btn p" disabled={busy === seat.id}>{seat.status === "open" && form.email.trim() ? s("send") : seat.status === "invited" && form.email.trim().toLowerCase() !== (seat.email || "") ? s("send") : s("save")}</button>
-                                        <button type="button" className="pn-btn o" onClick={() => { setEdit(null); setFormErr(null); }}>{s("cancel")}</button>
+                                        </>}
+                                        <label className="d-voll">{s("email")}
+                                            <input type="email" inputMode="email" autoCapitalize="none" spellCheck={false} autoComplete="off" value={form.email}
+                                                aria-invalid={!!formErr || undefined} onChange={(e) => { setForm({ ...form, email: e.target.value }); setFormErr(null); }} /></label>
+                                    </div>
+                                    {seat.status === "invited" && <p className="k-hilfe">{s("changeNote")}</p>}
+                                    {formErr && <p className="k-feldfehler" role="alert">{formErr}</p>}
+                                    <div className="b-knoepfe">
+                                        <button type="submit" className="knopf knopf-dunkel" disabled={busy === seat.id}>{seat.status === "open" && form.email.trim() ? s("send") : seat.status === "invited" && form.email.trim().toLowerCase() !== (seat.email || "") ? s("send") : s("save")}</button>
+                                        <button type="button" className="d-textknopf" onClick={() => { setEdit(null); setFormErr(null); }}>{s("cancel")}</button>
                                     </div>
                                 </form>
                             ) : confirm === seat.id ? (
-                                <div className="pn-seat-form">
-                                    <p className="pn-note">{s("withdrawQ")}</p>
-                                    <div className="pn-acts">
-                                        <button type="button" className="pn-btn p" disabled={busy === seat.id}
+                                <div className="pl-form">
+                                    <p>{s("withdrawQ")}</p>
+                                    <div className="b-knoepfe">
+                                        <button type="button" className="knopf knopf-dunkel" disabled={busy === seat.id}
                                             onClick={async () => { if (await call(seat, "/withdraw", "POST")) { setConfirm(null); onToast(s("withdrawn")); } }}>{s("withdrawYes")}</button>
-                                        <button type="button" className="pn-btn o" onClick={() => setConfirm(null)}>{s("cancel")}</button>
+                                        <button type="button" className="d-textknopf" onClick={() => setConfirm(null)}>{s("cancel")}</button>
                                     </div>
                                 </div>
-                            ) : seat.status === "open" ? (
-                                <div className="pn-acts"><button type="button" className="pn-btn p" onClick={() => startEdit(seat)}>{s("addEmail")}</button></div>
-                            ) : seat.status === "invited" ? (
-                                <div className="pn-acts">
-                                    <button type="button" className="pn-btn o" disabled={busy === seat.id || seat.sendsLeft <= 0}
-                                        title={s("sendsLeft", { n: seat.sendsLeft })}
-                                        onClick={async () => { if (await call(seat, "/resend", "POST")) onToast(s("sent", { e: seat.email || "" })); }}>{s("resend")}</button>
-                                    <button type="button" className="pn-btn o" onClick={() => startEdit(seat)}>{s("changeEmail")}</button>
-                                    <button type="button" className="pn-btn o" onClick={() => { setEdit(null); setConfirm(seat.id); }}>{s("withdraw")}</button>
-                                </div>
                             ) : seat.status === "claimed" ? (
-                                !seat.isBuyer && <p className="pn-note"><span>{claimedNote}</span></p>
-                            ) : (
-                                <p className="pn-note">{s("expiredNote")}</p>
-                            )}
+                                !seat.isBuyer && <p className="k-hilfe pl-form">{claimedNote}</p>
+                            ) : seat.status === "expired" ? (
+                                <p className="k-hilfe pl-form">{s("expiredNote")}</p>
+                            ) : null}
                         </li>
                     );
                 })}

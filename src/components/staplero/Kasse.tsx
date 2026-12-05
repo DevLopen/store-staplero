@@ -19,18 +19,30 @@ const TEL_ANZEIGE = "+49 160 92490070";
  * język strony, telefon), treść strony i krótka stopka z linkami prawnymi. Bez menu i bez dolnej belki,
  * żeby nic nie odciągało od zakupu albo logowania.
  */
-export const KasseSeite = ({ art, children }: { art: "kasse" | "konto"; children: React.ReactNode }) => {
+export const KasseSeite = ({ art, children, klasse = "", wo, rechts, sprachwahl = true }: {
+  art: "kasse" | "konto";
+  children: React.ReactNode;
+  /** etap 4: dodatkowe klasy strony z makiety (np. „bereich-seite konto-bereich”) */
+  klasse?: string;
+  /** etap 4: nazwa obszaru obok logo („Kundenbereich”, „Firmenbereich”, „Echtheitsprüfung”) */
+  wo?: string;
+  /** etap 4: element z prawej zamiast telefonu (np. imię w koncie); null: nic */
+  rechts?: React.ReactNode;
+  /** etap 4: wybór języka strony (bez niego np. w panelu firmy, który ma język firmy) */
+  sprachwahl?: boolean;
+}) => {
   const { language, setLanguage, t } = useLanguage();
   const [swOffen, setSwOffen] = useState(false);
   const l = (o: Record<string, string>) => o[language] ?? o.de;
 
   return (
-    <div className={`stp kasse-seite${art === "konto" ? " konto-seite" : ""}`}>
+    <div className={`stp kasse-seite${art === "konto" ? " konto-seite" : ""}${klasse ? ` ${klasse}` : ""}`}>
       <a className="sprung" href="#inhalt">{l(KOPF.sprung)}</a>
       <header className="kasse-kopf">
         <Link className="logo" to="/" aria-label={l(KOPF.startseite)}>
           <img src={logo} alt="Staplero" width={122} height={44} />
         </Link>
+        {wo !== undefined && <span className="bereich-wo">{wo}</span>}
         {art === "kasse" ? (
           <p className="kasse-sicher">
             <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>
@@ -40,11 +52,13 @@ export const KasseSeite = ({ art, children }: { art: "kasse" | "konto"; children
           <span className="kk-luecke" />
         )}
         {/* Język strony: w kasie od niego zależy język e-maili po zakupie (jak na produkcji). Język kursu się nie zmienia. */}
-        <Sprachwahl ort="kopf" sprache={language} offen={swOffen} setOffen={setSwOffen} onWahl={setLanguage} />
-        <a className="kasse-tel" href={`tel:${TEL}`} aria-label={l(KOPF.anrufenAria)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3h3l1.5 4.2-2 1.6a12 12 0 0 0 6.1 6.1l1.6-2 4.2 1.5v3A2.6 2.6 0 0 1 18.4 20 15.4 15.4 0 0 1 4 5.6A2.6 2.6 0 0 1 6.6 3Z" /></svg>
-          <span>{TEL_ANZEIGE}</span>
-        </a>
+        {sprachwahl && <Sprachwahl ort="kopf" sprache={language} offen={swOffen} setOffen={setSwOffen} onWahl={setLanguage} />}
+        {rechts !== undefined ? rechts : (
+          <a className="kasse-tel" href={`tel:${TEL}`} aria-label={l(KOPF.anrufenAria)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3h3l1.5 4.2-2 1.6a12 12 0 0 0 6.1 6.1l1.6-2 4.2 1.5v3A2.6 2.6 0 0 1 18.4 20 15.4 15.4 0 0 1 4 5.6A2.6 2.6 0 0 1 6.6 3Z" /></svg>
+            <span>{TEL_ANZEIGE}</span>
+          </a>
+        )}
       </header>
 
       {children}
