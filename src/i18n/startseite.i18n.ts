@@ -177,10 +177,10 @@ export const ABLAUF = {
     "У день практики інструктор стоїть разом із вами біля навантажувача. У відео він пояснює, чому навантажувач із навісним обладнанням може піднімати менше, ніж без нього."
   ),
   filmInhalt: d(
-    "Er zeigt dazu die Tragfähigkeitstabelle am Stapler. Solche Fragen klären Sie direkt am Fahrzeug, in kleinen Gruppen.",
-    "He shows the load capacity chart on the forklift. You clarify questions like this right at the vehicle, in small groups.",
-    "Pokazuje przy tym tabelę udźwigu na wózku. Takie pytania wyjaśniasz bezpośrednio przy maszynie, w małej grupie.",
-    "Він показує таблицю вантажопідйомності на навантажувачі. Такі питання ви з’ясовуєте прямо біля машини, у невеликій групі."
+    "Er zeigt dazu die Tragfähigkeitstabelle am Stapler. Solche Fragen klären Sie direkt am Fahrzeug.",
+    "He shows the load capacity chart on the forklift. You clarify questions like this right at the vehicle.",
+    "Pokazuje przy tym tabelę udźwigu na wózku. Takie pytania wyjaśniasz bezpośrednio przy maszynie.",
+    "Він показує таблицю вантажопідйомності на навантажувачі. Такі питання ви з’ясовуєте прямо біля машини."
   ),
   fotoAlt: d(
     "Praxistag in der Schulungshalle: Der Ausbilder erklärt zwei Teilnehmenden die Stapler, im Bild ein Schubmaststapler und ein Frontgabelstapler",
