@@ -114,3 +114,45 @@ html:has(.stp-start) .cookie-banner,html:has(.stp-start) .cookie-banner button{f
   .stp .pf-foto figcaption{max-width:38%}
   .stp .pf-buehne .film{position:relative;right:auto;top:auto;justify-self:end;width:min(58%,calc(60svh*9/16));margin-top:-72px;margin-right:8px}
 }
+
+/* ── Etap 2: oznaczenie „Inkl. Online-Theoriekurs, 14 Tage Zugang” jako odcinek taśmy (jak belka i przyciski) ── */
+.stp .online-band{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:12px;max-width:100%;margin:0;padding:8px 22px 8px 18px;color:#fff;line-height:1.2;text-align:left}
+.stp .online-band::before{content:"";position:absolute;inset:0;z-index:-1;transform:skewX(var(--schraeg));background:var(--tinte);box-shadow:0 0 0 2px #fff,0 8px 18px -8px rgba(29,33,37,.55)}
+.stp .online-band svg{flex:none;width:24px;height:24px;fill:none;stroke:var(--signal);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stp .online-band .ob-text{display:grid;gap:1px}
+.stp .online-band strong{font-weight:700;font-size:.98rem}
+.stp .online-band .ob-text span{font-size:.86rem;color:#D5DADE}
+.stp .dunkel .online-band::before{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+.stp .kurs-text .kurs-online{margin-top:12px;margin-left:6px}
+@media (max-width:860px){.stp .kurs-text .kurs-online{margin-top:10px}}
+
+/* ── Etap 2: karta kursu i lista na danych z API ── */
+.stp .kauf-titel{font:800 calc(1.6rem*(var(--ks) + .06))/1.1 var(--kopf);letter-spacing:var(--kl);margin:4px 0 10px}
+.stp .kauf-termine{display:grid;gap:14px}
+.stp .kauf-mehr{justify-self:start;margin-top:4px;padding:0;border:0;background:none;cursor:pointer;font:inherit;font-weight:600}
+.stp .chip .sw-fl{margin-right:6px;vertical-align:-2px}
+.stp .karte-online{margin:16px 0 4px 6px}
+.stp .kl-kurs>.kl-online{grid-column:2/-1;grid-row:2;justify-self:start;margin:4px 0 2px 6px}
+@media (min-width:861px){.stp .kl-kurs>.knopf{grid-column:-2;grid-row:1}}
+.stp .kl-kurs.kl-aus{opacity:.55}
+.stp .k-beschreibung{display:grid;grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr);gap:clamp(24px,4vw,64px);align-items:start}
+.stp .k-beschreibung .k-text{padding:clamp(20px,2.6vw,36px);max-width:52rem;color:var(--text-2)}
+.stp .k-beschreibung .k-text h2,.stp .k-beschreibung .k-text h3{color:var(--text);font-family:var(--kopf);font-weight:800;font-size:calc(1.5rem*(var(--ks) + .06));margin:22px 0 8px;line-height:1.1}
+.stp .k-beschreibung .k-text strong{color:var(--text)}
+.stp .k-beschreibung .k-text p{margin:0 0 12px}
+.stp .k-beschreibung .k-text ul{list-style:disc;padding-left:1.2em;margin:0 0 12px}
+.stp .kauf-leiste{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px var(--gx) calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);box-shadow:0 -1px 0 rgba(29,33,37,.12),0 -12px 30px -16px rgba(29,33,37,.4)}
+.stp .kauf-leiste .kl-summe{font:800 calc(1.5rem*(var(--ks) + .06))/1 var(--kopf)}
+.stp .kauf-leiste .kl-info{font-size:.86rem;color:var(--text-2);margin-top:3px}
+.stp .kauf-leiste .knopf{min-height:48px}
+@media (min-width:861px){.stp .kauf-leiste{display:none}}
+@media (max-width:860px){
+  .stp .kauf-knopf{display:none}
+  .stp .k-beschreibung{grid-template-columns:minmax(0,1fr)}
+  .stp .k-beschreibung h2,.stp .k-beschreibung .k-text{margin-left:12px}
+}
+@media (max-width:860px){
+  .stp .karte-online{order:3;margin:12px 0 2px 6px}
+  .stp .kl-kurs>.kl-online{grid-column:1/-1;order:1;justify-self:center}
+  .stp .kl-kurs .knopf{order:2}
+}

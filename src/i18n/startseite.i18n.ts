@@ -315,3 +315,22 @@ export const KONTAKT = {
   nachricht: d("Nachricht", "Message", "Wiadomość", "Повідомлення"),
   pflicht: d("Bitte füllen Sie Name, E-Mail und Nachricht aus.", "Please fill in name, email and message.", "Wypełnij imię i nazwisko, e-mail i wiadomość.", "Заповніть ім’я, ел. пошту та повідомлення."),
 };
+
+// ─── Etap 2: kursy (lista /schulungen i karty kursów) ───
+export const KURSSEITE = {
+  // Oznaczenie kursów z dostępem online (fakty z produkcji: products.onlineBeforeShort, onlineBeforeDays)
+  onlineT: d("Inkl. Online-Theoriekurs", "Incl. online theory course", "W cenie kurs teorii online", "Включно з онлайн-курсом теорії"),
+  onlineTage: d("{n} Tage Zugang direkt nach der Buchung", "{n} days of access right after booking", "{n} dni dostępu zaraz po rezerwacji", "{n} днів доступу одразу після бронювання"),
+  onlineOhneTage: d("Zugang direkt nach der Buchung", "Access right after booking", "Dostęp zaraz po rezerwacji", "Доступ одразу після бронювання"),
+  dauer: d("Dauer", "Duration", "Czas trwania", "Тривалість"),
+  tag: d("{n} Tag", "{n} day", "{n} dzień", "{n} день"),
+  tage: d("{n} Tage", "{n} days", "{n} dni", "{n} дні"),
+  sprachen: d("Sprachen", "Languages", "Języki", "Мови"),
+  keinTermin: d("In dieser Sprache ist gerade kein Termin eingetragen.", "There is currently no date in this language.", "W tym języku nie ma teraz terminu.", "Цією мовою зараз немає дати."),
+  frei: d("{frei}, {ort}", "{frei}, {ort}", "{frei}, {ort}", "{frei}, {ort}"),
+  details: d("Kurs ansehen", "View course", "Zobacz kurs", "Переглянути курс"),
+  alleFragen: d("Alle Fragen ansehen", "See all questions", "Zobacz wszystkie pytania", "Переглянути всі запитання"),
+  summeLeer: d("Wählen Sie oben einen Termin.", "Choose a date above.", "Wybierz termin powyżej.", "Оберіть дату вище."),
+  weniger: d("Ein Teilnehmer weniger", "One participant less", "Jeden uczestnik mniej", "На одного учасника менше"),
+  mehr: d("Ein Teilnehmer mehr", "One participant more", "Jeden uczestnik więcej", "На одного учасника більше"),
+};

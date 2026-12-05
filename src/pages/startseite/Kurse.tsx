@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { KURSE, KOPF, fill } from "@/i18n/startseite.i18n";
 import { getProducts } from "@/api/product.api";
 import { Product, currentPrice, grossOf, localize } from "@/types/product.types";
+import OnlineBand from "@/components/staplero/OnlineBand";
 import { Wp } from "./Hero";
 import { WischHinweis } from "./Sektionen";
 
@@ -68,6 +69,7 @@ const Kurse = ({ onGeladen }: { onGeladen?: () => void }) => {
               <div className="kurs-text">
                 <h3><Link to={ziel} className="kurs-titel">{titel}</Link></h3>
                 <p>{klar(localize(p.shortDescription, language))}</p>
+                <OnlineBand product={p} className="kurs-online" />
               </div>
               {p.type === "online"
                 ? <p className="kurs-termin"><span>{t("products.onlineAnytime")}</span></p>
