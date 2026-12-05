@@ -33,6 +33,15 @@
   <!-- Krój nowej belki i strony głównej (Sofia Sans, lokalnie, SIL OFL) -->
   <link rel="preload" href="/fonts/staplero/SofiaSansCondensed-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/staplero/SofiaSans-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <!-- Lista i karty kursów: nazwy języków kursu (Українська, Русский) stoją w pierwszym ekranie.
+       Krój z cyrylicą wczytany od razu, żeby wiersze nie zmieniały wysokości po jego doładowaniu (CLS). -->
+  <script>
+    if (location.pathname.indexOf('/schulungen') === 0) {
+      var kf = document.createElement('link');
+      kf.rel = 'preload'; kf.as = 'font'; kf.type = 'font/woff2'; kf.crossOrigin = 'anonymous'; kf.href = '/fonts/staplero/SofiaSans-cyrillic.woff2';
+      document.head.appendChild(kf);
+    }
+  </script>
 
   <title>STAPLERO | Staplerschein in 48h - DGUV zertifizierte Ausbildung</title>
   <meta name="description" content="Erhalten Sie Ihren Staplerschein in nur 48h bei STAPLERO. DGUV Vorschrift 68 konforme Ausbildung, Theorie online oder vor Ort. Inhouse-Schulungen für Unternehmen." />
