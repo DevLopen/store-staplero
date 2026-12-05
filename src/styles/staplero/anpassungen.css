@@ -164,3 +164,32 @@ html.hero-sichtbar .chat-knopf{opacity:0;pointer-events:none;transform:scale(.8)
 /* Brak przesunięć po wczytaniu danych (CLS): miejsce na listę kursów i proporcje zdjęcia kursu */
 .stp .kl-liste[aria-busy="true"]{min-height:max(70vh,620px)}
 .stp .karte-bild .k-foto{aspect-ratio:4/3;object-fit:cover}
+
+/* ── Poprawka 5.12: pytania z testu zwarte (właściciel: sekcja za duża). Komputer: nagłówek w jednym rzędzie,
+   cztery pytania obok siebie na jednym arkuszu, bez ukrywania treści. Telefon: krótszy nagłówek i pasmo do przesuwania. ── */
+@media (min-width:861px){
+  .stp .test{grid-template-columns:minmax(0,1fr);row-gap:clamp(20px,2.4vw,32px);padding-block:clamp(44px,4.2vw,64px)!important}
+  .stp .test-kopf{position:static;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(24px,4vw,72px);align-items:end}
+  .stp .test-kopf h2{grid-row:1/4;font-size:calc(clamp(2.3rem,3.7vw,3.7rem)*var(--ks));max-width:14em}
+  .stp .test-kopf .gross{margin-top:0;font-size:1.02rem}
+  .stp .test-kopf .reihe{margin-top:14px}
+  .stp .test-kopf .klein{margin-top:6px}
+  .stp .fragen-bogen{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:clamp(18px,1.8vw,26px) 0}
+  .stp .frage,.stp .frage:nth-child(-n+2){padding:0 clamp(14px,1.4vw,22px);border-top:0;border-left:1px solid rgba(29,33,37,.12)}
+  .stp .frage:first-child{border-left:0}
+  .stp .f-text{font-size:calc(1.08rem*(var(--ks) + .26))}
+  .stp .antworten{margin-top:8px}
+  .stp .antworten li{padding:5px 0 5px 24px;font-size:.88rem;line-height:1.35}
+  .stp .antworten li::before{width:12px;height:12px;top:.62em}
+  .stp .frage summary{min-height:44px;font-size:.92rem}
+}
+@media (max-width:860px){
+  .stp .test{padding-block:32px 28px!important;gap:14px}
+  .stp .test-kopf .gross{margin-top:8px;font-size:.95rem}
+  .stp .test-kopf .reihe{margin-top:12px}
+  .stp .test-kopf .klein{margin-top:6px;font-size:.86rem}
+  .stp .frage,.stp .frage:nth-child(-n+2){padding:12px 14px 4px}
+  .stp .f-text{font-size:calc(1.06rem*(var(--ks) + .26))}
+  .stp .antworten{margin-top:6px}
+  .stp .antworten li{padding:4px 0 4px 26px;font-size:.88rem}
+}
