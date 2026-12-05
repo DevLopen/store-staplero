@@ -176,6 +176,19 @@ export const ABLAUF = {
     "W dniu praktyki instruktor stoi z Tobą przy wózku. Na filmie tłumaczy, dlaczego wózek z osprzętem może unieść mniej niż bez niego.",
     "У день практики інструктор стоїть разом із вами біля навантажувача. У відео він пояснює, чому навантажувач із навісним обладнанням може піднімати менше, ніж без нього."
   ),
+  filmInhalt: d(
+    "Er zeigt dazu die Tragfähigkeitstabelle am Stapler. Solche Fragen klären Sie direkt am Fahrzeug, in kleinen Gruppen.",
+    "He shows the load capacity chart on the forklift. You clarify questions like this right at the vehicle, in small groups.",
+    "Pokazuje przy tym tabelę udźwigu na wózku. Takie pytania wyjaśniasz bezpośrednio przy maszynie, w małej grupie.",
+    "Він показує таблицю вантажопідйомності на навантажувачі. Такі питання ви з’ясовуєте прямо біля машини, у невеликій групі."
+  ),
+  fotoAlt: d(
+    "Praxistag in der Schulungshalle: Der Ausbilder erklärt zwei Teilnehmenden die Stapler, im Bild ein Schubmaststapler und ein Frontgabelstapler",
+    "Practice day in the training hall: the instructor explains the forklifts to two participants, with a reach truck and a counterbalance forklift",
+    "Dzień praktyki w hali: instruktor objaśnia dwójce uczestników wózki, widać wózek wysokiego składowania i wózek czołowy",
+    "День практики в залі: інструктор пояснює двом учасникам навантажувачі, на фото річтрак і фронтальний навантажувач"
+  ),
+  fotoText: d("Praxistag in unserer Halle", "Practice day in our hall", "Dzień praktyki w naszej hali", "День практики в нашому залі"),
   filmAria: d(
     "Film aus der Schulungshalle: Der Ausbilder erklärt zwei Teilnehmenden am Gabelstapler die Tragfähigkeit mit Anbaugerät",
     "Video from the training hall: the instructor explains the load capacity with an attachment to two participants at the forklift",

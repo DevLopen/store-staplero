@@ -170,7 +170,15 @@ const Film = () => {
       <div className="pf-text">
         <h3>{tr(ABLAUF.filmT)}</h3>
         <p>{tr(ABLAUF.film)}</p>
+        <p>{tr(ABLAUF.filmInhalt)}</p>
       </div>
+      {/* Dwa plany: z tyłu zdjęcie z tego samego dnia praktyki (IMG_1269), z przodu film w pionie */}
+      <div className="pf-buehne">
+        <figure className="pf-foto duo">
+          <img src={`${B}echt-ausbilder-gruppe-1200.webp`} srcSet={`${B}echt-ausbilder-gruppe-640.webp 640w, ${B}echt-ausbilder-gruppe-1200.webp 1200w`}
+            sizes="(max-width: 860px) 92vw, 38vw" alt={tr(ABLAUF.fotoAlt)} width={1200} height={900} loading="lazy" decoding="async" />
+          <figcaption>{tr(ABLAUF.fotoText)}</figcaption>
+        </figure>
       <div className="film" ref={box}>
         <video ref={video} muted loop playsInline preload="none" poster={nah ? `${B}film-ausbilder-poster.webp` : undefined}
           width={480} height={854} aria-label={tr(ABLAUF.filmAria)}>
@@ -181,6 +189,7 @@ const Film = () => {
           <button className="film-spiel" type="button" onClick={spielen}>{laeuft ? tr(ABLAUF.anhalten) : tr(ABLAUF.abspielen)}</button>
           <button className="film-ton" type="button" aria-pressed={!stumm} onClick={ton}>{stumm ? tr(ABLAUF.tonAn) : tr(ABLAUF.tonAus)}</button>
         </div>
+      </div>
       </div>
     </div>
   );
