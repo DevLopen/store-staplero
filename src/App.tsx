@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -5,46 +6,46 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/context/AuthContext";
-
-// Importy stron
-import Index from "./pages/Index";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import CourseOverview from "./pages/CourseOverview";
-import QuizView from "./pages/QuizView";
-import FinalQuizView from "./pages/FinalQuizView";
-import TopicView from "./pages/TopicView";
-import TopicEditor from "./pages/TopicEditor";
-import Admin from "./pages/Admin";
-import PracticalCourse from "./pages/PracticalCourse";
-import FirmenschulungBerlin from "./pages/FirmenschulungBerlin";
-import StaplerQuiz from "./pages/StaplerQuiz";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import Products from "./pages/Products";
-import ProductDetail from "./pages/ProductDetail";
-import NotFound from "./pages/NotFound";
-import LessonPage from "./pages/learn/LessonPage";
-import TestsPage from "./pages/learn/TestsPage";
-import CoursePage from "./pages/learn/CoursePage";
-import Panel from "./pages/learn/Panel";
-import BankPage from "./pages/learn/BankPage";
-import AdminBank from "./pages/admin/AdminBank";
-import AdminCourses from "./pages/admin/AdminCourses";
-import Checkout from "./pages/Checkout";
-import CheckoutSuccess from "./pages/CheckoutSuccess";
-import Invitation from "./pages/Invitation";
-import FirmaPanel from "./pages/firma/FirmaPanel";
-import StartCode from "./pages/firma/StartCode";
-import CheckoutCancel from "./pages/CheckoutCancel";
 import ScrollToTop from "@/components/ScrollToTop";
 import ChatWidget from "./components/ChatWidget";
-import AGB from "./pages/AGB";
-import Impressum from "./pages/Impressum";
-import Datenschutz from "./pages/Datenschutz";
 import CookieBanner from "./components/CookieBanner";
-import VerifyCertificate from "./pages/VerifyCertificate";
 import { ConfirmProvider } from "./components/ConfirmDialog";
+
+// Importy stron: strona główna w głównym pliku, pozostałe ładowane dopiero przy wejściu na nie (mniej JS na pierwszym ekranie)
+import Index from "./pages/Index";
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const CourseOverview = lazy(() => import("./pages/CourseOverview"));
+const QuizView = lazy(() => import("./pages/QuizView"));
+const FinalQuizView = lazy(() => import("./pages/FinalQuizView"));
+const TopicView = lazy(() => import("./pages/TopicView"));
+const TopicEditor = lazy(() => import("./pages/TopicEditor"));
+const Admin = lazy(() => import("./pages/Admin"));
+const PracticalCourse = lazy(() => import("./pages/PracticalCourse"));
+const FirmenschulungBerlin = lazy(() => import("./pages/FirmenschulungBerlin"));
+const StaplerQuiz = lazy(() => import("./pages/StaplerQuiz"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Products = lazy(() => import("./pages/Products"));
+const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const LessonPage = lazy(() => import("./pages/learn/LessonPage"));
+const TestsPage = lazy(() => import("./pages/learn/TestsPage"));
+const CoursePage = lazy(() => import("./pages/learn/CoursePage"));
+const Panel = lazy(() => import("./pages/learn/Panel"));
+const BankPage = lazy(() => import("./pages/learn/BankPage"));
+const AdminBank = lazy(() => import("./pages/admin/AdminBank"));
+const AdminCourses = lazy(() => import("./pages/admin/AdminCourses"));
+const Checkout = lazy(() => import("./pages/Checkout"));
+const CheckoutSuccess = lazy(() => import("./pages/CheckoutSuccess"));
+const Invitation = lazy(() => import("./pages/Invitation"));
+const FirmaPanel = lazy(() => import("./pages/firma/FirmaPanel"));
+const StartCode = lazy(() => import("./pages/firma/StartCode"));
+const CheckoutCancel = lazy(() => import("./pages/CheckoutCancel"));
+const AGB = lazy(() => import("./pages/AGB"));
+const Impressum = lazy(() => import("./pages/Impressum"));
+const Datenschutz = lazy(() => import("./pages/Datenschutz"));
+const VerifyCertificate = lazy(() => import("./pages/VerifyCertificate"));
 
 function LegacyCourseRedirect() {
     const { slug } = useParams();
@@ -78,6 +79,7 @@ const AppContent = () => {
   return (
       <>
         <ScrollToTop />
+        <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
         <Routes>
           {/* --- FRONTEND --- */}
           <Route path="/" element={<Index />} />
@@ -131,6 +133,7 @@ const AppContent = () => {
           {/* --- 404 --- */}
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </Suspense>
         {!isPanelArea && <CookieBanner />}
         {/* Renderuj czat tylko jeśli NIE jesteśmy w panelu */}
         {!hideChat && <ChatWidget />}
