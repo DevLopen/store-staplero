@@ -47,3 +47,13 @@
   .stp .bereich-seite .kasse-kopf .sw-name{display:none}
   .stp .b-schein{justify-items:start}
 }
+
+/* /verify */
+.stp .kb-urteile{display:grid;gap:10px}
+.stp .kb-block{display:block}
+.stp .verify-bereich .v-urteil p{margin:0}
+.stp .v-angaben .ku-daten dd{overflow-wrap:anywhere}
+.stp .v-karte{display:grid;gap:10px;justify-items:start;align-content:start}
+.stp .v-zeile .knopf:disabled{opacity:.6}
+.stp .verify-bereich .v-inhalte summary{font:600 1rem/1.35 var(--lauf);text-transform:none;letter-spacing:0}
+.stp .verify-bereich .v-inhalte summary::after{display:none}
