@@ -118,11 +118,11 @@ const NotifyForm = ({ slug, locationId, locationCity }: NotifyFormProps) => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={t("products.notifyPlaceholder")}
-            className="pl-9"
+            className="pl-9 h-11"
             required
           />
         </div>
-        <Button type="submit" variant="outline" className="bg-background" disabled={isSubmitting}>
+        <Button type="submit" variant="outline" className="bg-background h-11" disabled={isSubmitting}>
           {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : t("products.notifyButton")}
         </Button>
       </form>
