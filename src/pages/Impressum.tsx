@@ -1,6 +1,8 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import "@/styles/staplero/makieta-kurs.css";
+import "@/styles/staplero/recht-uklad.css";
 
 const content = {
   de: {
@@ -274,32 +276,26 @@ const Impressum = () => {
   const lang = (language as keyof typeof content) in content ? (language as keyof typeof content) : "de";
   const c = content[lang];
 
+  // Nowy wygląd (etap 4): belka i stopka strony, tekst w jasnym arkuszu (makieta impressum.html). Treść bez zmian.
   return (
-      <div className="min-h-screen bg-background flex flex-col">
+      <div className="stp kursseite rechtseite">
         <Navbar />
-        <main className="flex-1 container mx-auto px-4 py-16 max-w-4xl">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-foreground mb-2">{c.title}</h1>
-            <p className="text-muted-foreground text-sm">{c.provider}</p>
-          </div>
-
-          <div className="space-y-8">
+        <main id="inhalt" className="strecke">
+          <section className="papier kr-seite">
+            <div className="kr-kopf">
+              <h1>{c.title}</h1>
+              <p>{c.provider}</p>
+            </div>
+            <div className="kr-text blatt">
             {c.sections.map((section, idx) => (
                 <section key={idx}>
-                  <h2 className="text-xl font-semibold text-foreground mb-3">{section.heading}</h2>
-                  <div className="text-muted-foreground leading-relaxed space-y-1">
+                  <h2>{section.heading}</h2>
+                  <div className="kr-absatz">
                     {section.lines.map((line, lineIdx) => {
                       if (line.startsWith("https://") && section.link) {
                         return (
                             <p key={lineIdx}>
-                              <a
-                                  href={section.link}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-primary hover:underline"
-                              >
-                                {line}
-                              </a>
+                              <a href={section.link} target="_blank" rel="noopener noreferrer">{line}</a>
                             </p>
                         );
                       }
@@ -308,7 +304,8 @@ const Impressum = () => {
                   </div>
                 </section>
             ))}
-          </div>
+            </div>
+          </section>
         </main>
         <Footer />
       </div>

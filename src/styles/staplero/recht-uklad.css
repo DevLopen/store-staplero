@@ -1,0 +1,14 @@
+/* Etap 4: strony prawne (Impressum, Datenschutz, AGB) w nowym wyglądzie. Plik pisany ręcznie, klasy kr-. Treść stron bez zmian. */
+.stp .kr-seite{padding-top:clamp(110px,14svh,150px)!important}
+.stp .kr-kopf{max-width:46rem;margin:0 auto}
+.stp .kr-kopf h1{font-size:calc(clamp(2.6rem,5vw,4.6rem)*var(--ks));line-height:1;hyphens:manual;overflow-wrap:normal}
+.stp .kr-kopf p{margin-top:12px;color:var(--text-2)}
+.stp .kr-text{display:grid;gap:28px;max-width:46rem;margin:clamp(20px,3vw,32px) auto 0;padding:clamp(20px,3vw,40px);border-radius:6px}
+.stp .kr-text h2{font-size:calc(1.45rem*var(--ks));line-height:1.15;margin-bottom:8px}
+.stp .kr-absatz{display:grid;gap:4px;color:var(--text);overflow-wrap:anywhere}
+.stp .kr-zeilen{display:block;white-space:pre-line}
+.stp .kr-absatz a{font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+@media (max-width:860px){
+  .stp .kr-seite{padding-top:84px!important}
+  .stp .kr-text{padding:18px 16px}
+}
