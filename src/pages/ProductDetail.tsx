@@ -8,7 +8,7 @@ import RichText, { renderInline } from "@/components/RichText";
 import Seo from "@/components/Seo";
 import OnlineBand from "@/components/staplero/OnlineBand";
 import { ENDONYM } from "@/components/staplero/sprache";
-import { FAQ, FRAGEN, KURSSEITE, fill } from "@/i18n/startseite.i18n";
+import { FAQ, FRAGEN, KOPF, KURSSEITE, fill } from "@/i18n/startseite.i18n";
 import { SITE_URL, kursJsonLd, kursSeo, kursUrl } from "@/seo/kurse.seo";
 import { BILD, geldFormat } from "@/pages/kurse/kursDaten";
 import "@/styles/staplero/makieta-kurs.css";
@@ -176,6 +176,39 @@ const LocationTab = ({ active, onClick, children }: { active: boolean; onClick: 
     {children}
   </button>
 );
+
+/**
+ * Pasek z ceną i przyciskiem na dole ekranu. Na telefonie, gdy jest widoczny, belka „Menü / Anrufen” chowa się
+ * (dwa paski naraz zasłaniały za dużo ekranu). Menu zostaje pod ręką: przycisk menu w pasku, a po przewinięciu
+ * w górę belka wraca. Klasy na <html>, wygląd w kurse-uklad.css.
+ */
+const KaufLeiste = ({ menue, children }: { menue: string; children: React.ReactNode }) => {
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.add("stp-kaufleiste");
+    let letzte = window.scrollY;
+    let anker = letzte;
+    const f = () => {
+      const y = window.scrollY;
+      if (y > letzte) { anker = y; html.classList.remove("stp-leiste-zeigen"); }
+      else if (anker - y > 48) html.classList.add("stp-leiste-zeigen");
+      letzte = y;
+    };
+    window.addEventListener("scroll", f, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", f);
+      html.classList.remove("stp-kaufleiste", "stp-leiste-zeigen");
+    };
+  }, []);
+  return (
+    <div className="kauf-leiste">
+      <button type="button" className="kl-menue" aria-label={menue} onClick={() => document.getElementById("menue-knopf")?.click()}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18" /></svg>
+      </button>
+      {children}
+    </div>
+  );
+};
 
 const ProductDetail = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -614,7 +647,7 @@ const ProductDetail = () => {
 
       {/* Cena i przycisk: pasek na dole, gdy przycisk w bloku zakupu zniknie z ekranu (telefon; komputer tylko przy niskim oknie, gdzie blok zakupu nie stoi w miejscu) */}
       {showStickyBar && (isOnline || bookableDates.length > 0) && (
-        <div className="kauf-leiste">
+        <KaufLeiste menue={tr(KOPF.menue)}>
           <div>
             <p className="kl-summe">{geld(selected || isOnline ? total : grossPrice)}</p>
             <p className="kl-info">
@@ -629,7 +662,7 @@ const ProductDetail = () => {
             onClick={isOnline ? handleOnlineCheckout : selected ? handlePracticalCheckout : scrollToDates}>
             {isOnline ? t("products.enroll") : selected ? t("practical.toPayment") : t("products.pickDateFirst")}
           </button>
-        </div>
+        </KaufLeiste>
       )}
       <Footer />
     </div>

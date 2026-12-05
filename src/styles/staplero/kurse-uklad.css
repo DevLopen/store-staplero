@@ -222,3 +222,22 @@
   .stp .kp-fragen .fragen-liste{margin:8px -6px 0;padding:2px 16px}
   .stp .kp-fragen details p{padding-right:8px}
 }
+
+/* ═════════ Telefon, karta kursu: jeden pasek na dole ═════════
+   Gdy widać pasek z ceną, belka „Menü / Anrufen” jest schowana. Wraca po przewinięciu w górę i gdy menu jest otwarte;
+   w pasku z ceną stoi przycisk menu. */
+.stp .kl-menue{display:none}
+@media (max-width:860px){
+  .stp .kauf-leiste{gap:10px;padding-left:10px}
+  .stp .kauf-leiste>div{flex:1 1 auto;min-width:0}
+  .stp .kauf-leiste .knopf{flex:none;padding:0 16px;white-space:nowrap}
+  .stp .kauf-leiste .kl-info{font-size:.8rem;line-height:1.2}
+  .stp .kl-menue{flex:none;display:grid;place-items:center;width:44px;height:48px;padding:0;border:0;border-radius:3px;background:none;color:var(--text);box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.3);cursor:pointer}
+  .stp .kl-menue svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  .stp .leiste{transition:transform .25s var(--kurve),visibility 0s}
+  html.stp-kaufleiste:not(.stp-leiste-zeigen):not([data-menue="offen"]) .stp .leiste{transform:translateY(calc(100% + 120px))!important;visibility:hidden;transition:transform .25s var(--kurve),visibility 0s .25s}
+  html.stp-kaufleiste:not(.stp-leiste-zeigen):not([data-menue="offen"]) .stp.stp-kopfbereich::after{display:none}
+  html.stp-kaufleiste:not(.stp-leiste-zeigen):not([data-menue="offen"]){--leiste-h:0px}
+  html.stp-kaufleiste.stp-mit-chat:not(.stp-leiste-zeigen):not([data-menue="offen"]) .stp .nach-oben{bottom:calc(12px + var(--cta-bar-h,0px) + env(safe-area-inset-bottom))}
+}
+@media (max-width:860px) and (prefers-reduced-motion:reduce){.stp .leiste{transition:none!important}}
