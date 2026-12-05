@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -7,12 +7,13 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/context/AuthContext";
 import ScrollToTop from "@/components/ScrollToTop";
-import ChatWidget from "./components/ChatWidget";
 import CookieBanner from "./components/CookieBanner";
 import { ConfirmProvider } from "./components/ConfirmDialog";
 
 // Importy stron: strona główna w głównym pliku, pozostałe ładowane dopiero przy wejściu na nie (mniej JS na pierwszym ekranie)
 import Index from "./pages/Index";
+// Czat (axios, scroll-area) ładuje się po wczytaniu strony, w czasie bezczynności przeglądarki
+const ChatWidget = lazy(() => import("./components/ChatWidget"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const CourseOverview = lazy(() => import("./pages/CourseOverview"));
@@ -62,8 +63,24 @@ const queryClient = new QueryClient({
  * Komponent pomocniczy, który ma dostęp do Routera.
  * Tutaj decydujemy, co pokazać (np. Chat).
  */
+/** true po zdarzeniu load i chwili bezczynności: wtedy dopiero ładuje się czat */
+const usePoLadowaniu = () => {
+  const [gotowe, setGotowe] = useState(false);
+  useEffect(() => {
+    let id = 0;
+    const start = () => {
+      const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+      id = w.requestIdleCallback ? w.requestIdleCallback(() => setGotowe(true), { timeout: 3000 }) : window.setTimeout(() => setGotowe(true), 1500);
+    };
+    if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true });
+    return () => { removeEventListener("load", start); window.clearTimeout(id); };
+  }, []);
+  return gotowe;
+};
+
 const AppContent = () => {
   const location = useLocation();
+  const chatGotowy = usePoLadowaniu();
 
   // Sprawdzamy, czy aktualna ścieżka powinna UKRYĆ czat.
   // Czat znika na: /admin, /dashboard, /course
@@ -136,7 +153,7 @@ const AppContent = () => {
         </Suspense>
         {!isPanelArea && <CookieBanner />}
         {/* Renderuj czat tylko jeśli NIE jesteśmy w panelu */}
-        {!hideChat && <ChatWidget />}
+        {!hideChat && chatGotowy && <Suspense fallback={null}><ChatWidget /></Suspense>}
       </>
   );
 };

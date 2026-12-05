@@ -383,6 +383,7 @@ const ChatWidget = () => {
                                 />
                                 <Button
                                     onClick={handleSend}
+                                    aria-label="Senden"
                                     disabled={!inputValue.trim() || isTyping || rateLimited}
                                     size="icon"
                                     className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground w-10 h-10 flex-shrink-0"

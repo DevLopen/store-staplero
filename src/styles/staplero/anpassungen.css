@@ -81,3 +81,7 @@ html.stp-mit-chat .stp .nach-oben{bottom:calc(24px + 56px + 16px)}
 .stp h1,.stp h2,.stp h3,.stp h4{text-transform:none}
 /* Czat: dopóki widać pierwszy ekran strony głównej, przycisk czatu nie zasłania przycisków i tabliczki faktów */
 html.hero-sichtbar .chat-knopf{opacity:0;pointer-events:none;transform:scale(.8)}
+/* Baner cookies na stronie głównej w kroju Sofia (wczytany od razu), żeby późniejsze doładowanie Inter go nie przesuwało */
+html:has(.stp-start) .cookie-banner,html:has(.stp-start) .cookie-banner button{font-family:"Sofia",system-ui,sans-serif}
+/* Telefon: wskazówka „Seitlich wischen” pod pasmem zdjęć dnia 2 (w makiecie dopisywana skryptem po paśmie) */
+@media (max-width:860px){.stp .tage .wisch-hinweis{order:2}}
