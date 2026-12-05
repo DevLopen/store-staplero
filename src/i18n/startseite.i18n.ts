@@ -156,10 +156,10 @@ export const ABLAUF = {
   wischen: d("Seitlich wischen", "Swipe sideways", "Przesuń w bok", "Гортайте вбік"),
   tag1T: d("Tag 1: Theorie und schriftliche Prüfung", "Day 1: Theory and written exam", "Dzień 1: teoria i egzamin pisemny", "День 1: теорія та письмовий іспит"),
   tag1: d(
-    "Rechtsgrundlagen, Unfallverhütung, Einsatzprüfung, Tragfähigkeit und Standsicherheit. Am Ende des ersten Ausbildungstages legen Sie die schriftliche Prüfung ab.",
-    "Legal basics, accident prevention, pre-use inspection, load capacity and stability. At the end of the first training day you take the written exam.",
-    "Podstawy prawne, zapobieganie wypadkom, kontrola przed użyciem, udźwig i stateczność. Na koniec pierwszego dnia szkolenia zdajesz egzamin pisemny.",
-    "Правові основи, запобігання нещасним випадкам, перевірка перед роботою, вантажопідйомність і стійкість. Наприкінці першого дня навчання ви складаєте письмовий іспит."
+    "Rechtsgrundlagen, Unfallverhütung, Einsatzprüfung, Tragfähigkeit und Standsicherheit. Mit Theorie vor Ort legen Sie die schriftliche Prüfung im Schulungsraum ab, mit Theorie online auch die Prüfung online.",
+    "Legal basics, accident prevention, pre-use inspection, load capacity and stability. With theory on site you take the written exam in the classroom, with theory online the exam is online too.",
+    "Podstawy prawne, zapobieganie wypadkom, kontrola przed użyciem, udźwig i stateczność. Przy teorii na miejscu egzamin pisemny zdajesz w sali, przy teorii online także egzamin jest online.",
+    "Правові основи, запобігання нещасним випадкам, перевірка перед роботою, вантажопідйомність і стійкість. Якщо теорія на місці, письмовий іспит ви складаєте в класі; якщо теорія онлайн, іспит теж онлайн."
   ),
   tag2T: d("Tag 2: Praxis und Fahrprüfung", "Day 2: Practice and driving test", "Dzień 2: praktyka i egzamin z jazdy", "День 2: практика та іспит з водіння"),
   tag2: d(
