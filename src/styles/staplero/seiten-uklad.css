@@ -1,0 +1,179 @@
+/* Układ stron /firmenschulung-berlin i /staplerschein-test w nowym wyglądzie (etap 2, 5.12.2026).
+   Plik pisany ręcznie, ładowany po makieta-kurs.css (tam są bazowe klasy .fa-* z makiety). Wszystko wewnątrz .stp. */
+
+/* ═════════ Firmenschulung ═════════ */
+.stp.firmenseite h2{font-size:calc(clamp(2.1rem,3.3vw,3.3rem)*var(--ks));line-height:1}
+.stp.firmenseite h3{font-size:calc(clamp(1.4rem,1.7vw,1.7rem)*(var(--ks) + .1))}
+.stp.firmenseite .strecke>section{padding-block:clamp(44px,5vw,76px)}
+
+/* Pierwszy ekran */
+.stp .fa-hero{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);padding-top:clamp(96px,12svh,124px)!important;padding-bottom:0!important;overflow:clip}
+.stp .fa-pfad{display:flex;align-items:center;gap:6px;min-height:36px;margin-bottom:6px;font-size:.92rem;color:var(--text-2)}
+.stp .fa-pfad a{display:inline-flex;align-items:center;min-height:36px;font-weight:600;text-decoration:none}
+.stp .fa-pfad a:hover{text-decoration:underline;text-underline-offset:4px}
+.stp .fa-pfad svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stp .fa-hero h1{font-size:calc(clamp(2.7rem,5vw,5.2rem)*var(--ks));max-width:9.5em}
+.stp .fa-hero .gross{max-width:35rem}
+.stp .fa-bild{aspect-ratio:4/3;max-height:min(52svh,470px);width:100%;justify-self:end}
+.stp .fakten.fa-beleg{margin-top:clamp(24px,3vw,40px)}
+.stp .fakten.fa-beleg li{padding:16px clamp(12px,1.6vw,24px) 16px 0}
+.stp .fakten.fa-beleg span{display:block;margin-top:2px;font-size:.9rem;line-height:1.35}
+@media (min-width:861px){.stp .fakten.fa-beleg span{color:#D5DADE}}
+
+/* Dwie drogi + „Auf einen Blick” */
+.stp .fa-wege{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,.72fr);gap:clamp(28px,4.4vw,72px);align-items:start}
+.stp .fa-wege-text .gross{margin-top:16px;color:var(--text)}
+.stp .fa-wege-text>p+p{margin-top:12px;color:var(--text-2);max-width:46rem}
+.stp .fa-wege .fa-zwei{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:clamp(22px,2.6vw,34px)}
+.stp .fa-blick{position:sticky;top:96px;display:grid;gap:14px;padding:clamp(18px,2vw,28px)}
+.stp .fa-daten{display:grid;gap:0;margin:0;font-size:.98rem}
+.stp .fa-daten div{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid rgba(29,33,37,.12)}
+.stp .fa-daten div:first-child{border-top:0;padding-top:0}
+.stp .fa-daten dt{font-weight:600}
+.stp .fa-daten dd{margin:0;color:var(--text-2)}
+.stp .fa-blick .knopf{justify-self:stretch}
+
+/* Szkolenia i czas trwania */
+.stp .fa-leistungen{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.stp .fa-leistungen .inh-vier li{padding:14px 0}
+.stp .fa-leistungen .inh-themen h2{font-size:calc(clamp(1.7rem,2.3vw,2.3rem)*var(--ks))}
+.stp .fa-dauer{margin-top:10px}
+.stp .fa-dauer li{display:grid;grid-template-columns:5.4rem minmax(0,1fr);gap:14px;align-items:baseline}
+.stp .fa-tage{font:800 calc(1.9rem*(var(--ks) + .1))/1 var(--kopf);letter-spacing:var(--kl);white-space:nowrap}
+.stp .fa-dauer h3{font-size:calc(1.3rem*(var(--ks) + .1))}
+
+/* Przebieg */
+.stp .fa-ablauf h2{max-width:none}
+.stp .fa-schritte{margin-top:clamp(20px,2.4vw,34px)}
+.stp .fa-schritte li::before{font-size:calc(2.2rem*var(--ks));margin-bottom:6px}
+
+/* Kto co zapewnia */
+.stp .fa-mit{gap:clamp(24px,3vw,40px)}
+.stp .fa-mit-kopf{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,80px);align-items:center}
+.stp .fa-mit .fa-kopf .gross{margin-top:14px;color:var(--text-2);font-size:clamp(1.04rem,1.2vw,1.18rem)}
+.stp .fa-fotos{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end}
+.stp .fa-foto-1{grid-column:1/8;grid-row:1;aspect-ratio:4/3;margin-bottom:9%}
+.stp .fa-foto-2{grid-column:6/13;grid-row:1;aspect-ratio:4/3;z-index:1;box-shadow:0 0 0 4px #F3F4F4,0 18px 40px -10px rgba(29,33,37,.4)}
+.stp .fa-drei article{padding-top:14px;border-top:3px solid var(--text)}
+.stp .fa-drei .punkte{margin-top:8px}
+.stp .fa-drei .punkte li{color:var(--text)}
+
+/* Języki, zasięg, korzyści */
+.stp .fa-sprache .gross{font-size:clamp(1.04rem,1.2vw,1.18rem)}
+.stp .fa-sprache{row-gap:clamp(22px,2.6vw,34px)}
+.stp .fa-sprache>div>p+p{margin-top:10px}
+.stp .fa-vorteile-block{grid-column:1/-1;padding-top:18px;border-top:3px solid var(--text)}
+.stp .fa-vorteile{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(20px,3vw,44px);margin-top:8px}
+.stp .fa-vorteile li{color:var(--text)}
+.stp .fa-vorteile li:nth-child(-n+3){border-top:0}
+.stp .fa-sprachen{margin-top:18px}
+.stp .fa-sprachen li{font-size:calc(1.5rem*(var(--ks) + .1));padding:10px 0}
+
+/* FAQ: pytania w dwóch kolumnach pod nagłówkiem */
+.stp .fa-fragen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px clamp(18px,2.4vw,36px);align-items:start}
+.stp .fa-fragen-kopf{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px}
+.stp .fa-fragen .fragen-liste{padding:2px clamp(16px,2vw,28px)}
+.stp .fa-fragen summary{min-height:60px}
+.stp .fa-fragen summary h3{font-size:calc(1.3rem*(var(--ks) + .1));line-height:1.14}
+.stp .fa-fragen details p{padding:0 28px 14px 0;max-width:none}
+.stp .fa-fragen details .punkte{margin:-6px 0 14px}
+.stp .fa-fragen details .punkte li:first-child{border-top:1px solid rgba(29,33,37,.1)}
+
+/* Zapytanie */
+.stp.firmenseite .kontakt{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(32px,6vw,96px)}
+.stp .fa-formular{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.stp .fa-formular .fa-breit{grid-column:1/-1}
+.stp .fa-formular select{width:100%;min-height:52px;padding:12px 14px;border:1px solid rgba(242,239,232,.34);border-radius:2px;background:var(--tinte);color:var(--hell);font:400 1rem/1.4 var(--lauf)}
+.stp .fa-formular ::placeholder{color:#AEB5BB;opacity:1}
+.stp .fa-formular .knopf{justify-self:stretch;min-height:56px;font-weight:700}
+.stp .fa-formular .klein{margin-top:0;color:var(--hell-2)}
+.stp .fa-formular .klein a{color:var(--hell);font-weight:600}
+
+@media (max-width:1100px){
+  .stp .fa-wege,.stp .fa-leistungen{grid-template-columns:minmax(0,1fr)}
+  .stp .fa-blick{position:static}
+}
+@media (max-width:860px){
+  .stp.firmenseite h2{font-size:calc(2rem*var(--ks))}
+  .stp.firmenseite .strecke>section{padding-block:34px}
+  .stp .fa-hero{padding-top:70px!important}
+  .stp .fa-hero h1{font-size:calc(min(2.7rem,11.4vw)*var(--ks))}
+  .stp .fa-pfad{margin-bottom:0}
+  .stp .fa-pfad a{min-height:44px}
+  .stp .fa-hero .hero-aktion{flex-wrap:wrap}
+  .stp .fa-hero .hero-aktion .knopf{flex:1 1 100%}
+  .stp .fa-leistungen .inh-vier{grid-template-columns:minmax(0,1fr)}
+  .stp .fa-bild{max-height:none;margin:16px calc(var(--gx)*-1) 0 12px;width:auto;justify-self:stretch}
+  .stp .fakten.fa-beleg{margin-top:0}
+  .stp .fakten.fa-beleg li{padding:12px 10px 12px 0}
+  .stp .fa-wege{gap:20px}
+  .stp .fa-wege .fa-zwei,.stp .fa-mit-kopf,.stp .fa-fragen,.stp.firmenseite .kontakt{grid-template-columns:minmax(0,1fr)}
+  .stp .fa-wege-text,.stp .fa-blick,.stp .fa-mit-kopf,.stp .fa-drei,.stp .fa-fragen>*{margin-left:12px}
+  .stp .fa-mit>*{margin-left:0}
+  .stp .fa-mit-kopf,.stp .fa-drei{margin-left:12px}
+  .stp .fa-mit-kopf{gap:18px}
+  .stp .fa-dauer li{grid-template-columns:4.6rem minmax(0,1fr)}
+  .stp .fa-tage{font-size:calc(1.6rem*(var(--ks) + .1))}
+  .stp .fa-fragen{gap:12px}
+  .stp .fa-vorteile{grid-template-columns:minmax(0,1fr)}
+  .stp .fa-vorteile li:nth-child(-n+3){border-top:1px solid rgba(29,33,37,.1)}
+  .stp .fa-vorteile li:first-child{border-top:0}
+  .stp .fa-vorteile-block{margin-left:12px}
+  .stp .fa-fragen details p{padding-right:8px}
+  .stp .fa-formular{grid-template-columns:minmax(0,1fr);gap:10px}
+  .stp .fa-formular select{min-height:48px;padding:10px 12px}
+}
+
+/* ═════════ Staplerschein-Test ═════════
+   Test (QuizQuestionView) działa jak na produkcji; tu tylko rama w nowym wyglądzie i krój Sofia wewnątrz arkusza. */
+.stp .tq{display:grid;grid-template-columns:minmax(0,.74fr) minmax(0,1.26fr);gap:clamp(28px,4.6vw,76px);align-items:start;
+  padding-top:clamp(100px,13svh,132px)!important;padding-bottom:clamp(40px,5vw,72px)!important}
+.stp .tq::before{background:radial-gradient(70% 60% at 15% 0%,#fff 0,rgba(255,255,255,0) 70%),linear-gradient(180deg,#EEF0F1 0,#DDE1E3 100%)!important}
+.stp .tq-kopf{position:sticky;top:104px}
+.stp .tq h1{font-size:calc(clamp(2.3rem,3.5vw,3.5rem)*var(--ks));line-height:1}
+.stp .tq h1 span{display:block;margin-top:.12em}
+.stp .tq-kopf .gross{margin-top:16px;max-width:30rem;color:#2D3237;font-size:clamp(1.04rem,1.2vw,1.18rem)}
+.stp .tq-fakten{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin-top:20px;max-width:30rem;font-weight:600}
+.stp .tq-fakten li{padding:10px 0;border-top:1px solid rgba(29,33,37,.16)}
+.stp .tq-rahmen{min-width:0}
+.stp .tq-bogen{scroll-margin-top:96px;overflow:hidden}
+.stp .tq-leiste{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:14px clamp(16px,2.4vw,32px);font-size:.95rem}
+.stp .tq-name{margin-right:auto;font:800 calc(1.2rem*(var(--ks) + .1))/1.1 var(--kopf);letter-spacing:var(--kl)}
+.stp .tq-runde{font-weight:700}
+.stp .tq-runde.tq-profi{box-shadow:inset 0 -3px 0 var(--signal)}
+.stp .tq-zaehler{color:var(--text-2);font-variant-numeric:tabular-nums}
+.stp .tq-fortschritt{height:5px;background:rgba(29,33,37,.12)}
+.stp .tq-fortschritt div{height:100%;background:var(--signal);transition:width .3s}
+.stp .tq-inhalt{padding:clamp(18px,2.4vw,32px)}
+.stp .tq-inhalt,.stp .tq-inhalt button,.stp .tq-inhalt a{font-family:var(--lauf)}
+.stp .tq-inhalt .font-display{font-family:var(--kopf);text-transform:none;letter-spacing:var(--kl)}
+.stp .tq-inhalt h2.font-display{font-size:calc(clamp(1.8rem,2.4vw,2.4rem)*var(--ks));line-height:1.04}
+.stp .tq-inhalt h3.font-display{font-size:calc(clamp(1.5rem,1.9vw,1.9rem)*(var(--ks) + .06));line-height:1.1}
+.stp .tq-inhalt span.uppercase{padding:0;border:0;font-size:.95rem;font-weight:600;text-transform:none;letter-spacing:0;color:var(--text-2)}
+.stp .tq-inhalt button{border-radius:2px;text-transform:none;letter-spacing:0;font-weight:700;min-height:48px}
+
+.stp .strecke>.tq-ueber{padding-block:clamp(40px,4.6vw,64px)}
+.stp .tq-drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px)}
+.stp .tq-drei>div{padding-top:14px;border-top:1px solid rgba(241,243,244,.3)}
+.stp .tq-drei h3{font-size:calc(clamp(1.4rem,1.7vw,1.7rem)*(var(--ks) + .1))}
+.stp .tq-drei p{margin-top:8px;color:var(--hell-2)}
+.stp .tq-wege{margin-top:clamp(22px,2.6vw,34px);gap:12px}
+.stp .tq-hinweis{margin-top:22px;max-width:52rem}
+@media (max-width:860px){
+  .stp .tq{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:72px!important;padding-bottom:28px!important}
+  .stp .tq-kopf{position:static}
+  .stp .tq h1{font-size:calc(min(2.2rem,9.4vw)*var(--ks))}
+  .stp .tq-kopf .gross{margin-top:10px;font-size:1rem}
+  .stp .tq-fakten{margin-top:12px;font-size:.94rem}
+  .stp .tq-fakten li{padding:8px 0}
+  .stp .tq-rahmen{margin:0 -6px}
+  .stp .tq-leiste{padding:12px 14px}
+  .stp .tq-name{flex-basis:100%}
+  .stp .tq-inhalt{padding:16px 14px 18px}
+  .stp .tq-drei{grid-template-columns:minmax(0,1fr);gap:16px}
+  .stp .tq-wege .knopf{flex:1 1 100%}
+}
+
+/* Poprawki po kontroli: linki kontaktu w wyniku testu na ciemnym polu; formularz firm nie chowa się pod belką po skoku z przycisku */
+.stp .tq-inhalt .bg-industrial a{color:#F1F3F4}
+@media (min-width:861px){.stp.firmenseite .strecke>.kontakt{padding-top:96px}}

@@ -9,6 +9,8 @@ import QuizQuestionView from "@/components/quiz/QuizQuestionView";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { localizeQuestions, PAGE_TEXT, QUIZ_LABELS } from "@/i18n/staplerQuiz.i18n";
 import { cn } from "@/lib/utils";
+import "@/styles/staplero/makieta-kurs.css";
+import "@/styles/staplero/seiten-uklad.css";
 import { CONTACT, OG_IMAGE, PAGE_URL, QUESTIONS, SEO, buildJsonLd } from "@/seo/staplerQuiz.seo";
 
 const GRUND_COUNT = QUESTIONS.filter((q) => q.round === "grund").length;
@@ -65,46 +67,37 @@ const StaplerQuiz = () => {
     const [resultTitle, resultLead] = score >= 18 ? t.results.strong : score >= 12 ? t.results.solid : t.results.weak;
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="stp testseite">
             <Seo title={SEO.title} description={SEO.description} url={PAGE_URL} image={OG_IMAGE} jsonLd={buildJsonLd()} />
             <Navbar />
 
-            {/* ── Hero ─────────────────────────────────────────────────────── */}
-            <section className="bg-industrial pt-24 pb-10 md:pt-28 md:pb-12">
-                <div className="container mx-auto px-4 max-w-4xl">
-                    <span className="inline-block text-xs font-semibold tracking-widest uppercase text-primary mb-4">
-                        {t.eyebrow}
-                    </span>
-                    <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-extrabold text-primary-foreground mb-5">
-                        {t.h1} <span className="text-gradient block">{t.h1Highlight}</span>
-                    </h1>
-                    <p className="text-lg md:text-xl text-primary-foreground/80 max-w-2xl mb-6">
-                        {t.lead(QUESTIONS.length)}
-                    </p>
-                    <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-primary-foreground/70">
+            <main id="inhalt" className="strecke">
+            {/* ── Nagłówek z lewej (stoi przy przewijaniu), test z prawej. Telefon: nagłówek, potem test. ── */}
+            <section className="tq beton" id="top">
+                <div className="tq-kopf">
+                    <h1>{t.h1} <span>{t.h1Highlight}</span></h1>
+                    <p className="gross">{t.lead(QUESTIONS.length)}</p>
+                    <ul className="tq-fakten">
                         {t.facts(GRUND_COUNT, PROFI_COUNT).map((f) => <li key={f}>{f}</li>)}
                     </ul>
                 </div>
-            </section>
 
-            {/* ── Quiz ─────────────────────────────────────────────────────── */}
-            <section className="py-10 md:py-14 bg-muted/50">
-                <div className="container mx-auto px-4 max-w-4xl">
-                    <div ref={panelRef} className="scroll-mt-24 rounded-md border-2 border-foreground bg-background" aria-live="polite">
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-foreground px-4 py-3 md:px-6 text-sm">
-                            <span className={cn("rounded-sm px-2 py-0.5 text-xs font-semibold uppercase tracking-wider",
-                                profi ? "bg-primary text-[hsl(var(--on-primary))]" : "bg-foreground text-background")}>
+                <div className="tq-rahmen">
+                    <div ref={panelRef} className="tq-bogen blatt" aria-live="polite">
+                        <div className="tq-leiste">
+                            <span className="tq-name">{t.eyebrow}</span>
+                            <span className={cn("tq-runde", profi && "tq-profi")}>
                                 {phase === "result" ? t.roundDone : profi ? t.roundPro : t.roundBasic}
                             </span>
-                            <span className="text-muted-foreground">
+                            <span className="tq-zaehler">
                                 {phase === "result" ? t.resultLabel : phase === "interlude" ? t.pause : t.counter(index + 1, QUESTIONS.length)}
                             </span>
                         </div>
-                        <div className="h-1.5 bg-border" aria-hidden>
-                            <div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${progress}%` }} />
+                        <div className="tq-fortschritt" aria-hidden>
+                            <div style={{ width: `${progress}%` }} />
                         </div>
 
-                        <div className="px-4 py-6 md:px-8 md:py-8">
+                        <div className="tq-inhalt">
                             {phase === "question" && (
                                 <QuizQuestionView
                                     key={`${language}-${question.id}`}
@@ -197,21 +190,23 @@ const StaplerQuiz = () => {
                     </div>
                 </div>
             </section>
-
-            {/* ── O szkoleniu + zastrzeżenie ─────────────────────────────── */}
-            <section className="py-14 md:py-16 bg-background">
-                <div className="container mx-auto px-4 max-w-4xl">
-                    <div className="grid gap-8 md:grid-cols-3">
-                        {t.about.map((item) => (
-                            <div key={item.title}>
-                                <h3 className="font-display text-xl font-bold uppercase text-foreground mb-2">{item.title}</h3>
-                                <p className="text-sm text-muted-foreground">{item.text}</p>
-                            </div>
-                        ))}
-                    </div>
-                    <p className="mt-12 border-t border-border pt-6 text-xs text-muted-foreground">{t.disclaimer}</p>
+            {/* ── O szkoleniu, droga do kursów i zastrzeżenie ── */}
+            <section className="tq-ueber dunkel">
+                <div className="tq-drei">
+                    {t.about.map((item) => (
+                        <div key={item.title}>
+                            <h3>{item.title}</h3>
+                            <p>{item.text}</p>
+                        </div>
+                    ))}
                 </div>
+                <p className="reihe tq-wege">
+                    <Link className="knopf knopf-signal" to="/schulungen">{t.ctaCourses}</Link>
+                    <Link className="knopf knopf-hell" to="/firmenschulung-berlin">{t.ctaCompany}</Link>
+                </p>
+                <p className="klein tq-hinweis">{t.disclaimer}</p>
             </section>
+            </main>
 
             <Footer />
         </div>
