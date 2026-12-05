@@ -1,0 +1,84 @@
+/* Etap 3: kasa i strony wokół konta (makieta, rundy 19-20). Plik pisany ręcznie, ładowany po makieta-kurs.css
+   i makieta-konto.css. Wszystko wewnątrz .stp; nowe klasy mają przedrostek ka- (kasa) i ko- (konto). */
+
+/* Tło i układ strony (reguła .kasse-seite makiety nie przechodzi przez skrypt CSS, bo w makiecie to klasa <body>) */
+.stp.kasse-seite{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
+  background:radial-gradient(60% 40% at 15% 0%,#fff 0,rgba(255,255,255,0) 70%),linear-gradient(180deg,#EEF0F1 0,#DDE1E3 100%)}
+.stp.kasse-seite>main{flex:1 0 auto;width:100%}
+.stp .kasse2{box-sizing:border-box}
+
+/* Wąski nagłówek: język strony także na komputerze */
+.stp .kasse-kopf{position:relative;z-index:20}
+.stp .kasse-kopf .sw-kopf{display:flex}
+.stp .kasse-kopf .sw-kopf .sw-knopf{min-height:44px}
+.stp .kasse-kopf .sw-kopf .sw-liste{right:0}
+.stp .kasse-kopf .kasse-tel{padding:0 4px}
+
+/* Kasa */
+.stp .ka-kasse h1{margin-bottom:4px}
+.stp .ka-adresse{display:block;font-size:.9rem;font-weight:400;color:var(--text-2)}
+.stp .daten-seite .ds-kurs{font-weight:600;font-size:1.05rem;line-height:1.3}
+.stp .d-textknopf{display:inline-flex;align-items:center;min-height:44px;text-align:left}
+.stp .d-konto p{flex:1 1 18rem;min-width:0}
+.stp .d-konto-an .ka-mail{color:var(--text-2);overflow-wrap:anywhere}
+.stp .d-login .d-felder{margin-top:4px}
+.stp .ka-login-fehler{margin-top:10px}
+.stp .d-login-knoepfe .textlink{min-height:44px}
+.stp .d-gespeichert{overflow-wrap:anywhere}
+.stp .ka-personen{margin-top:8px}
+.stp .d-agb{margin-top:4px}
+.stp .d-agb a,.stp .k-hilfe a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.stp .k-felder label>span:first-child{display:block}
+.stp .k-felder input::placeholder{color:#6B7279}
+.stp .k-felder input:disabled{background:#EEF0F1}
+.stp .knopf:disabled{opacity:.7;cursor:progress}
+.stp .ka-kasse .k-klein{margin-top:14px}
+.stp .ka-nur-telefon{display:none}
+/* rozwijane podsumowanie na telefonie */
+.stp details.kurz-korb summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.stp details.kurz-korb summary::-webkit-details-marker{display:none}
+.stp details.kurz-korb summary::after{content:"";flex:none;width:9px;height:9px;margin:0 4px 4px 0;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.stp details.kurz-korb[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+.stp .ka-kk-text{display:grid;flex:1 1 auto;min-width:0}
+.stp .ka-kk-text strong{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stp .ka-kk-text span{font-weight:400;font-size:.88rem;color:var(--text-2)}
+.stp .ka-kk-summe{flex:none;font:800 calc(1.25rem*var(--ks))/1 var(--kopf)}
+.stp details.kurz-korb .ku-summe{margin:0 14px 12px;font-size:.92rem}
+.stp details.kurz-korb .ku-gesamt dd{font-size:calc(1.6rem*var(--ks))}
+
+@media (max-width:860px){
+  .stp details.kurz-korb summary{min-height:58px;padding:8px 14px}
+  .stp .ka-nur-telefon{display:block;margin-top:12px}
+  .stp .kasse-leiste p{min-width:0}
+  .stp .kasse-leiste .knopf{max-width:none}
+}
+@media (max-width:560px){
+  /* Telefon: logo, język (sama flaga) i telefon; „Sichere Zahlung mit Stripe” stoi przy końcu formularza */
+  .stp .kasse-kopf .kasse-sicher{display:none}
+  .stp .kasse-kopf .sw-kopf{margin-left:auto}
+  .stp .kasse-kopf .sw-name{display:none}
+  .stp .kasse-kopf .logo img{width:106px;height:38px}
+}
+
+/* Strony konta */
+.stp .ko-fehler-links{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:4px}
+.stp .ko-fehler-links a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
+.stp .ko-hinweis-ok{color:#17603A}
+.stp .ko-laden{max-width:480px;margin:40px auto;color:var(--text-2)}
+.stp .konto-karte .k-fehler,.stp .konto-karte .k-status{margin:0}
+.stp .konto-karte form{margin:0}
+.stp .konto-karte h2{margin-top:6px}
+.stp .einl-daten dd{overflow-wrap:anywhere}
+.stp .einl-daten .ka-adresse{margin-top:2px}
+.stp .erfolg-haupt .blatt h2,.stp .erfolg-seite h2{margin:0}
+.stp .erfolg-seite .ku-summe div{grid-template-columns:minmax(0,1fr) auto}
+.stp .plaetze-mail{display:flex;align-items:flex-start;gap:8px}
+.stp .erfolg-seite .ku-daten dd{overflow-wrap:anywhere}
+
+/* Formularz kasy jako jeden arkusz (w makiecie reguła stoi pod .schritt-daten, tu kasa ma jeden krok) */
+.stp .ka-kasse .kasse-form.daten-form{display:block;max-width:none;margin:0;padding:clamp(16px,1.8vw,24px);border-radius:6px}
+.stp .ka-kasse .daten-raster{margin-top:clamp(12px,1.6vw,20px)}
+
+/* Cele dotyku: logo w wąskim nagłówku i krótkie linki prawne („AGB”) od 44 px */
+.stp .kasse-kopf .logo{display:inline-flex;align-items:center;min-height:44px}
+.stp .konto-recht a{padding:12px 10px;margin:-12px -10px}

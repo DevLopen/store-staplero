@@ -1,0 +1,65 @@
+/* PLIK GENEROWANY z design/makieta-2026-12-04/konto.css przez research/wdrozenie-etap1-css.cjs. Nie edytuj ręcznie, poprawki w anpassungen.css.
+   Wszystkie reguły działają tylko wewnątrz elementów z klasą .stp (nowa belka, menu, stopka i strona główna). */
+/* Runde 20: Seiten nach der Zahlung und rund ums Konto. Baut auf site.css und kurs.css (Kasse) auf. */
+.stp.konto-seite .kk-luecke{margin-left:auto}
+.stp .konto{max-width:1040px}
+.stp .konto h1{font-size:calc(clamp(2.1rem,3.4vw,3.1rem)*var(--ks));line-height:1}
+.stp .konto h2{font-size:calc(1.45rem*var(--ks));line-height:1.1}
+.stp .konto-lead{margin-top:8px;font-size:1.08rem;color:var(--text-2)}
+.stp .konto a:not(.knopf){font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.stp .konto [hidden]{display:none!important}
+.stp .konto-karte{max-width:480px;margin:clamp(8px,3vw,40px) auto 0;padding:clamp(20px,3vw,34px);border-radius:6px;display:grid;gap:14px}
+.stp .konto-karte>div,.stp .konto-karte form{display:grid;gap:14px}
+.stp .konto-breit{max-width:600px}
+.stp .konto-karte .knopf,.stp .erfolg-seite .knopf,.stp .plaetze .knopf{min-height:52px;justify-content:center;text-align:center}
+.stp .knopf-rand{background:#fff;color:var(--tinte);box-shadow:inset 0 0 0 2px var(--tinte)}
+.stp .konto-knoepfe{display:grid;gap:10px;margin-top:4px}
+.stp .konto-felder{margin:0}
+.stp .konto-neben{margin:-8px 0 -6px}
+.stp .konto-wechsel,.stp .konto-kontakt{padding-top:14px;border-top:1px solid rgba(29,33,37,.12);color:var(--text-2)}
+.stp .konto-wechsel a,.stp .konto-kontakt a{color:var(--tinte);display:inline-flex;align-items:center;min-height:44px}
+.stp .konto-recht a{display:inline-block;padding:12px 0;margin:-12px 0}
+.stp .pw{position:relative;display:block}
+.stp .pw input{width:100%;padding-right:112px}
+.stp .pw-zeigen{position:absolute;right:3px;top:3px;bottom:3px;min-width:96px;min-height:44px;border:0;border-radius:3px;background:#EEF0F1;color:var(--tinte);font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
+.stp .pw-zeigen:hover{background:#E1E5E7}
+.stp .konto-felder input.fest{background:#EEF0F1;color:var(--tinte)}
+.stp .k-status{padding:12px 16px;border-radius:4px;background:#F1F3F4}
+.stp .einl-daten,.stp .erfolg-daten{padding:4px 0}
+.stp .konto .ku-daten div{grid-template-columns:7.4em minmax(0,1fr)}
+.stp .einl-gueltig{text-align:left}
+.stp .zustaende{margin-top:8px}
+.stp .zustaende a{display:inline-block;padding:10px 2px}
+/* Konto erstellen: Formular und Nutzen nebeneinander */
+.stp .konto-zwei{display:grid;grid-template-columns:minmax(0,480px) minmax(0,340px);gap:clamp(24px,4vw,56px);justify-content:center;align-items:start;margin-top:clamp(8px,3vw,40px)}
+.stp .konto-zwei .konto-karte{margin:0;width:100%}
+.stp .konto-nutzen{padding-top:clamp(20px,3vw,34px)}
+.stp .konto-nutzen ul{margin-top:14px;display:grid;gap:12px;list-style:none;padding:0}
+.stp .konto-nutzen li{padding-left:18px;border-left:4px solid var(--tinte);font-weight:600}
+/* nach der Zahlung */
+.stp .erfolg-kopf{display:flex;align-items:center;gap:16px;margin-top:clamp(8px,2vw,24px)}
+.stp .haken-gross{flex:none;display:grid;place-items:center;width:60px;height:60px;border-radius:4px;background:#17603A;transform:skewX(var(--schraeg))}
+.stp .haken-gross svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transform:skewX(calc(var(--schraeg) * -1))}
+.stp .erfolg-raster{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(18px,2.4vw,32px);align-items:start;margin-top:clamp(14px,2vw,26px)}
+.stp .erfolg-haupt{display:grid;gap:16px}
+.stp .erfolg-haupt .blatt,.stp .erfolg-seite{padding:clamp(16px,2vw,24px);border-radius:6px;display:grid;gap:12px}
+.stp .erfolg-seite{position:sticky;top:16px}
+.stp .bezahlt{color:#17603A;font-weight:700}
+.stp .plaetze{box-shadow:0 0 0 2px var(--tinte),0 14px 30px -18px rgba(29,33,37,.5)}
+.stp .plaetze .knopf{justify-self:start}
+.stp .plaetze-mail{font-weight:600}
+.stp .schritte-liste{list-style:none;padding:0;display:grid;gap:12px}
+.stp .schritte-liste li{padding-left:16px;border-left:4px solid var(--beton-2);color:var(--text-2)}
+.stp .schritte-liste strong{display:block;color:var(--tinte)}
+.stp .schritte-liste a{display:inline-block;padding:12px 0;margin:-12px 0}
+.stp.konto-seite .kasse-fuss{padding-bottom:28px}
+@media (max-width:860px){
+  .stp .konto.kasse2{padding-bottom:48px}
+  .stp .konto-karte{margin-top:10px;padding:18px 16px}
+  .stp .konto-zwei,.stp .erfolg-raster{grid-template-columns:minmax(0,1fr)}
+  .stp .konto-nutzen{padding:0 4px}
+  .stp .erfolg-seite{position:static}
+  .stp .haken-gross{width:48px;height:48px}
+  .stp .haken-gross svg{width:28px;height:28px}
+  .stp .plaetze .knopf{justify-self:stretch}
+}
