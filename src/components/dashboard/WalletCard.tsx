@@ -1,28 +1,157 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
-import logo from "@/assets/staplero-white-cropped.svg";
+import logo from "@/assets/staplero/img/logo.svg";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { PanelCertificate, fmtDate, verifyUrl, walletBannerUrl } from "./panelUtils";
+import { PanelCertificate, verifyUrl } from "./panelUtils";
+import "@/styles/staplero/makieta.css";
+import "@/styles/staplero/makieta-konto.css";
+import "@/styles/staplero/makieta-bereich.css";
+import "@/styles/staplero/makieta-karte.css";
+import "@/styles/staplero/konto-uklad.css";
 
 /**
- * Cyfrowy Staplerschein w panelu: wierny podgląd karty Apple/Google Wallet.
- * Kolory = walletData().colors w certificateController, baner = ten sam PNG co w Wallet
- * (backend/src/assets/wallet/source/banner.html). Staplerschein pomarańczowy, teoria jasna.
+ * Staplerschein jako karta w formacie dowodu (ID-1, 85,6 x 54 mm), według makiety rundy 24 (zertifikat-karte.html).
+ * Przód i tył, przełączane przyciskiem (konto, weryfikacja). Na karcie tylko dane, które system ma:
+ * imię i nazwisko, data wydania, Ausbildungsstelle (stała, jak w PDF), Ausbilder (gdy wpisany), numer, stopnie (stufen), data kursu.
+ * Bez daty urodzenia i bez wózka szkoleniowego z udźwigiem (pól nie ma w systemie, decyzja właściciela).
+ * Zdjęcie kursanta jest dziś tylko w PDF i w Wallet (brak adresu w API), więc w karcie stoi zarys z podpisem „Lichtbild”.
+ * Teoria (online) i Staplerschein przed egzaminem: mała karta z makiety rundy 23 (schein-karte), bez wyglądu dowodu.
+ * Tekst na karcie jest po niemiecku jak na dokumencie; przyciski i opisy w języku strony.
  */
 
-const THEME = {
-    practical: { bg: "#f39200", fg: "#161616", label: "#5c2e00", rule: "rgba(22,22,22,.18)" },
-    theory: { bg: "#f2f1ee", fg: "#18181b", label: "#b91c1c", rule: "rgba(24,24,27,.12)" },
-};
+const T = {
+    rueck: { de: "Rückseite ansehen", en: "Show back", pl: "Pokaż tył", uk: "Показати зворот" },
+    vorn: { de: "Vorderseite ansehen", en: "Show front", pl: "Pokaż przód", uk: "Показати лицьовий бік" },
+    vornAria: { de: "Fahrausweis für Flurförderzeuge, Vorderseite", en: "Forklift licence card, front", pl: "Karta Staplerschein, przód", uk: "Посвідчення Staplerschein, лицьовий бік" },
+    rueckAria: { de: "Fahrausweis für Flurförderzeuge, Rückseite", en: "Forklift licence card, back", pl: "Karta Staplerschein, tył", uk: "Посвідчення Staplerschein, зворот" },
+    vergeben: { de: "wird vergeben", en: "will be issued", pl: "zostanie wydany", uk: "буде видано" },
+    qr: { de: "QR-Code zur Echtheitsprüfung", en: "QR code to verify authenticity", pl: "Kod QR do sprawdzenia autentyczności", uk: "QR-код для перевірки справжності" },
+} as const;
 
-const QrImage = ({ value }: { value: string }) => {
+// Stopnie wg DGUV G 308-001 (jak w certificateController, bez półpauzy)
+const GERAETE: Record<string, string> = {
+    stufe1: "Frontgabelstapler / Mitgänger-Flurförderzeuge",
+    stufe2: "Schubmaststapler / Teleskopstapler / Containerstapler",
+    stufe2_anbau: "Zusatzqualifizierung Anbaugeräte",
+};
+const AUSBILDUNGSSTELLE = "STAPLERO Ausbildungszentrum";
+const fmt = (d?: string | Date) =>
+    d ? new Date(d).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" }) : "";
+
+/** Linie bezpieczeństwa (guilloche) jak w makiecie: pasma fal, bez siatki */
+const wellen = (cy: number, amp: number, freq: number, n: number, farbe: string, deck: number) =>
+    Array.from({ length: n }, (_, k) => {
+        const ph = (2 * Math.PI * k) / n;
+        let d = "";
+        for (let x = 0; x <= 856; x += 8) {
+            const huelle = 0.55 + 0.45 * Math.sin(((2 * Math.PI * x) / 856) * 1.5 + ph * 0.5);
+            const y = cy + amp * huelle * Math.sin((2 * Math.PI * freq * x) / 856 + ph);
+            d += `${x ? "L" : "M"}${x} ${y.toFixed(1)}`;
+        }
+        return <path key={`${cy}-${k}`} d={d} fill="none" stroke={farbe} strokeOpacity={deck} strokeWidth={0.7} />;
+    });
+const Linien = ({ vorn }: { vorn: boolean }) => {
+    const pfade = useMemo(
+        () => (vorn
+            ? [...wellen(250, 70, 3, 14, "#1D2125", 0.075), ...wellen(430, 46, 5, 12, "#F97706", 0.16), ...wellen(150, 30, 7, 8, "#1D2125", 0.05)]
+            : [...wellen(420, 60, 4, 14, "#1D2125", 0.07), ...wellen(110, 40, 6, 10, "#F97706", 0.13)]),
+        [vorn],
+    );
+    return <svg className="k-linien" viewBox="0 0 856 540" preserveAspectRatio="none" aria-hidden="true">{pfade}</svg>;
+};
+const Silhouette = () => (
+    <svg viewBox="0 0 44 56" aria-hidden="true"><circle cx="22" cy="21" r="10" /><path d="M4 56c1.5-13 8.5-20 18-20s16.5 7 18 20z" /></svg>
+);
+
+const QrBild = ({ value, label }: { value: string; label: string }) => {
     const [src, setSrc] = useState("");
     useEffect(() => {
-        QRCode.toDataURL(value, { width: 256, margin: 0, color: { dark: "#111111", light: "#ffffff" }, errorCorrectionLevel: "M" })
+        QRCode.toDataURL(value, { width: 240, margin: 0, color: { dark: "#1D2125", light: "#ffffff" }, errorCorrectionLevel: "M" })
             .then(setSrc)
             .catch(() => setSrc(""));
     }, [value]);
-    return src ? <img src={src} alt="QR-Code" width={116} height={116} className="mx-auto block" /> : <div className="mx-auto h-[116px] w-[116px]" />;
+    return src ? <img className="k-qr" src={src} alt={label} /> : <span className="k-qr" aria-hidden="true" />;
+};
+
+/** Karta w formacie dowodu: przód i tył (jedna strona naraz, jak w koncie makiety) */
+export const Fahrausweis = ({ cert }: { cert: PanelCertificate }) => {
+    const { language } = useLanguage();
+    const tr = (o: Record<string, string>) => o[language] ?? o.de;
+    const [hinten, setHinten] = useState(false);
+    const stufen = cert.stufen?.length ? cert.stufen : ["stufe1"];
+    const hatStufe2 = stufen.some((s) => s.startsWith("stufe2"));
+    const datum = fmt(cert.trainingDate || cert.issuedAt);
+    // Numery pól jak w prawie jazdy: kolejne, bez pól, których system nie ma
+    const vorn: { name: string; wert: React.ReactNode; klasse?: string }[] = [
+        { name: "Name", wert: cert.userName, klasse: "k-breit k-gross" },
+        { name: "Ausgestellt am", wert: fmt(cert.issuedAt) },
+        ...(cert.instructorName ? [{ name: "Ausbilder", wert: cert.instructorName }] : []),
+        { name: "Ausbildungsstelle", wert: AUSBILDUNGSSTELLE, klasse: "k-breit" },
+        { name: "Ausweis-Nr.", wert: <span className="k-mono">{cert.verificationCode}</span>, klasse: cert.instructorName ? "k-breit" : "" },
+    ];
+    const n0 = vorn.length;
+    const zeilen: { nr: string; text: string; erteilt: boolean }[] = [
+        { nr: "1", text: GERAETE.stufe1, erteilt: stufen.includes("stufe1") || !hatStufe2 },
+        { nr: "2", text: stufen.includes("stufe2_anbau") && !stufen.includes("stufe2") ? GERAETE.stufe2_anbau : GERAETE.stufe2, erteilt: hatStufe2 },
+        { nr: "3", text: "Einweisung im Betrieb", erteilt: false },
+    ];
+    const url = verifyUrl(cert.verificationCode);
+
+    return (
+        <div className="kk-wender">
+            {!hinten ? (
+                <article className="karte karte-vorn" aria-label={tr(T.vornAria)}>
+                    <Linien vorn />
+                    <header className="k-kopf">
+                        <div className="k-titel"><strong>Fahrausweis für Flurförderzeuge</strong><span>Staplerschein · Ausbildung nach DGUV Grundsatz 308-001</span></div>
+                        <img className="k-logo" src={logo} alt="STAPLERO" />
+                    </header>
+                    <div className="k-foto"><Silhouette /><span>Lichtbild</span></div>
+                    <div className="k-felder">
+                        {vorn.map((f, i) => (
+                            <div key={f.name} className={`k-feld ${f.klasse || ""}`}>
+                                <span className="k-etikett"><b>{i + 1}</b> {f.name}</span>
+                                <span className="k-wert">{f.wert}</span>
+                            </div>
+                        ))}
+                    </div>
+                    <footer className="k-fuss">
+                        <span className="k-stufe">{hatStufe2 ? "Stufe 1 + 2" : "Stufe 1"}</span>
+                        <span className="k-stufe-text">{hatStufe2 ? "Front- und Schubmaststapler" : GERAETE.stufe1}</span>
+                    </footer>
+                </article>
+            ) : (
+                <article className="karte karte-hinten" aria-label={tr(T.rueckAria)}>
+                    <Linien vorn={false} />
+                    <p className="k-rtitel">Ausbildung nach DGUV Grundsatz 308-001</p>
+                    <table className="k-tabelle k-ohne-geraet">
+                        <thead><tr>
+                            <th><b>{n0 + 1}</b>&nbsp;Stufe</th><th><b>{n0 + 2}</b>&nbsp;Geräteart</th><th><b>{n0 + 3}</b>&nbsp;Datum</th><th><b>{n0 + 4}</b>&nbsp;Stempel</th>
+                        </tr></thead>
+                        <tbody>
+                            {zeilen.map((z) => (
+                                <tr key={z.nr} className={z.erteilt ? "k-erteilt" : undefined}>
+                                    <th>{z.nr}</th><td>{z.text}</td><td>{z.erteilt ? datum : ""}</td><td />
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                    <div className="k-unten">
+                        <div className="k-hinweise">
+                            <p><strong>Kein Fahrauftrag.</strong> Fahren erst mit schriftlichem Auftrag des Arbeitgebers und Einweisung im Betrieb.</p>
+                            <p><b>{n0 + 5}</b> Echtheit prüfen: {url.replace(/^https?:\/\//, "").replace(/\/verify\/.*$/, "/verify/")}<span className="k-mono">{cert.verificationCode}</span></p>
+                            <p>DGUV Vorschrift 68 · DGUV Grundsatz 308-001</p>
+                            <p>{AUSBILDUNGSSTELLE} · Jakobstr. 13 · 02826 Görlitz</p>
+                        </div>
+                        <QrBild value={url} label={tr(T.qr)} />
+                    </div>
+                </article>
+            )}
+            <button className="knopf knopf-rand" type="button" aria-pressed={hinten} onClick={() => setHinten((h) => !h)}>
+                {tr(hinten ? T.vorn : T.rueck)}
+            </button>
+        </div>
+    );
 };
 
 interface Props {
@@ -32,66 +161,25 @@ interface Props {
     pendingCity?: string;
 }
 
-const WalletCard = ({ cert, holder, pendingDate, pendingCity }: Props) => {
-    const { t, language } = useLanguage();
-    const [bannerFailed, setBannerFailed] = useState(false);
-    const pending = !cert;
-    const isTheory = cert?.type === "online";
-    const level = cert?.stufen?.some((x) => x.startsWith("stufe2")) ? "Stufe 1 + 2" : "Stufe 1";
-    const c = THEME[isTheory ? "theory" : "practical"];
-    const place = cert?.trainingLocation?.split("–")[0].trim() || pendingCity || (isTheory ? "Online" : "—");
-    const fallback = `/img/wallet/banner-${isTheory ? "theorie" : "stufe1"}.webp`;
-
-    const fields: Array<[string, string]> = [
-        [t("panel.certNo"), cert ? cert.verificationCode : t("panel.certNoPending")],
-        [t("panel.issued"), cert ? fmtDate(cert.issuedAt, language) : pendingDate ? fmtDate(pendingDate, language) : "—"],
-        isTheory ? [t("panel.drivingLabel"), t("panel.drivingNo")] : [t("panel.place"), place],
-    ];
-    const label = { color: c.label } as const;
-
+/**
+ * Certyfikat w koncie i na stronie weryfikacji. Staplerschein (praktyka): karta jak dowód.
+ * Teoria i stan przed egzaminem: mała ciemna karta (makieta, runda 23). pendingDate/pendingCity zostają w API komponentu
+ * dla starych wywołań; termin praktyki stoi w tekście obok karty.
+ */
+const WalletCard = ({ cert, holder }: Props) => {
+    const { language } = useLanguage();
+    const tr = (o: Record<string, string>) => o[language] ?? o.de;
+    // Opakowanie .stp: style makiety działają także na starszych stronach bez nowego układu
+    if (cert?.type === "practical") return <div className="stp stp-karte"><Fahrausweis cert={cert} /></div>;
+    const offen = !cert;
     return (
-        <div
-            className="w-full max-w-[320px] overflow-hidden rounded-[14px] text-left shadow-[0_1px_2px_rgba(0,0,0,.12),0_12px_32px_rgba(0,0,0,.16)]"
-            style={{ background: c.bg, color: c.fg }}
-        >
-            <div className="flex items-center gap-2 px-3.5 py-3">
-                <img src={logo} alt="STAPLERO" className="h-[28px] w-auto" />
-                <span className="ml-auto text-right leading-tight">
-                    <small className="block text-[9px] font-semibold uppercase tracking-[0.08em]" style={label}>{isTheory ? t("panel.theoryOnly") : "DGUV V68"}</small>
-                    <b className="block text-[13px] font-semibold">{pending ? t("panel.afterExam") : isTheory ? "Theorie" : level}</b>
-                </span>
-            </div>
-
-            <img
-                src={cert && !bannerFailed ? walletBannerUrl(cert.verificationCode) : fallback}
-                alt=""
-                className={`block aspect-[1125/369] w-full ${pending ? "opacity-70" : ""}`}
-                onError={() => setBannerFailed(true)}
-            />
-
-            <div className="px-3.5 pb-4 pt-3">
-                <small className="block text-[9.5px] font-semibold uppercase tracking-[0.08em]" style={label}>{t("panel.holder")}</small>
-                <b className="mt-0.5 block truncate text-[22px] font-medium leading-tight">{holder}</b>
-                <div className={`mt-3 grid gap-2.5 border-t pt-2.5 ${isTheory ? "grid-cols-[1.25fr_1fr]" : "grid-cols-[1.25fr_1fr_1fr]"}`} style={{ borderColor: c.rule }}>
-                    {fields.map(([l, v]) => (
-                        <div key={l} className="min-w-0">
-                            <small className="block truncate text-[9px] font-semibold uppercase tracking-[0.08em]" style={label}>{l}</small>
-                            <b className={`mt-0.5 block truncate text-[12.5px] font-semibold ${pending ? "opacity-60" : ""}`}>{v}</b>
-                        </div>
-                    ))}
-                </div>
-                {cert ? (
-                    <div className="mx-auto mt-4 w-[140px] rounded-[10px] bg-white px-3 pb-1.5 pt-3 text-center shadow-[0_1px_2px_rgba(0,0,0,.1)]">
-                        <QrImage value={verifyUrl(cert.verificationCode)} />
-                        <span className="mt-1 block text-[10px] tracking-[0.1em] text-[#333]">{cert.verificationCode}</span>
-                    </div>
-                ) : (
-                    <div className="mx-auto mt-4 grid aspect-square w-[116px] place-items-center rounded-[10px] border border-dashed px-2 text-center text-[11px] leading-snug" style={{ borderColor: c.rule, color: c.label }}>
-                        {t("panel.qrAfter")}
-                    </div>
-                )}
-            </div>
-        </div>
+        <div className="stp stp-karte"><div className={`schein-karte${offen ? " offen" : ""}`} aria-hidden="true">
+            <span className="sk-marke">STAPLERO</span>
+            <span className="sk-art">{cert ? "Theorienachweis" : "Staplerschein"}</span>
+            <span className="sk-name">{holder}</span>
+            <span className="sk-zeile">{cert ? cert.verificationCode : tr(T.vergeben)}</span>
+            <span className="sk-foto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" /></svg></span>
+        </div></div>
     );
 };
 

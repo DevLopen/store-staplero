@@ -14,9 +14,9 @@ const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:8080";
 
 // Stufen definitions per DGUV Grundsatz 308-001
 const STUFEN: Record<string, string> = {
-    "stufe1": "Stufe 1 – Frontgabelstapler / Mitgänger-Flurförderzeuge (DGUV G 308-001)",
-    "stufe2": "Stufe 2 – Schubmaststapler / Teleskopstapler / Containerstapler (Zusatzqualifizierung)",
-    "stufe2_anbau": "Stufe 2 – Zusatzqualifizierung Anbaugeräte (Klammern >1 t etc.)",
+    "stufe1": "Stufe 1: Frontgabelstapler / Mitgänger-Flurförderzeuge (DGUV G 308-001)",
+    "stufe2": "Stufe 2: Schubmaststapler / Teleskopstapler / Containerstapler (Zusatzqualifizierung)",
+    "stufe2_anbau": "Stufe 2: Zusatzqualifizierung Anbaugeräte (Klammern >1 t etc.)",
 };
 
 const TH: {n:string;t:string;p:string}[] = [
@@ -421,38 +421,59 @@ export async function generateCertificatePDF(cert: any): Promise<Buffer> {
 
 const API_URL = process.env.API_URL || "https://api.staplero.com";
 
+// Staplerschein w Wallet według makiety (runda 25, wallet-vorschau.html): antracyt, pola jak na karcie „Fahrausweis”.
+// Tylko dane z systemu: bez daty urodzenia i wózka z udźwigiem. Teoria: kolory jak dotąd (decyzja właściciela).
+const AUSBILDUNGSSTELLE = "STAPLERO Ausbildungszentrum";
 const walletData = (cert: any) => {
     const isP = cert.type === "practical";
     const stufen: string[] = cert.stufen || (isP ? ["stufe1"] : []);
+    const stufe2 = stufen.some((s) => s.startsWith("stufe2"));
     return {
         verifyUrl: `${FRONTEND_URL}/verify/${cert.verificationCode}`,
         bannerUrl: `${API_URL}/api/certificates/wallet-banner/${cert.verificationCode}.png`,
         title: isP ? "Staplerschein" : "Theorienachweis",
+        description: isP ? "Fahrausweis für Flurförderzeuge, STAPLERO" : "Theorienachweis Gabelstapler, STAPLERO",
+        holderLabel: isP ? "Name" : "Inhaber",
         level: isP
-            ? { label: "DGUV V68", value: stufen.some((s) => s.startsWith("stufe2")) ? "Stufe 1 + 2" : "Stufe 1" }
+            ? { label: "STUFE", value: stufe2 ? "1 + 2" : "1" }
             : { label: "NUR THEORIE", value: "Theorie" },
-        // Staplerschein: pomarańcz ostrzegawczy, teoria: jasna karta z czerwonym stemplem na banerze
+        // Staplerschein: antracyt jak karta (pomarańcz tylko w banerze i logo), teoria: jasna karta z czerwonym polem na banerze
         colors: isP
-            ? { bg: "rgb(243, 146, 0)", fg: "rgb(22, 22, 22)", label: "rgb(92, 46, 0)", hex: "#f39200" }
+            ? { bg: "rgb(29, 33, 37)", fg: "rgb(255, 255, 255)", label: "rgb(195, 201, 206)", hex: "#1d2125" }
             : { bg: "rgb(242, 241, 238)", fg: "rgb(24, 24, 27)", label: "rgb(185, 28, 28)", hex: "#f2f1ee" },
-        front: [
-            { key: "certId", label: "Zertifikat-Nr.", value: cert.verificationCode },
-            { key: "issued", label: "Ausgestellt", value: formatDateShort(cert.issuedAt) },
-            isP
-                ? { key: "location", label: "Ort", value: cert.trainingLocation ? String(cert.trainingLocation).split("–")[0].trim() : "STAPLERO" }
-                : { key: "driving", label: "Fahrberechtigung", value: "NEIN – nur Theorie" },
-            { key: "regulation", label: "Grundlage", value: "DGUV V68" },
-        ],
-        details: [
-            { key: "courseName", label: "Kurs", value: cert.courseName },
-            { key: "trainingDate", label: isP ? "Kursdatum" : "Prüfungsdatum", value: formatDateShort(cert.trainingDate) },
-            ...(isP ? [{ key: "qualification", label: "Qualifizierung", value: stufen.map((s) => STUFEN[s] || s).join("\n") }] : []),
-            ...(cert.instructorName ? [{ key: "instructor", label: "Ausbilder", value: cert.instructorName }] : []),
-            ...(!isP ? [{ key: "notice", label: "KEINE FAHRBERECHTIGUNG", value: "Kein Fahrausweis. Dieser Nachweis berechtigt nicht zum Führen von Gabelstaplern oder anderen Flurförderzeugen. Dafür ist zusätzlich eine praktische Ausbildung mit Prüfung nach DGUV Grundsatz 308-001 nötig." }] : []),
-            { key: "legal", label: "Rechtsgrundlage", value: "DGUV Vorschrift 68 · DGUV Grundsatz 308-001" },
-            { key: "verify", label: "Echtheit prüfen", value: `${FRONTEND_URL}/verify/${cert.verificationCode}` },
-            { key: "issuer", label: "Aussteller", value: "STAPLERO Ausbildungszentrum · Jakobstr. 13 · 02826 Görlitz" },
-        ],
+        // Apple: pierwsze trzy pola idą na przód (limit 4 pól secondary + auxiliary), Google: wszystkie na początku modułów
+        front: isP
+            ? [
+                { key: "certId", label: "Ausweis-Nr.", value: cert.verificationCode },
+                { key: "issued", label: "Ausgestellt", value: formatDateShort(cert.issuedAt) },
+                ...(cert.instructorName ? [{ key: "instructor", label: "Ausbilder", value: cert.instructorName }] : []),
+                { key: "school", label: "Ausbildungsstelle", value: AUSBILDUNGSSTELLE },
+            ]
+            : [
+                { key: "certId", label: "Zertifikat-Nr.", value: cert.verificationCode },
+                { key: "issued", label: "Ausgestellt", value: formatDateShort(cert.issuedAt) },
+                { key: "driving", label: "Fahrberechtigung", value: "NEIN, nur Theorie" },
+                { key: "regulation", label: "Grundlage", value: "DGUV V68" },
+            ],
+        details: isP
+            ? [
+                { key: "issuer", label: "Ausbildungsstelle", value: `${AUSBILDUNGSSTELLE} · Jakobstr. 13 · 02826 Görlitz` },
+                { key: "qualification", label: "Geräteart", value: stufen.map((s) => STUFEN[s] || s).join("\n") },
+                { key: "trainingDate", label: "Kursdatum", value: formatDateShort(cert.trainingDate) },
+                { key: "courseName", label: "Kurs", value: cert.courseName },
+                { key: "legal", label: "Rechtsgrundlage", value: "DGUV Vorschrift 68 · DGUV Grundsatz 308-001" },
+                { key: "verify", label: "Echtheit prüfen", value: `${FRONTEND_URL}/verify/${cert.verificationCode}` },
+                { key: "notice", label: "Hinweis", value: "Kein Fahrauftrag. Fahren erst mit schriftlichem Auftrag des Arbeitgebers und Einweisung im Betrieb." },
+            ]
+            : [
+                { key: "courseName", label: "Kurs", value: cert.courseName },
+                { key: "trainingDate", label: "Prüfungsdatum", value: formatDateShort(cert.trainingDate) },
+                ...(cert.instructorName ? [{ key: "instructor", label: "Ausbilder", value: cert.instructorName }] : []),
+                { key: "notice", label: "KEINE FAHRBERECHTIGUNG", value: "Kein Fahrausweis. Dieser Nachweis berechtigt nicht zum Führen von Gabelstaplern oder anderen Flurförderzeugen. Dafür ist zusätzlich eine praktische Ausbildung mit Prüfung nach DGUV Grundsatz 308-001 nötig." },
+                { key: "legal", label: "Rechtsgrundlage", value: "DGUV Vorschrift 68 · DGUV Grundsatz 308-001" },
+                { key: "verify", label: "Echtheit prüfen", value: `${FRONTEND_URL}/verify/${cert.verificationCode}` },
+                { key: "issuer", label: "Aussteller", value: `${AUSBILDUNGSSTELLE} · Jakobstr. 13 · 02826 Görlitz` },
+            ],
     };
 };
 
@@ -510,7 +531,7 @@ export const getAppleWalletPass = async (req: AuthRequest, res: Response) => {
             serialNumber: cert.verificationCode,
             teamIdentifier: teamId,
             organizationName: "STAPLERO",
-            description: `${d.title} – Befähigungsnachweis Gabelstapler`,
+            description: d.description,
             backgroundColor: d.colors.bg,
             foregroundColor: d.colors.fg,
             labelColor: d.colors.label,
@@ -518,11 +539,12 @@ export const getAppleWalletPass = async (req: AuthRequest, res: Response) => {
                 headerFields: [{ key: "level", label: d.level.label, value: d.level.value }],
                 // Apple pozwala na maks. 4 pola secondary + auxiliary razem
                 secondaryFields: [
-                    { key: "holder", label: "INHABER", value: cert.userName },
+                    { key: "holder", label: d.holderLabel.toUpperCase(), value: cert.userName },
                 ],
                 auxiliaryFields: d.front.slice(0, 3).map((f) => ({ key: f.key, label: f.label.toUpperCase(), value: f.value })),
+                // tył: pola przodu, które się nie zmieściły (np. Ausbildungsstelle), i szczegóły
                 backFields: [
-                    { key: "regulationFront", label: "Grundlage", value: "DGUV V68" },
+                    ...d.front.slice(3).filter((f) => f.key !== "school").map((f) => ({ key: `${f.key}Front`, label: f.label, value: f.value })),
                     ...d.details.map((f) => ({ key: f.key, label: f.label, value: f.value })),
                 ],
             },
@@ -574,7 +596,7 @@ export const buildGoogleGenericObject = (cert: any) => {
         // Pierwsze 4 moduły to siatka 2×2 na przodzie karty, reszta trafia do szczegółów
         textModulesData: [
             ...d.front.map((f) => ({ id: f.key, header: f.label, body: f.value })),
-            ...d.details.filter((f) => f.key !== "verify").map((f) => ({ id: f.key, header: f.label, body: f.value })),
+            ...d.details.filter((f) => f.key !== "verify" && !d.front.some((x) => x.key === f.key)).map((f) => ({ id: f.key, header: f.label, body: f.value })),
         ],
         heroImage: { sourceUri: { uri: d.bannerUrl }, contentDescription: lang(`${d.title} · ${cert.userName}`) },
         linksModuleData: { uris: [{ uri: d.verifyUrl, description: "Echtheit prüfen", id: "verify" }] },

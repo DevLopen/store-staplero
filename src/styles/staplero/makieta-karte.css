@@ -1,0 +1,59 @@
+/* PLIK GENEROWANY z design/makieta-2026-12-04/karte.css przez research/wdrozenie-etap4-css.cjs. Nie edytuj ręcznie, poprawki w konto-uklad.css.
+   Wszystkie reguły działają tylko wewnątrz elementów z klasą .stp (nowa belka, menu, stopka i strona główna). */
+/* Runde 24: Fahrausweis für Flurförderzeuge, Karte ID-1 (85,6 x 54 mm, Eckradius 3,18 mm). Alle Maße in --u (1 mm im Druck). */
+.stp .karte{--u:1mm;position:relative;box-sizing:border-box;width:calc(var(--u)*85.6);height:calc(var(--u)*54);border-radius:calc(var(--u)*3.18);overflow:hidden;background:#fff;color:#1D2125;font-family:"Sofia",system-ui,sans-serif;font-size:calc(var(--u)*2.47);line-height:1.15;box-shadow:0 0 0 calc(var(--u)*.12) rgba(29,33,37,.3);-webkit-print-color-adjust:exact;print-color-adjust:exact;flex:none;text-align:left}
+.stp .karte *{box-sizing:border-box;margin:0}
+.stp .karte p{margin:0}
+.stp .karte .k-linien{position:absolute;inset:0;width:100%;height:100%}
+.stp .karte .k-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;letter-spacing:.04em}
+.stp .karte .k-muster{position:absolute;right:calc(var(--u)*3);top:calc(var(--u)*31);font:800 calc(var(--u)*6.5)/1 "Sofia SC","Sofia",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:transparent;-webkit-text-stroke:calc(var(--u)*.14) rgba(140,29,24,.38);transform:rotate(-18deg);pointer-events:none}
+/* Vorderseite */
+.stp .karte .k-kopf{position:absolute;left:0;top:0;right:0;height:calc(var(--u)*11.5);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*4)}
+.stp .karte .k-kopf::before{content:"";position:absolute;left:calc(var(--u)*-4);top:0;bottom:0;width:calc(var(--u)*63.5);background:#1D2125;transform:skewX(-18deg);transform-origin:0 100%}
+.stp .karte .k-kopf::after{content:"";position:absolute;left:calc(var(--u)*60.1);top:0;bottom:0;width:calc(var(--u)*1.5);background:#F97706;transform:skewX(-18deg);transform-origin:0 100%}
+.stp .karte .k-titel{position:relative;display:grid;gap:calc(var(--u)*.5);color:#fff}
+.stp .karte .k-titel strong{font:800 calc(var(--u)*3.7)/1 "Sofia SC","Sofia",sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.stp .karte .k-titel span{font-size:calc(var(--u)*2.12);color:#E3E7EA}
+.stp .karte .k-logo{position:relative;height:calc(var(--u)*6.4);width:auto}
+.stp .karte .k-foto{position:absolute;left:calc(var(--u)*4);top:calc(var(--u)*14.5);width:calc(var(--u)*22);height:calc(var(--u)*28);border-radius:calc(var(--u)*.8);background:#DDE1E4;box-shadow:0 0 0 calc(var(--u)*.15) rgba(29,33,37,.45);display:grid;justify-items:center;align-content:end;overflow:hidden}
+.stp .karte .k-foto svg{width:86%;fill:#9AA2A9}
+.stp .karte .k-foto span{position:absolute;left:0;right:0;bottom:calc(var(--u)*1);text-align:center;font-size:calc(var(--u)*2.12);font-weight:600;color:#1D2125}
+.stp .karte .k-felder{position:absolute;left:calc(var(--u)*29);top:calc(var(--u)*13.8);right:calc(var(--u)*4);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*.9) calc(var(--u)*3)}
+.stp .karte .k-feld{display:grid;gap:calc(var(--u)*.35);padding-bottom:calc(var(--u)*.5);border-bottom:calc(var(--u)*.12) solid rgba(29,33,37,.3);min-width:0}
+.stp .karte .k-breit{grid-column:1/-1}
+.stp .karte .k-etikett{font-size:calc(var(--u)*2.12);color:#3D444B}
+.stp .karte .k-etikett b,.stp .karte .k-tabelle thead b,.stp .karte .k-hinweise b{font-weight:700;color:#1D2125}
+.stp .karte .k-wert{font-size:calc(var(--u)*2.9);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stp .karte .k-gross .k-wert{font:800 calc(var(--u)*4.1)/1 "Sofia SC","Sofia",sans-serif;letter-spacing:.01em}
+.stp .karte .k-wert .k-mono{font-size:calc(var(--u)*2.55)}
+.stp .karte .k-fuss{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);bottom:calc(var(--u)*2.4);display:flex;align-items:center;gap:calc(var(--u)*3)}
+.stp .karte .k-stufe{position:relative;z-index:0;padding:calc(var(--u)*1.1) calc(var(--u)*3.2);font:800 calc(var(--u)*3)/1 "Sofia SC","Sofia",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#fff}
+.stp .karte .k-stufe::before{content:"";position:absolute;inset:0;z-index:-1;background:#1D2125;transform:skewX(-18deg)}
+.stp .karte .k-stufe-text{font-size:calc(var(--u)*2.3);font-weight:600}
+.stp .karte-vorn::after{content:"";position:absolute;right:calc(var(--u)*-6);bottom:0;width:calc(var(--u)*14);height:calc(var(--u)*7.4);background:#F97706;transform:skewX(-18deg);transform-origin:100% 100%}
+/* Rückseite */
+.stp .karte .k-rtitel{position:absolute;left:calc(var(--u)*4);top:calc(var(--u)*3.2);font:800 calc(var(--u)*2.9)/1 "Sofia SC","Sofia",sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.stp .karte .k-tabelle{position:absolute;left:calc(var(--u)*4);top:calc(var(--u)*7);width:calc(var(--u)*77.6);border-collapse:collapse;table-layout:fixed;font-family:"Sofia SC","Sofia",sans-serif;font-size:calc(var(--u)*2.2);font-weight:600;background:rgba(255,255,255,.82)}
+.stp .karte .k-tabelle th,.stp .karte .k-tabelle td{border:calc(var(--u)*.12) solid rgba(29,33,37,.55);padding:calc(var(--u)*.7) calc(var(--u)*1);text-align:left;vertical-align:top;line-height:1.12}
+.stp .karte .k-tabelle thead th{font-size:calc(var(--u)*2.12);font-weight:600;color:#3D444B;background:#EEF0F1;height:calc(var(--u)*3.8);white-space:nowrap}
+.stp .karte .k-tabelle thead th:nth-child(1){width:calc(var(--u)*8.4)}.stp .karte .k-tabelle thead th:nth-child(2){width:calc(var(--u)*24.6)}.stp .karte .k-tabelle thead th:nth-child(3){width:calc(var(--u)*21.2)}.stp .karte .k-tabelle thead th:nth-child(4){width:calc(var(--u)*11)}
+.stp .karte .k-tabelle tbody th{font:800 calc(var(--u)*3.6)/1 "Sofia SC","Sofia",sans-serif;text-align:center;vertical-align:middle}
+.stp .karte .k-tabelle tbody tr{height:calc(var(--u)*5.2)}
+.stp .karte .k-erteilt th{background:#1D2125;color:#fff}
+.stp .karte .k-unten{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);bottom:calc(var(--u)*2.8);display:flex;align-items:flex-end;justify-content:space-between;gap:calc(var(--u)*3)}
+.stp .karte .k-hinweise{display:grid;gap:calc(var(--u)*.8);font-family:"Sofia SC","Sofia",sans-serif;font-weight:600;font-size:calc(var(--u)*2.25);max-width:calc(var(--u)*59)}
+.stp .karte .k-qr{flex:none;width:calc(var(--u)*14.5);height:calc(var(--u)*14.5);padding:calc(var(--u)*.9);background:#fff;box-shadow:0 0 0 calc(var(--u)*.12) rgba(29,33,37,.4)}
+.stp .karte-hinten .k-muster{top:calc(var(--u)*24.5);right:calc(var(--u)*3)}
+.stp .karte-hinten::after{content:"";position:absolute;left:0;top:0;width:calc(var(--u)*1.6);height:100%;background:#F97706}
+.stp .karte-hinten .k-rtitel,.stp .karte-hinten .k-tabelle,.stp .karte-hinten .k-unten{margin-left:calc(var(--u)*1)}
+.stp .karte-hinten .k-tabelle{width:calc(var(--u)*76.6)}
+.stp .karte .k-tabelle,.stp .karte .k-hinweise{word-spacing:.16em;letter-spacing:.01em}
+.stp .karte .k-tabelle thead b{margin-right:.25em}
+/* Seite: Vorschau und Druck */
+.stp.karten-seite .bereich{max-width:1120px}
+.stp .bereich .kv-gross{display:flex;flex-wrap:wrap;gap:clamp(16px,3vw,36px);justify-content:center;padding:clamp(18px,3vw,36px);border-radius:6px;background:#C9CED2}
+.stp .kv-gross .karte{--u:min(5.2px,calc((100vw - 72px)/85.6));box-shadow:0 18px 40px -14px rgba(29,33,37,.6),0 0 0 1px rgba(29,33,37,.25)}
+.stp .kv-gross figure{margin:0;display:grid;gap:8px;justify-items:center}
+.stp .kv-gross figcaption{font-weight:600;font-size:.92rem}
+.stp .v-karte .karte{--u:min(3.2px,calc((100vw - 64px)/85.6))}
+/* Druckansicht ?druck=1 und Ausdruck: je Seite eine Kartenseite mit 10 mm Rand und Schnittmarken */

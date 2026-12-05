@@ -1,0 +1,49 @@
+/* Etap 4: konto kursanta, karta certyfikatu, /start, /firma, /verify, strony prawne (makieta, rundy 20-25).
+   Plik pisany ręcznie, ładowany po generowanych makieta-bereich.css i makieta-karte.css. Wszystko wewnątrz .stp;
+   nowe klasy mają przedrostek kb- (konto, bereich) albo stp-karte. */
+
+/* Karta certyfikatu: opakowanie .stp bez tła strony (działa też na starszych stronach) */
+.stp.stp-karte{background:none;min-height:0;overflow:visible;font-size:1rem}
+.stp.stp-karte{width:100%;max-width:340px}
+.stp.stp-karte:has(.kk-wender){max-width:none}
+/* Karta w koncie: przód, tył po przycisku (wallet.css makiety) */
+.stp .kk-wender{display:grid;gap:10px;justify-items:start;align-content:start;max-width:100%}
+.stp .kk-wender .karte{--u:min(3.5px,calc((100vw - 64px)/85.6))}
+.stp .kk-wender .knopf{min-height:44px}
+.stp .v-karte .kk-wender .karte{--u:min(3.2px,calc((100vw - 64px)/85.6))}
+/* Tył bez kolumny „Gerät, Tragfähigkeit” (pola nie ma w systemie): szersza Geräteart i Datum */
+.stp .k-tabelle.k-ohne-geraet thead th:nth-child(1){width:calc(var(--u)*8.4)}
+.stp .k-tabelle.k-ohne-geraet thead th:nth-child(2){width:calc(var(--u)*38)}
+.stp .k-tabelle.k-ohne-geraet thead th:nth-child(3){width:calc(var(--u)*15)}
+.stp .k-tabelle.k-ohne-geraet thead th:nth-child(4){width:auto}
+.stp .karte img.k-qr{display:block;object-fit:contain}
+
+/* Konto kursanta */
+.stp .kasse-kopf .b-ich{color:var(--tinte)}
+.stp .kasse-kopf .b-ich svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.stp .kasse-kopf .b-ich span{max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stp .bereich .ko-laden{margin:24px 0}
+/* Kroki drogi: zrobione na zielono (makieta: html[data-zustand-aktiv="schein"]), bieżący w akcencie */
+.stp .b-schritte li[data-stand="fertig"]{border-top-color:#17603A}
+.stp .b-schritte li[data-stand]{font-style:normal}
+.stp .b-schritte li>span{overflow-wrap:anywhere}
+.stp .b-liste li>em{flex:none}
+.stp .b-liste a strong{overflow:hidden;text-overflow:ellipsis}
+.stp .b-produkt h3,.stp .b-termin h3{overflow-wrap:anywhere}
+.stp .kb-abgelaufen{background:#F1F3F4}
+.stp .kb-hinweis{padding:10px 14px;border-left:6px solid #A84A00;border-radius:3px;background:#FFF4E8;color:#5C2800;font-weight:600}
+.stp .b-schein>div:last-child>h2 em{font-size:.9rem}
+.stp .b-schein .ku-daten dd{overflow-wrap:anywhere}
+.stp .b-bestellung dd{min-width:0;overflow-wrap:anywhere}
+.stp .kb-produkt{color:var(--tinte)!important;font-size:1rem!important}
+.stp .kb-mail{overflow-wrap:anywhere}
+.stp .b-plaetze{gap:10px}
+.stp .pl-akt .d-textknopf:disabled{opacity:.5;cursor:default}
+.stp .b-leer p{margin:0}
+.stp .bereich .knopf:disabled{opacity:.6;cursor:progress}
+@media (max-width:860px){
+  .stp .b-schritte li[data-stand="fertig"]{border-left-color:#17603A}
+  .stp .bereich-seite .kasse-kopf .sw-kopf{margin-left:auto}
+  .stp .bereich-seite .kasse-kopf .sw-name{display:none}
+  .stp .b-schein{justify-items:start}
+}
