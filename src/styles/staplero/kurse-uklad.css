@@ -80,6 +80,9 @@
   .stp .kz-punkte{gap:1px 14px;font-size:.88rem}
   .stp .kz-daten{display:flex;flex-wrap:wrap;gap:1px 18px;padding-top:8px;border-top:1px solid rgba(29,33,37,.12);font-size:.9rem}
   .stp .kz-daten div{display:flex;gap:6px}
+  /* Miejsce na dwie linie języków: gdy przeglądarka na jedną klatkę pokaże krój zastępczy (doładowanie arkusza krojów),
+     linia się łamie i bez tej rezerwy cały wiersz zmieniałby wysokość (CLS) */
+  .stp .kz-daten .kz-sprachen{flex-basis:100%;min-height:2.8em}
   .stp .kz-kurs>.kz-online{justify-self:start;margin:2px 0 2px 6px}
   .stp .kz-termin{align-self:end;padding-top:0}
   .stp .kz-preis{align-self:end}

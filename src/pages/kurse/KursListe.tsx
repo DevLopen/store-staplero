@@ -108,7 +108,7 @@ const KursZeile = ({ p, haupt, sprache, orte, geld, datum }: {
       <dl className="kz-daten">
         {p.durationDays ? <div><dt>{tr(KURSSEITE.dauer)}</dt><dd>{fill(tr(p.durationDays === 1 ? KURSSEITE.tag : KURSSEITE.tage), { n: p.durationDays })}</dd></div> : null}
         {(p.languages ?? []).length > 0 && (
-          <div><dt>{tr(KURSSEITE.sprachen)}</dt><dd>{(p.languages ?? []).map((s, i) => <span key={s}>{i > 0 && ", "}<span lang={s}>{ENDONYM[s]}</span></span>)}</dd></div>
+          <div className="kz-sprachen"><dt>{tr(KURSSEITE.sprachen)}</dt><dd>{(p.languages ?? []).map((s, i) => <span key={s}>{i > 0 && ", "}<span lang={s}>{ENDONYM[s]}</span></span>)}</dd></div>
         )}
       </dl>
       {p.type === "online"
