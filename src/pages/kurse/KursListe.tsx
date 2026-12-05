@@ -9,7 +9,7 @@ import { ENDONYM, leseKurssprache } from "@/components/staplero/sprache";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { KOPF, KURSE as KTX, KURSSEITE, fill } from "@/i18n/startseite.i18n";
 import { getProductBySlug, getProducts } from "@/api/product.api";
-import { COURSE_LANGUAGES, CourseLanguage, Product, ProductLocation, currentPrice, grossOf, localize } from "@/types/product.types";
+import { COURSE_LANGUAGES, CourseLanguage, Product, ProductLocation, currentPrice, grossOf, localize, localizeList } from "@/types/product.types";
 import { LISTE, SITE_URL, kursSeo, listeJsonLd } from "@/seo/kurse.seo";
 import { BILD, geldFormat, datumFormat, naechsterTermin, freiText } from "./kursDaten";
 import "@/styles/staplero/makieta-kurs.css";
@@ -44,7 +44,7 @@ const KursListe = () => {
         <section className="kl" id="top">
           <div className="kl-kopf">
             <h1>{t("products.title")}</h1>
-            <p className="gross">{t("products.subtitle")}</p>
+            <p className="gross">{t("products.subtitle")} {sprachen.length > 1 && tr(KURSSEITE.listeText)}</p>
           </div>
           {sprachen.length > 1 && (
             <form className="kl-filter" onSubmit={(e) => e.preventDefault()}>
@@ -97,6 +97,9 @@ const KursZeile = ({ p, haupt, sprache, orte, geld, datum }: {
       <div className="kl-text">
         <h2><Link to={ziel}>{titel}</Link></h2>
         <p>{localize(p.shortDescription, language).replace(/\*\*([^*]+)\*\*/g, "$1")}</p>
+        {localizeList(p.benefits, language).filter(Boolean).length > 0 && (
+          <ul className="kl-punkte">{localizeList(p.benefits, language).filter(Boolean).slice(0, 4).map((b, i) => <li key={i}>{b.replace(/\*\*([^*]+)\*\*/g, "$1")}</li>)}</ul>
+        )}
       </div>
       <dl className="kl-daten">
         {p.durationDays ? <div><dt>{tr(KURSSEITE.dauer)}</dt><dd>{fill(tr(p.durationDays === 1 ? KURSSEITE.tag : KURSSEITE.tage), { n: p.durationDays })}</dd></div> : null}

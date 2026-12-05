@@ -56,6 +56,7 @@ export const FUSS = {
   impressum: d("Impressum", "Imprint", "Impressum", "Вихідні дані"),
   datenschutz: d("Datenschutz", "Privacy Policy", "Polityka prywatności", "Конфіденційність"),
   agb: d("AGB", "Terms", "Regulamin", "Умови"),
+  claim: d("Staplerausbildung für Gabelstaplerfahrer nach DGUV Vorschrift 68.", "Forklift training for forklift drivers according to DGUV Regulation 68.", "Szkolenie operatorów wózków widłowych według DGUV Vorschrift 68.", "Навчання водіїв навантажувачів згідно з DGUV Vorschrift 68."),
   rechte: d("Alle Rechte vorbehalten.", "All rights reserved.", "Wszelkie prawa zastrzeżone.", "Всі права захищені."),
   entwickelt: d("Website entwickelt von", "Website developed by", "Strona wykonana przez", "Сайт розроблено"),
   bildHinweis: d(
@@ -322,6 +323,7 @@ export const KURSSEITE = {
   onlineT: d("Inkl. Online-Theoriekurs", "Incl. online theory course", "W cenie kurs teorii online", "Включно з онлайн-курсом теорії"),
   onlineTage: d("{n} Tage Zugang direkt nach der Buchung", "{n} days of access right after booking", "{n} dni dostępu zaraz po rezerwacji", "{n} днів доступу одразу після бронювання"),
   onlineOhneTage: d("Zugang direkt nach der Buchung", "Access right after booking", "Dostęp zaraz po rezerwacji", "Доступ одразу після бронювання"),
+  listeText: d("Wählen Sie Ihre Kurssprache: Bei jedem Kurs steht der nächste freie Termin in dieser Sprache.", "Choose your course language: each course shows the next available date in that language.", "Wybierz język kursu: przy każdym kursie zobaczysz najbliższy wolny termin w tym języku.", "Оберіть мову курсу: біля кожного курсу буде найближча вільна дата цією мовою."),
   dauer: d("Dauer", "Duration", "Czas trwania", "Тривалість"),
   tag: d("{n} Tag", "{n} day", "{n} dzień", "{n} день"),
   tage: d("{n} Tage", "{n} days", "{n} dni", "{n} дні"),

@@ -19,6 +19,7 @@ const Fuss = ({ startseite = false }: { startseite?: boolean }) => {
         <Link to="/" className="fuss-logo" aria-label="Staplero">
           <img src={logo} alt="Staplero" width={112} height={40} loading="lazy" />
         </Link>
+        <p className="fuss-claim">{t(FUSS.claim)}</p>
         <nav aria-label={t(FUSS.seiten)} className="fuss-seiten">
           <Link to="/schulungen">{t(FUSS.kurse)}</Link>
           <Link to="/firmenschulung-berlin">{t(FUSS.firmen)}</Link>
