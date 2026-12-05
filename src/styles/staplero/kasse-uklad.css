@@ -82,3 +82,13 @@
 /* Cele dotyku: logo w wąskim nagłówku i krótkie linki prawne („AGB”) od 44 px */
 .stp .kasse-kopf .logo{display:inline-flex;align-items:center;min-height:44px}
 .stp .konto-recht a{padding:12px 10px;margin:-12px -10px}
+
+/* Licznik osób w podsumowaniu kasy (makieta, runda 19) i język kursu z flagą */
+.stp .ku-daten div.ka-personen-zeile.ka-personen-zeile{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.stp .ka-personen-zeile dt{display:grid;gap:2px}
+.stp .ka-frei{font-size:.84rem;line-height:1.3;color:var(--text-2)}
+.stp .ku-daten dd div.ka-zaehler{display:flex;grid-template-columns:none;justify-content:flex-end}
+.stp .ka-zaehler output{font-size:calc(1.3rem*var(--ks))}
+.stp .ka-sprachen{display:flex;flex-wrap:wrap;gap:4px 0}
+.stp .ka-sprachen .ku-fl{gap:7px;margin-right:12px}
+.stp .ka-sprachen .ku-fl .fl{width:22px;height:14px}

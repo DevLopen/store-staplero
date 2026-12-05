@@ -6,8 +6,10 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { getToken } from "@/utils/auth";
 import { KasseSeite } from "@/components/staplero/Kasse";
 import { KASSE, tx } from "@/i18n/kasse.i18n";
-import { formatCourseDate } from "@/types/product.types";
+import { formatCourseDate, grossOf, type CourseLanguage } from "@/types/product.types";
 import { geldFormat } from "@/pages/kurse/kursDaten";
+import { ENDONYM } from "@/components/staplero/sprache";
+import { KURSSEITE } from "@/i18n/startseite.i18n";
 
 // Kasa w nowym wyglądzie (makieta 2026-12-04, runda 19). Logika, walidacja, dane z location.state
 // (ProductDetail) i wysyłka do /checkout/create-session bez zmian względem produkcji; zmieniony tylko wygląd.
@@ -37,9 +39,12 @@ interface CheckoutData {
         time: string;
         availableSpots: number;
         price: number;
+        basePrice?: number;     // cena netto za osobę (ProductDetail), backend ją weryfikuje
         participantCount?: number;
     };
     includesOnlineAccess?: boolean; // pakiet: kurs praktyczny z dostępem online
+    // Języki wybranego terminu: tylko do podsumowania kasy, nie idą do /checkout/create-session
+    courseLanguages?: CourseLanguage[];
 }
 
 // Opcjonalny e-mail osoby na miejscu. Zaproszenie zawsze w języku kupującego (języku zamówienia).
@@ -77,6 +82,7 @@ const SeatEmailFields = ({
 type BuyerType = "private" | "company";
 
 const MAX_ONLINE_QUANTITY = 6; // jak w backendzie (checkoutController)
+const MAX_SEATS = 6;           // kurs praktyczny: najwyżej 6 osób w zamówieniu (checkoutController, MAX_SEATS_PER_ORDER)
 
 const Checkout = () => {
     const navigate = useNavigate();
@@ -128,16 +134,26 @@ const Checkout = () => {
         postalCode: "",
     });
 
-    // Dane dodatkowych uczestników — liczba osób została ustalona na poprzednim kroku
-    // (ProductDetail). Dla każdej osoby zbieramy osobno imię i nazwisko,
-    // tak samo jak dla głównego kupującego.
+    // Liczba osób: startowo z karty kursu (ProductDetail), w kasie zmieniana licznikiem w podsumowaniu
+    // (makieta, runda 19): od 1 do 6 (MAX_SEATS), przy kursie praktycznym najwyżej tyle, ile wolnych miejsc.
+    // Cenę i tak liczy backend z liczby uczestników (checkoutController), tu tylko ją pokazujemy.
+    const isOnlineOrder = checkoutData?.type === "online";
+    const startCount = isOnlineOrder
+        ? Math.floor(Number(checkoutData?.quantity) || 1)
+        : checkoutData?.practicalCourse?.participantCount || 1;
+    const maxCount = isOnlineOrder
+        ? MAX_ONLINE_QUANTITY
+        : Math.max(1, Math.min(MAX_SEATS, checkoutData?.practicalCourse?.availableSpots || 1));
+    const [count, setCount] = useState(() => Math.min(maxCount, Math.max(1, startCount)));
+    // Dla każdej osoby zbieramy osobno imię i nazwisko, tak samo jak dla głównego kupującego.
     // Gdy kupujący sam uczestniczy, jest Teilnehmer 1 i podaje się tylko pozostałe osoby;
     // gdy nie — trzeba podać imiona wszystkich (lista uczestników i certyfikat).
-    const participantCount = checkoutData?.practicalCourse?.participantCount || 1;
+    // Pola trzymamy dla 6 osób, żeby wpisane imiona nie znikały przy zmianie licznika.
+    const participantCount = count;
     const [participantNames, setParticipantNames] = useState<({ firstName: string; lastName: string } & SeatEmail)[]>(
-        Array.from({ length: participantCount }, () => ({ firstName: "", lastName: "", email: "" }))
+        Array.from({ length: MAX_SEATS }, () => ({ firstName: "", lastName: "", email: "" }))
     );
-    const additionalParticipants = buyerParticipates ? participantNames.slice(0, participantCount - 1) : participantNames;
+    const additionalParticipants = buyerParticipates ? participantNames.slice(0, participantCount - 1) : participantNames.slice(0, participantCount);
     // numer osoby na liście: przy udziale kupującego pierwsza wpisywana osoba to Teilnehmer 2
     const participantNo = (i: number) => i + (buyerParticipates ? 2 : 1);
 
@@ -175,8 +191,8 @@ const Checkout = () => {
         setBillingAddress({ ...billingAddress, [e.target.name]: e.target.value });
     };
 
-    // Kurs online: liczba dostępów z karty produktu (1–6). Kwotę i tak liczy backend.
-    const onlineQuantity = Math.min(MAX_ONLINE_QUANTITY, Math.max(1, Math.floor(Number(checkoutData?.quantity) || 1)));
+    // Kurs online: liczba dostępów (1–6), startowo z karty produktu, zmieniana licznikiem. Kwotę i tak liczy backend.
+    const onlineQuantity = Math.min(MAX_ONLINE_QUANTITY, Math.max(1, count));
     const quantity = checkoutData?.type === "online" ? onlineQuantity : participantCount;
 
     // Wszystkie miejsca z polem e-mail (bez miejsca kupującego): seatIndex + wartość
@@ -214,7 +230,10 @@ const Checkout = () => {
 
     const calculateTotal = () => {
         if (checkoutData.type === "practical" && checkoutData.practicalCourse) {
-            return checkoutData.practicalCourse.price;
+            // Cena za osobę jak na karcie kursu (brutto z ceny netto), razy liczba osób z licznika
+            const pc = checkoutData.practicalCourse;
+            const unit = pc.basePrice != null ? grossOf(pc.basePrice) : pc.price / Math.max(1, startCount);
+            return Math.round(unit * participantCount * 100) / 100;
         }
         const unit = checkoutData.unitPrice ?? checkoutData.price;
         return Math.round(unit * onlineQuantity * 100) / 100;
@@ -349,6 +368,9 @@ const Checkout = () => {
                     practicalCourse: checkoutData.practicalCourse
                         ? {
                             ...checkoutData.practicalCourse,
+                            // liczba osób z licznika w kasie (backend liczy cenę z liczby uczestników)
+                            participantCount,
+                            price: calculateTotal(),
                             additionalParticipants: additionalParticipants.map((p) => ({
                                 firstName: p.firstName.trim(),
                                 lastName: p.lastName.trim(),
@@ -415,6 +437,21 @@ const Checkout = () => {
     const geld = geldFormat(language);
     const opt = <span className="k-opt">{L(KASSE.freiwillig)}</span>;
     const personen = t("checkout.participantsN").replace("{n}", String(quantity));
+    // Język kursu z karty kursu (języki terminu albo wybrany język); stary link bez tych danych: wiersza nie ma
+    const kursSprachen = (checkoutData.courseLanguages ?? []).filter((l) => l in ENDONYM);
+    const frei = pcInfo?.availableSpots;
+    const freiText = !isOnlineOrder && frei ? t(frei < 5 ? "products.fewSpots" : "products.spotsLeft").replace("{n}", String(frei)) : "";
+    const zaehler = (
+        <div className="zaehler ka-zaehler">
+            <button type="button" aria-label={L(KURSSEITE.weniger)} disabled={count <= 1} onClick={() => setCount((c) => Math.max(1, c - 1))}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
+            </button>
+            <output aria-live="polite">{count}</output>
+            <button type="button" aria-label={L(KURSSEITE.mehr)} disabled={count >= maxCount} onClick={() => setCount((c) => Math.min(maxCount, c + 1))}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" /></svg>
+            </button>
+        </div>
+    );
     const invoiceTo = isCompany ? company.name.trim() || t("checkout.yourCompany") : t("checkout.invoicePrivate");
 
     const buyerOptions: { value: BuyerType; title: string; text: string }[] = [
@@ -429,17 +466,28 @@ const Checkout = () => {
                 <>
                     {courseDate && <div><dt>{L(KASSE.termin)}</dt><dd>{courseDate}</dd></div>}
                     {pcInfo.time && <div><dt>{L(KASSE.zeit)}</dt><dd>{pcInfo.time}</dd></div>}
+                    {kursSprachen.length > 0 && (
+                        <div>
+                            <dt>{t("products.courseLanguage")}</dt>
+                            <dd className="ka-sprachen">
+                                {kursSprachen.map((l) => (
+                                    <span key={l} className="ku-fl"><i className={`fl fl-${l}`} aria-hidden="true" /><span lang={l}>{ENDONYM[l]}</span></span>
+                                ))}
+                            </dd>
+                        </div>
+                    )}
                     {placeShort && <div><dt>{L(KASSE.ort)}</dt><dd>{placeShort}{pcInfo.locationAddress && <span className="ka-adresse">{pcInfo.locationAddress}</span>}</dd></div>}
                 </>
             ) : (
                 <div><dt>{L(KASSE.kurs)}</dt><dd>{t("checkout.onlineAccess")}</dd></div>
             )}
-            <div>
-                <dt>{L(KASSE.teilnehmer)}</dt>
-                <dd>
-                    {quantity}
-                    {checkoutData.type === "online" && onlineQuantity > 1 && ` × ${geld(checkoutData.unitPrice ?? checkoutData.price)}`}
-                </dd>
+            <div className="ka-personen-zeile">
+                <dt>
+                    {L(KASSE.teilnehmer)}
+                    {freiText && <span className="ka-frei">{freiText}</span>}
+                    {checkoutData.type === "online" && onlineQuantity > 1 && <span className="ka-frei">{onlineQuantity} × {geld(checkoutData.unitPrice ?? checkoutData.price)}</span>}
+                </dt>
+                <dd>{zaehler}</dd>
             </div>
             <div><dt>{L(KASSE.rechnungAn)}</dt><dd>{invoiceTo}</dd></div>
         </dl>

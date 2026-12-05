@@ -423,6 +423,10 @@ const ProductDetail = () => {
         courseName: title,
         includesOnlineAccess: !!product.includesOnlineAccess,
         price: total,
+        // Tylko do podsumowania kasy (nie idzie do /checkout/create-session): języki terminu,
+        // a gdy klient wybrał język w filtrze, ten jeden język
+        courseLanguages:
+          languageFilter !== "all" && date.languages?.includes(languageFilter) ? [languageFilter] : date.languages ?? [],
         practicalCourse: {
           locationId: location._id,
           locationName: location.city,
