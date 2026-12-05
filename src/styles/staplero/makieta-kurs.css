@@ -1,0 +1,586 @@
+/* PLIK GENEROWANY z design/makieta-2026-12-04/kurs.css przez research/wdrozenie-etap1-css.cjs. Nie edytuj ręcznie, poprawki w anpassungen.css.
+   Wszystkie reguły działają tylko wewnątrz elementów z klasą .stp (nowa belka, menu, stopka i strona główna). */
+/* Staplero Entwurf, Runde 6: Kursseite „Staplerschein Stufe 1“. Baut auf site.css auf (Palette, Schrift, Knöpfe, Leiste, Menü, Theorie, Fragen). */
+
+/* ── Kurskarte: links der Kurs, rechts der Kaufblock (Sprache, Termin, Preis, Knopf) ── */
+.stp .karte{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);column-gap:clamp(24px,4vw,72px);align-items:start;
+  padding-top:clamp(92px,11svh,116px)!important;padding-bottom:clamp(40px,5vw,72px)!important}
+.stp .karte::before{background:radial-gradient(70% 70% at 20% 30%,#fff 0,rgba(255,255,255,0) 70%),linear-gradient(180deg,#EEF0F1 0,#DDE1E3 100%)!important}
+.stp .zurueck a{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;text-decoration:none;color:var(--text-2)}
+.stp .zurueck a:hover{color:var(--text)}
+.stp .zurueck svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stp .karte h1{font-size:calc(clamp(2.6rem,4.9vw,5rem)*var(--ks));line-height:.96}
+.stp .karte h1 span{display:block;white-space:nowrap}
+.stp .karte .gross{margin-top:16px;max-width:34rem;color:#2D3237}
+.stp .haken{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(20px,3vw,44px)}
+.stp .haken li{position:relative;padding:12px 0 12px 32px;border-top:1px solid rgba(29,33,37,.14);font-weight:500}
+.stp .haken li::before{content:"";position:absolute;left:2px;top:.95em;width:18px;height:18px;border-radius:50%;
+  background:#1D2125 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.300l2.600 2.500L12 5.400' fill='none' stroke='%23fff' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat}
+.stp .haken.kurz{margin-top:20px;max-width:40rem}
+.stp .haken.kurz li{padding:9px 0 9px 30px;border:0;font-size:.98rem}
+.stp .haken.kurz li::before{top:.72em}
+.stp .karte-bild{position:relative;margin:22px 0 0;max-width:34rem;padding-bottom:7%}
+.stp .k-foto{width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:4px;box-shadow:0 1px 2px rgba(29,33,37,.1),0 24px 50px -14px rgba(29,33,37,.4)}
+.stp .k-stapler{position:absolute;right:-9%;bottom:0;width:46%;filter:drop-shadow(0 16px 12px rgba(29,33,37,.3))}
+
+/* Kaufblock */
+.stp .kauf{position:sticky;top:88px;display:grid;gap:14px;padding:clamp(18px,1.8vw,26px);border-radius:6px;
+  box-shadow:0 1px 1px rgba(29,33,37,.06),0 8px 18px rgba(29,33,37,.08),0 34px 70px -20px rgba(29,33,37,.32)}
+.stp .kauf-kopf{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:6px 20px;padding-bottom:14px;border-bottom:1px solid rgba(29,33,37,.14)}
+.stp .kauf-preis strong{display:block;font:800 calc(clamp(2.4rem,3.4vw,3.3rem)*var(--ks))/1 var(--kopf);letter-spacing:var(--kl)}
+.stp .kauf-preis span{display:block;margin-top:4px;font-size:.92rem;color:var(--text-2)}
+.stp .kauf-ort{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.98rem}
+.stp .kauf-ort svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.stp .kauf-feld{min-width:0;margin:0;padding:0;border:0}
+.stp .kauf-feld legend{padding:0;margin-bottom:8px;font-weight:600}
+/* Sprachwahl: schmale Felder mit dem Namen der Sprache in eigener Schrift, gewählt = dunkel */
+.stp .chips{display:flex;flex-wrap:wrap;gap:6px}
+.stp .chip{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:3px;font:500 1rem/1 var(--lauf);color:var(--text);cursor:pointer;
+  box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.3);transition:background-color .2s,color .2s}
+.stp .chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.stp .chip:hover{background:var(--beton)}
+.stp .chip:has(input:checked){background:var(--tinte);color:var(--hell);font-weight:600;box-shadow:none}
+.stp .chip:has(input:focus-visible){outline:3px solid var(--signal);outline-offset:2px}
+.stp .chip.leer{color:#6B7177;box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.16)}
+/* Termine: jede Zeile ist ein Auswahlfeld */
+.stp .termin-liste{display:grid;gap:8px}
+.stp .termin-opt{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:4px 12px;min-height:62px;padding:9px 14px;border-radius:4px;cursor:pointer;
+  box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.22);transition:background-color .2s,box-shadow .2s}
+.stp .termin-opt input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.stp .termin-opt::before{content:"";width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.45);transition:background-color .2s,box-shadow .2s}
+.stp .termin-opt:hover{background:var(--papier)}
+.stp .termin-opt:has(input:checked){background:#FFF5EA;box-shadow:inset 0 0 0 2px var(--signal)}
+.stp .termin-opt:has(input:checked)::before{background:var(--signal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.300l2.600 2.500L12 5.400' fill='none' stroke='%231D2125' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:none}
+.stp .termin-opt:has(input:focus-visible){outline:3px solid var(--tinte);outline-offset:2px}
+.stp .to-datum strong{display:block;font-weight:600;line-height:1.25}
+.stp .to-datum span{font-size:.9rem;color:var(--text-2)}
+.stp .to-rechts{display:grid;justify-items:end;gap:2px;text-align:right}
+.stp .to-sprache{font-weight:600;font-size:.95rem}
+.stp .to-frei{font-size:.9rem;color:var(--text-2)}
+.stp .to-frei.knapp{color:#A84A00;font-weight:600}
+.stp .termin-opt.aus{cursor:default;box-shadow:inset 0 0 0 1px rgba(29,33,37,.12);color:#6B7177}
+.stp .termin-opt.aus input{cursor:default}
+.stp .termin-opt.aus:hover{background:none}
+.stp .termin-opt.aus .to-datum span,.stp .termin-opt.aus .to-frei{color:#6B7177}
+.stp .termin-opt[hidden]{display:none}
+.stp .kauf-leer{padding:14px;border-radius:4px;background:var(--papier)}
+.stp .kauf-leer a,.stp .kauf-melden a,.stp .kl-leer a{display:inline-block;padding:12px 0;font-weight:600;white-space:nowrap}
+.stp .kauf-personen{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;border-top:1px solid rgba(29,33,37,.14)}
+.stp .kauf-personen[hidden]{display:none}
+.stp .kauf-personen p strong{display:block;font-weight:600}
+.stp .kauf-personen p span{font-size:.9rem;color:var(--text-2)}
+.stp .zaehler{display:flex;align-items:center;gap:4px}
+.stp .zaehler button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:3px;background:none;color:var(--text);box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.3);cursor:pointer;transition:background-color .2s}
+.stp .zaehler button:hover{background:var(--beton)}
+.stp .zaehler button:disabled{color:#9AA1A8;box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.14);cursor:default}
+.stp .zaehler svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.stp .zaehler output{min-width:2.2em;text-align:center;font:800 1.5rem/1 var(--kopf)}
+.stp .kauf-cta{width:100%}
+.stp .kauf-cta[aria-disabled="true"]{background:var(--tinte);color:var(--hell)}
+.stp .kauf-summe{margin-top:-4px;font-size:.95rem;color:var(--text-2);text-align:center}
+.stp .kauf-hinweise{display:grid;gap:4px;padding-top:12px;border-top:1px solid rgba(29,33,37,.14);font-size:.94rem;color:var(--text-2)}
+.stp .kauf-hinweise li{position:relative;padding-left:24px}
+.stp .kauf-hinweise li::before{content:"";position:absolute;left:2px;top:.45em;width:11px;height:6px;border-left:2px solid #1E7A46;border-bottom:2px solid #1E7A46;transform:rotate(-45deg)}
+.stp .kauf-melden{border:0}
+.stp .kauf-melden summary{min-height:44px;padding:0;font:600 .98rem/1.2 var(--lauf);letter-spacing:0}
+.stp .kauf-melden p{padding:0 0 4px;font-size:.95rem}
+
+/* ── Enthalten ── */
+.stp .k-enthalten{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:clamp(28px,5vw,88px);align-items:start}
+.stp .k-enthalten h2{font-size:calc(clamp(2.2rem,4.2vw,4rem)*var(--ks))}
+.stp .k-zusatz{margin-top:16px;color:var(--text-2);max-width:40rem}
+
+/* ── Alle Kurse ── */
+.stp .kl{padding-top:clamp(100px,13svh,136px)!important}
+.stp .kl::before{background:radial-gradient(70% 60% at 15% 0%,#fff 0,rgba(255,255,255,0) 70%),linear-gradient(180deg,#EEF0F1 0,#DDE1E3 100%)!important}
+.stp .kl h1{font-size:calc(clamp(3rem,6vw,6rem)*var(--ks));line-height:.94}
+.stp .kl-kopf .gross{margin-top:14px;max-width:36rem;color:#2D3237}
+.stp .kl-filter{display:flex;flex-wrap:wrap;gap:16px clamp(24px,4vw,64px);margin-top:clamp(20px,2.6vw,34px)}
+.stp .kl-liste{margin-top:clamp(18px,2.2vw,28px)}
+.stp .kl-kurs{display:grid;grid-template-columns:clamp(150px,18vw,260px) minmax(0,1.35fr) minmax(0,1.3fr) minmax(0,.9fr) 9.6rem 10.4rem;gap:6px clamp(14px,2vw,32px);align-items:center;padding:clamp(16px,1.6vw,22px) clamp(18px,2.4vw,36px);border-top:1px solid rgba(29,33,37,.14)}
+.stp .kl-kurs:first-child{border-top:0}
+.stp .kl-kurs[hidden]{display:none}
+.stp .kl-bild{width:74%;justify-self:center;max-height:120px;object-fit:contain;object-position:50% 100%}
+.stp .kl-haupt .kl-bild{width:100%}
+.stp .kl-kurs .knopf{justify-self:stretch}
+.stp .kl-text h2{font-size:calc(clamp(1.6rem,2.1vw,2.1rem)*(var(--ks) + .06));line-height:1.02}
+.stp .kl-text h2 a{display:inline-block;padding:10px 0;text-decoration:none}
+.stp .kl-text h2 a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;text-decoration-color:var(--signal)}
+.stp .kl-text p{margin-top:0;font-size:.98rem;color:var(--text-2);max-width:32rem}
+.stp .kl-daten{display:grid;gap:4px;margin:0;font-size:.95rem}
+.stp .kl-daten div{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px}
+.stp .kl-daten dt{color:var(--text-2)}
+.stp .kl-daten dd{margin:0;font-weight:500}
+.stp .kl-termin{display:grid;gap:1px}
+.stp .kl-label{font-size:.9rem;color:var(--text-2)}
+.stp .kl-datum{font-weight:600;line-height:1.25}
+.stp .kl-frei{font-size:.9rem;color:var(--text-2)}
+.stp .kl-preis{text-align:right;white-space:nowrap}
+.stp .kl-preis strong{display:block;font:800 calc(clamp(1.9rem,2.5vw,2.5rem)*(var(--ks) + .06))/1 var(--kopf);letter-spacing:var(--kl)}
+.stp .kl-preis s{font-size:.92rem;color:var(--text-2)}
+.stp .kl-preis span{display:block;margin-top:3px;font-size:.84rem;color:var(--text-2)}
+/* Hauptkurs: größer, mit hellem Feld */
+.stp .kl-haupt{padding-block:clamp(22px,2.6vw,36px);background:linear-gradient(90deg,#FFF8F0,#fff 55%)}
+.stp .kl-haupt .kl-bild{max-height:170px}
+.stp .kl-haupt .kl-text h2{font-size:calc(clamp(2rem,3vw,3rem)*(var(--ks) + .04))}
+.stp .kl-leer{margin-top:16px;padding:16px 20px;border-radius:4px;background:var(--karte)}
+.stp .kl-leer a{font-weight:600;white-space:nowrap}
+.stp .kl-hinweis{margin-top:16px}
+.stp .kl-firmen{display:grid;grid-template-columns:minmax(0,1.4fr) auto;gap:clamp(24px,5vw,80px);align-items:center}
+.stp .kl-firmen h2{font-size:calc(clamp(2.2rem,4.2vw,4rem)*var(--ks));max-width:13em}
+.stp .kl-firmen .gross{margin-top:14px;color:var(--hell-2);max-width:36rem}
+
+/* ── Ablauf ── */
+.stp .k-ablauf h2{max-width:10em}
+.stp .k-tage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,64px);margin-top:clamp(28px,3.4vw,48px);align-items:start}
+.stp .k-tag:nth-child(2){margin-top:clamp(0px,5vw,72px)}
+.stp .k-tag .duo{aspect-ratio:16/9}
+.stp .k-tag h3{margin-top:22px}
+.stp .punkte{margin-top:12px}
+.stp .punkte li{position:relative;padding:8px 0 8px 22px;border-top:1px solid rgba(29,33,37,.1);color:var(--text-2)}
+.stp .punkte li:first-child{border-top:0}
+.stp .punkte li::before{content:"";position:absolute;left:2px;top:1.05em;width:8px;height:2px;background:var(--text)}
+.stp .k-ende{margin-top:12px;font-weight:600}
+
+/* ── Zertifikat ── */
+.stp .k-zertifikat{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center}
+.stp .k-zertifikat .stempel{width:clamp(130px,16vw,220px)}
+.stp .k-zertifikat h2{font-size:calc(clamp(2.2rem,4.2vw,4rem)*var(--ks));max-width:14em}
+.stp .k-zertifikat .gross{margin-top:18px;max-width:38rem;color:var(--text-2)}
+
+/* ── Voraussetzungen ── */
+.stp .k-voraus{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,88px);align-items:start}
+.stp .k-voraus-kopf .gross{margin-top:18px;max-width:30rem;color:var(--text-2)}
+.stp .k-hinweis{margin-top:26px;padding:clamp(18px,2.2vw,28px)}
+.stp .k-hinweis p{margin-top:10px;color:var(--text-2)}
+.stp .k-liste{margin:0}
+.stp .k-liste li{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.stp .k-liste span{color:var(--text-2)}
+.stp .k-mitbringen{margin-top:18px}
+
+/* ── Schluss ── */
+.stp .k-schluss{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,10vw,170px);align-items:start}
+.stp .k-schluss .kontakt-wege{margin-top:0}
+
+@media (max-width:860px){
+  /* Kurskarte am Telefon: Titel, dann sofort der Kaufblock, darunter Vorteile und Bild. Der Knopf bleibt in der unteren Leiste. */
+  .stp .karte{display:flex;flex-direction:column;padding-top:64px!important;padding-bottom:32px!important}
+  .stp .karte-info{display:contents}
+  .stp .zurueck{order:1}
+  .stp .karte h1{order:2;font-size:calc(min(2.5rem,10.6vw)*var(--ks))}
+  .stp .karte .gross{order:5;margin-top:18px;font-size:.98rem}
+  .stp .zurueck a{min-height:44px;font-size:.94rem}
+  .stp .kauf{order:4;position:static;margin:10px -6px 0;padding:12px 14px 14px;gap:10px}
+  .stp .haken.kurz{order:6;grid-template-columns:1fr;margin-top:10px}
+  .stp .karte-bild{order:7;margin:14px 6% 0 0}
+  .stp .kauf-kopf{padding-bottom:10px}
+  .stp .kauf-preis strong{font-size:calc(2.1rem*var(--ks))}
+  .stp .kauf-preis span,.stp .kauf-ort{font-size:.88rem}
+  .stp .chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:2px 14px 6px;scrollbar-width:none}
+  .stp .chip{flex:none;padding:0 13px}
+  .stp .termin-opt{min-height:54px;padding:6px 12px;gap:2px 10px}
+  .stp .kauf-feld legend{margin-bottom:6px;font-size:.95rem}
+  .stp .termin-liste{gap:6px}
+  .stp .to-datum strong{font-size:.96rem}
+  .stp .kauf-cta{min-height:56px}
+  .stp.kursseite .leiste-cta{max-width:13.5em;overflow:hidden;text-overflow:ellipsis}
+  .stp .k-enthalten,.stp .k-voraus,.stp .k-schluss,.stp .kl-firmen{grid-template-columns:minmax(0,1fr);gap:18px}
+  .stp .k-enthalten>*,.stp .k-ablauf h2,.stp .k-voraus>*,.stp .k-schluss>*,.stp .k-zertifikat>div,.stp .kl-firmen>*{margin-left:12px}
+  .stp .k-enthalten h2{font-size:calc(2.3rem*var(--ks))}
+  .stp .haken{grid-template-columns:1fr}
+  .stp .haken li{padding:9px 0 9px 32px}
+  /* Alle Kurse */
+  .stp .kl{padding-top:72px!important}
+  .stp .kl h1{font-size:calc(2.8rem*var(--ks))}
+  .stp .kl-kopf .gross{font-size:1rem;margin-top:8px}
+  .stp .kl-filter{gap:10px;margin-top:14px}
+  .stp .kl-filter .kauf-feld{width:100%}
+  .stp .kl-filter .chips{margin:0 calc(var(--gx)*-1);padding:2px var(--gx) 6px}
+  .stp .kl-liste{margin-top:14px}
+  .stp .kl-kurs,.stp .kl-haupt{grid-template-columns:86px minmax(0,1fr) auto;gap:8px 12px;padding:16px 14px;align-items:start}
+  .stp .kl-bild,.stp .kl-haupt .kl-bild{grid-row:1;width:100%;max-height:70px;align-self:center}
+  .stp .kl-text{grid-column:2/4}
+  .stp .kl-text h2,.stp .kl-haupt .kl-text h2{font-size:calc(1.5rem*(var(--ks) + .06))}
+  .stp .kl-text p{font-size:.92rem}
+  .stp .kl-daten{grid-column:1/4;gap:1px;font-size:.9rem}
+  .stp .kl-daten div{grid-template-columns:4.6em minmax(0,1fr);gap:8px}
+  .stp .kl-termin{grid-column:1/3;align-self:end}
+  .stp .kl-preis{grid-column:3;align-self:end}
+  .stp .kl-preis strong{font-size:calc(1.7rem*(var(--ks) + .06))}
+  .stp .kl-kurs .knopf{grid-column:1/4}
+  .stp .kl-firmen h2{font-size:calc(2.1rem*var(--ks))}
+  /* Ablauf: beide Tage als Band zum Wischen */
+  .stp .k-tage{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin:18px calc(var(--gx)*-1) 0 12px;padding:4px var(--gx) 14px 0;scrollbar-width:none}
+  .stp .k-tag,.stp .k-tag:nth-child(2){flex:0 0 86%;scroll-snap-align:start;margin-top:0;padding:0 0 14px;border-radius:4px;background:var(--karte);box-shadow:0 1px 2px rgba(29,33,37,.08),0 10px 22px -8px rgba(29,33,37,.22);overflow:hidden}
+  .stp .k-tag .duo{border-radius:0;box-shadow:none}
+  .stp .k-tag h3,.stp .k-tag .punkte,.stp .k-tag .k-ende{margin-left:16px;margin-right:16px}
+  .stp .k-tag h3{margin-top:14px}
+  .stp .punkte li{padding:6px 0 6px 20px;font-size:.94rem}
+  .stp .k-zertifikat{grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:start}
+  .stp .k-zertifikat .stempel{width:72px;margin-left:12px}
+  .stp .k-zertifikat h2{font-size:calc(1.9rem*var(--ks))}
+  .stp .k-zertifikat .gross{margin-top:10px;font-size:1rem}
+  .stp .k-hinweis{margin-top:16px}
+  .stp .k-liste li{grid-template-columns:1fr}
+  .stp .k-schluss .kontakt-aktion .knopf{width:100%}
+  .stp.kursseite .theorie .reihe .knopf{width:100%}
+}
+
+/* Runde 7: Zusätze */
+.stp .mehr-punkte{border:0}
+.stp .mehr-punkte summary,.stp .mehr-voraus summary{display:inline-flex;min-height:44px;padding:0;font:600 .98rem/1.2 var(--lauf);letter-spacing:0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.stp .mehr-punkte summary::after,.stp .mehr-voraus summary::after{display:none}
+.stp .mehr-punkte[open] summary{display:none}
+.stp .mehr-punkte .punkte{margin-top:0}
+.stp .mehr-punkte .punkte li:first-child{border-top:1px solid rgba(29,33,37,.1)}
+.stp .mehr-voraus{border:0;margin-top:10px}
+.stp .mehr-voraus .k-liste{margin-top:6px}
+.stp .k-voraus .k-hinweis{margin-top:0}
+@media (max-width:860px){.stp .mehr-punkte{margin:0 16px}.stp .k-tag .mehr-punkte .punkte{margin-left:0;margin-right:0}}
+
+/* Niedrige Bildschirme am Computer: Kaufblock dichter, damit der Knopf im ersten Bildschirm bleibt */
+@media (min-width:861px) and (max-height:800px){
+  .stp .karte{padding-top:84px!important}
+  .stp .kauf{gap:9px;padding:16px 18px}
+  .stp .kauf-kopf{padding-bottom:9px}
+  .stp .kauf-preis strong{font-size:calc(2.3rem*var(--ks))}
+  .stp .termin-liste{gap:6px}
+  .stp .termin-opt{min-height:50px;padding:5px 12px}
+  .stp .kauf-feld legend{margin-bottom:5px}
+  .stp .chip{min-height:44px}
+  .stp .kauf-cta{min-height:54px}
+}
+
+/* Runde 9: Kurskarten für alle drei Kurse */
+.stp .kauf-preis s{display:block;font-size:.95rem;color:var(--text-2)}
+.stp .kauf-anfrage h2{font-size:calc(1.9rem*var(--ks))}
+.stp .kauf-anfrage p{margin-top:8px;color:var(--text-2)}
+.stp .kauf-summe a{display:inline-block;padding:10px 0;font-weight:600}
+.stp .k-tage-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,40px)}
+.stp .k-tage-3 .k-tag:nth-child(2){margin-top:clamp(0px,3vw,44px)}
+.stp .duo-grafik{background:#fff;box-shadow:inset 0 0 0 1px rgba(29,33,37,.1)}
+.stp .duo-grafik img{object-fit:contain;padding:8%}
+.stp .k-hinweis .reihe{gap:0 24px}
+
+/* ═════════ Runde 9: Kasse ═════════ */
+.stp .kasse-kopf{display:flex;align-items:center;gap:12px 28px;padding:16px var(--gx);background:rgba(255,255,255,.88);box-shadow:0 1px 0 rgba(29,33,37,.08)}
+.stp .kasse-kopf .logo img{width:122px;height:44px}
+.stp .kasse-sicher,.stp .kasse-tel{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.stp .kasse-sicher{margin-left:auto;color:#17603A}
+.stp .kasse-sicher svg,.stp .kasse-tel svg{width:18px;height:18px;flex:none}
+.stp .kasse-sicher svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.stp .kasse-tel{min-height:44px;text-decoration:none}
+.stp .kasse-tel svg{fill:currentColor}
+.stp .kasse{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(24px,4vw,64px);align-items:start;max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) var(--gx) clamp(48px,6vw,88px)}
+.stp .kasse h1{font-size:calc(clamp(2.4rem,4.2vw,4rem)*var(--ks));line-height:.98}
+.stp .kasse-form{display:grid;gap:14px;margin-top:clamp(16px,2vw,26px)}
+.stp .k-block{min-width:0;margin:0;padding:clamp(16px,1.8vw,24px);border:0;border-radius:6px;background:var(--karte);box-shadow:0 1px 1px rgba(29,33,37,.05),0 6px 14px rgba(29,33,37,.06)}
+.stp .k-block legend{float:left;width:100%;padding:0;margin-bottom:12px;font:800 calc(1.5rem*(var(--ks) + .1))/1.1 var(--kopf);letter-spacing:var(--kl)}
+.stp .k-block legend+*{clear:both}
+.stp .k-art{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stp .k-wahl{position:relative;display:flex;align-items:flex-start;gap:12px;min-height:64px;padding:12px 14px;border-radius:4px;cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.22);transition:background-color .2s,box-shadow .2s}
+.stp .k-wahl input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.stp .k-wahl::before{content:"";flex:none;width:20px;height:20px;margin-top:2px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.45)}
+.stp .k-wahl span{font-size:.94rem;color:var(--text-2)}
+.stp .k-wahl strong{display:block;font-size:1.02rem;font-weight:600;color:var(--text)}
+.stp .k-wahl:has(input:checked){background:#FFF5EA;box-shadow:inset 0 0 0 2px var(--signal)}
+.stp .k-wahl:has(input:checked)::before{background:var(--signal);box-shadow:inset 0 0 0 5px #FFF5EA,0 0 0 1.5px var(--signal)}
+.stp .k-wahl:has(input:focus-visible){outline:3px solid var(--tinte);outline-offset:2px}
+.stp .k-felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stp .k-felder[hidden]{display:none}
+.stp .k-firma{margin-top:12px}
+.stp .k-felder label{display:grid;gap:6px;font-weight:600;font-size:.96rem}
+.stp .k-breit{grid-column:1/-1}
+.stp .k-opt{font-weight:400;color:var(--text-2)}
+.stp .k-felder input{width:100%;min-height:50px;padding:10px 12px;border:1.5px solid rgba(29,33,37,.38);border-radius:3px;background:#fff;color:var(--text);font:400 1.02rem/1.3 var(--lauf)}
+.stp .k-felder input:focus-visible{outline:3px solid var(--signal);outline-offset:1px;border-color:var(--text)}
+.stp .k-felder input[aria-invalid="true"]{border-color:#B3261E;box-shadow:inset 0 0 0 1px #B3261E}
+.stp .k-hilfe{font-weight:400;font-size:.9rem;color:var(--text-2)}
+.stp #k-teilnehmer:not(:empty){margin-top:12px}
+.stp #k-teilnehmer+.k-hilfe{margin-top:10px}
+.stp .k-haken{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:8px 0;cursor:pointer}
+.stp .k-haken input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:#1D2125}
+.stp .k-haken a{font-weight:600}
+.stp .k-fehler{padding:12px 16px;border-radius:4px;background:#FCEEEE;color:#8C1D18;font-weight:600}
+.stp .k-zahlen{width:100%;min-height:64px;font-size:1.18rem;box-shadow:0 14px 26px -12px rgba(166,74,0,.75)}
+.stp .k-demo{padding:14px 16px;border-radius:4px;background:#E9F4EC;color:#17603A}
+.stp .k-klein a{font-weight:600}
+.stp .kasse-uebersicht{position:sticky;top:20px;display:grid;gap:14px;padding:clamp(18px,2vw,26px);border-radius:6px}
+.stp .kasse-uebersicht h2{font-size:calc(1.9rem*var(--ks))}
+.stp .ku-kurs{font-weight:600;font-size:1.08rem}
+.stp .ku-daten,.stp .ku-summe{display:grid;gap:6px;margin:0;padding-top:12px;border-top:1px solid rgba(29,33,37,.14)}
+.stp .ku-daten div,.stp .ku-summe div{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:10px}
+.stp .ku-daten div[hidden]{display:none}
+.stp .ku-daten dt,.stp .ku-summe dt{color:var(--text-2)}
+.stp .ku-daten dd,.stp .ku-summe dd{margin:0;font-weight:500}
+.stp .ku-summe div{grid-template-columns:minmax(0,1fr) auto}
+.stp .ku-summe dd{text-align:right;font-variant-numeric:tabular-nums}
+.stp .ku-gesamt{padding-top:8px;border-top:1px solid rgba(29,33,37,.14);align-items:baseline}
+.stp .ku-gesamt dt{color:var(--text);font-weight:600}
+.stp .ku-gesamt dd{font:800 calc(2.2rem*var(--ks))/1 var(--kopf)}
+.stp .ku-personen{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px solid rgba(29,33,37,.14)}
+.stp .kasse-fuss img{display:none}
+@media (max-width:860px){
+  .stp .kasse-kopf{padding:10px var(--gx);gap:8px 12px}
+  .stp .kasse-sicher{font-size:.86rem}
+  .stp .kasse-tel span{display:none}
+  .stp .kasse-tel{min-width:44px;justify-content:center}
+  .stp .kasse{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:12px}
+  .stp .kasse-uebersicht{position:static;order:-1;padding:16px;gap:10px}
+  .stp .kasse h1{font-size:calc(2.3rem*var(--ks))}
+  .stp .k-art,.stp .k-felder{grid-template-columns:minmax(0,1fr)}
+  .stp .k-felder label:not(.k-breit){grid-column:1/-1}
+  .stp .k-block{padding:16px}
+  .stp .kasse-fuss{padding-bottom:28px}
+}
+
+/* ═════════ Runde 9: Firmenschulung, Test, Rechtsseiten ═════════ */
+.stp .fa-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-rows:1fr auto;column-gap:clamp(24px,4vw,72px);align-items:center;padding-top:clamp(104px,14svh,140px)!important;padding-bottom:0!important}
+.stp .fa-hero::before{background:radial-gradient(70% 70% at 20% 30%,#fff 0,rgba(255,255,255,0) 70%),linear-gradient(180deg,#EEF0F1 0,#DDE1E3 100%)!important}
+.stp .fa-hero h1{font-size:calc(clamp(2.8rem,5.4vw,5.6rem)*var(--ks));line-height:.96;max-width:9.5em}
+.stp .fa-hero .gross{margin-top:18px;max-width:36rem;color:#2D3237}
+.stp .fa-hero .hero-aktion{margin-top:24px}
+.stp .fa-bild{aspect-ratio:4/3;margin-right:calc(var(--gx)*-1);border-radius:4px 0 0 4px}
+.stp .fa-fakten{grid-column:1/-1;margin-top:clamp(28px,4vw,56px)}
+.stp .fa-wege{display:grid;gap:clamp(24px,3vw,44px)}
+.stp .fa-kopf{max-width:60rem}
+.stp .fa-kopf .gross{margin-top:18px;color:var(--text)}
+.stp .fa-kopf p+p{margin-top:12px;color:var(--text-2)}
+.stp .fa-zwei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);align-items:start}
+.stp .fa-zwei article:not(.blatt){padding-top:16px;border-top:3px solid var(--text)}
+.stp .fa-zwei p{margin-top:10px;color:var(--text-2)}
+.stp .fa-blick{padding:clamp(18px,2vw,28px)}
+.stp .fa-blick .kl-daten{margin-top:12px;gap:8px}
+.stp .fa-dauer li{padding:14px 0;border-top:1px solid rgba(29,33,37,.12)}
+.stp .fa-dauer li:first-child{border-top:0}
+.stp .fa-dauer h3{font-size:calc(1.6rem*(var(--ks) + .1))}
+.stp .fa-dauer p{margin-top:4px;color:var(--text-2)}
+.stp .fa-leistungen .inh-themen h2{font-size:calc(clamp(1.8rem,2.6vw,2.6rem)*var(--ks))}
+.stp .fa-ablauf h2{max-width:12em}
+.stp .fa-schritte{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.6vw,40px);margin:clamp(24px,3vw,44px) 0 0;padding:0;list-style:none;counter-reset:schritt}
+.stp .fa-schritte li{counter-increment:schritt;padding-top:16px;border-top:1px solid rgba(241,243,244,.3)}
+.stp .fa-schritte li::before{content:counter(schritt);display:block;margin-bottom:10px;font:800 calc(2.6rem*var(--ks))/1 var(--kopf);color:var(--hell)}
+.stp .fa-schritte p{margin-top:8px;color:var(--hell-2)}
+.stp .fa-mit{display:grid;gap:clamp(22px,3vw,40px)}
+.stp .fa-drei{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px)}
+.stp .fa-sprache{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,88px);align-items:start}
+.stp .fa-sprache h2{font-size:calc(clamp(2rem,3.4vw,3.4rem)*var(--ks))}
+.stp .fa-sprache .gross,.stp .fa-sprache p{margin-top:14px;color:var(--text-2)}
+.stp .fa-sprache h3{margin-top:22px}
+.stp .fa-sprachen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 20px;margin-top:20px}
+.stp .fa-sprachen li{padding:12px 0;border-top:1px solid rgba(29,33,37,.16);font:800 calc(1.7rem*(var(--ks) + .1))/1.1 var(--kopf);letter-spacing:var(--kl)}
+.stp.firmenseite .kontakt .gross{margin-top:16px;color:var(--hell-2)}
+.stp .tt{padding-top:clamp(108px,14svh,144px)!important}
+.stp .tt h1{font-size:calc(clamp(2.6rem,4.6vw,4.6rem)*var(--ks));line-height:.98}
+.stp .recht{padding-top:clamp(120px,16svh,160px)!important;min-height:70svh}
+.stp .recht h1{font-size:calc(clamp(3rem,6vw,6rem)*var(--ks))}
+.stp .recht .gross{margin-top:16px;max-width:38rem;color:var(--text-2)}
+.stp .recht .reihe{margin-top:22px}
+.stp .recht-text{display:grid;gap:12px;margin-top:40px;max-width:46rem}
+.stp .recht-text i{height:12px;border-radius:2px;background:rgba(29,33,37,.1)}
+.stp .recht-text i:nth-child(3n){width:70%}
+@media (max-width:860px){
+  .stp .fa-hero{display:flex;flex-direction:column;align-items:stretch;padding-top:78px!important}
+  .stp .fa-hero h1{font-size:calc(2.7rem*var(--ks))}
+  .stp .fa-hero .gross{margin-top:10px;font-size:1rem}
+  .stp .fa-hero .hero-aktion{margin-top:14px}
+  .stp .fa-bild{margin:18px calc(var(--gx)*-1) 0 12px;aspect-ratio:16/9}
+  .stp .fa-fakten{margin-top:18px}
+  .stp .fa-wege>*,.stp .fa-ablauf>*,.stp .fa-mit>*,.stp .fa-sprache>*{margin-left:12px}
+  .stp .fa-kopf .gross{font-size:1rem;margin-top:10px}
+  .stp .fa-zwei,.stp .fa-drei,.stp .fa-sprache{grid-template-columns:minmax(0,1fr);gap:18px}
+  .stp .fa-schritte{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .stp .fa-schritte li::before{font-size:calc(2rem*var(--ks))}
+  .stp .fa-sprachen li{font-size:calc(1.3rem*(var(--ks) + .1));padding:9px 0}
+  .stp .tt{padding-top:74px!important}
+  .stp .tt h1{font-size:calc(2.4rem*var(--ks))}
+  .stp .recht{padding-top:84px!important}
+  .stp .recht>*{margin-left:12px}
+}
+
+/* Runde 10: Absperrbänder auf der Firmenseite */
+.stp .fa-baender{grid-column:1/-1;margin-top:clamp(20px,3vw,40px)}
+.stp .fa-hero{overflow:clip}
+
+/* Runde 11: Belegtafel auf der Firmenseite steht unter dem Kopf, über die ganze Breite */
+.stp .fakten.fa-beleg{position:relative;grid-column:1/-1;right:auto;bottom:auto;width:auto;grid-template-columns:repeat(4,minmax(0,1fr));margin:clamp(24px,3.4vw,48px) calc(var(--gx)*-1) 0 0}
+.stp .fakten.fa-beleg li,.stp .fakten.fa-beleg li+li{border-top:0}
+.stp .fa-hero{padding-bottom:clamp(28px,4vw,56px)!important}
+@media (max-width:860px){.stp .fakten.fa-beleg{grid-template-columns:repeat(2,minmax(0,1fr));margin:18px calc(var(--gx)*-1) 0 14px}.stp .fakten.fa-beleg li:nth-child(n+3){border-top:1px solid rgba(241,243,244,.22)}}
+@media (max-width:860px){.stp .fakten.fa-beleg strong{font-size:calc(1.04rem*(var(--ks) + .1))}}
+@media (max-width:860px){.stp .k-schluss .kontakt-aktion .knopf{width:calc(100% - 28px);margin-left:14px}}
+
+/* ═════════ Runde 17: Kasse in zwei Schritten ═════════ */
+.stp .kasse2{max-width:1120px;margin:0 auto;padding:clamp(16px,2.4vw,32px) var(--gx) clamp(48px,6vw,88px)}
+.stp .kasse2 h1{font-size:calc(clamp(2.3rem,4vw,3.8rem)*var(--ks));line-height:.98}
+.stp .schritte{display:flex;align-items:center;gap:6px;margin:0 0 clamp(14px,2vw,24px);padding:0;list-style:none}
+.stp .schritte li{display:flex;align-items:center;gap:6px}
+.stp .schritte li+li::before{content:"";width:9px;height:9px;margin:0 6px 0 2px;border-right:2px solid var(--text-2);border-top:2px solid var(--text-2);transform:rotate(45deg)}
+.stp .schritte button{min-height:44px;padding:0 4px;border:0;background:none;font:500 1rem/1 var(--lauf);color:var(--text-2);cursor:pointer}
+.stp .schritte button[aria-current]{font-weight:700;color:var(--text);box-shadow:inset 0 -3px 0 var(--signal)}
+.stp .schritt[hidden]{display:none}
+.stp .korb{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:0;margin-top:clamp(14px,2vw,24px);border-radius:6px;overflow:hidden}
+.stp .korb-kurs{padding:clamp(18px,2.4vw,32px)}
+.stp .korb-kurs h2{font-size:calc(clamp(1.7rem,2.4vw,2.4rem)*(var(--ks) + .04));line-height:1.05}
+.stp .korb-kurs .ku-daten{margin-top:16px}
+.stp .korb-kurs>p{margin-top:12px}
+.stp .korb-preis{display:grid;gap:14px;align-content:start;padding:clamp(18px,2.4vw,32px);background:#F6F7F7;border-left:1px solid rgba(29,33,37,.12)}
+.stp .korb-preis .ku-personen{padding-top:0;border-top:0}
+.stp .ku-personen p{display:grid}
+.stp .ku-personen p span{font-size:.9rem;color:var(--text-2)}
+.stp .k-weiter{width:100%;min-height:60px;font-size:1.12rem;font-weight:700}
+.stp .ku-fl{display:inline-flex;align-items:center;gap:8px;margin-right:14px}
+.stp .ku-fl .fl{position:relative;left:auto;top:auto;bottom:auto;width:26px;height:17px;opacity:1;filter:none;-webkit-mask-image:none;mask-image:none;transform:skewX(var(--schraeg));border-radius:1px;box-shadow:0 0 0 1px rgba(29,33,37,.25)}
+.stp .kurz-korb{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin-top:10px;font-weight:600}
+.stp .kurz-korb button{border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;font-weight:600}
+.stp .schritt-daten .kasse-form{max-width:760px}
+.stp .k-teil{margin-top:10px}
+.stp .k-person+.k-person{margin-top:14px;padding-top:14px;border-top:1px solid rgba(29,33,37,.12)}
+.stp .k-person-titel{margin-bottom:8px;font-weight:700}
+.stp #k-teilnehmer{margin-top:12px}
+.stp .k-mailhinweis{margin-top:12px}
+.stp .k-feldfehler{font-weight:600;font-size:.9rem;color:#8C1D18}
+.stp .k-haken .k-feldfehler{display:block;flex-basis:100%}
+.stp .k-haken{flex-wrap:wrap}
+.stp .k-haken+.k-felder{margin-top:10px}
+.stp .k-felder+.k-haken{margin-top:8px}
+.stp .k-abschluss{display:grid;gap:10px}
+.stp .k-summe-zeile{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--text-2)}
+.stp .k-summe-zeile strong{font:800 calc(2.2rem*var(--ks))/1 var(--kopf);color:var(--text)}
+.stp .kasse-leiste{display:none}
+@media (max-width:860px){
+  .stp .kasse2{padding-top:8px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  .stp .kasse2 h1{font-size:calc(2.2rem*var(--ks))}
+  .stp .schritte{margin-bottom:8px}
+  .stp .schritte button{font-size:.96rem}
+  .stp .korb{grid-template-columns:minmax(0,1fr)}
+  .stp .korb-kurs,.stp .korb-preis{padding:16px}
+  .stp .korb-preis{border-left:0;border-top:1px solid rgba(29,33,37,.12)}
+  .stp .k-weiter,.stp .k-abschluss{display:none}
+  .stp .kurz-korb{font-size:.95rem}
+  /* Summe und Knopf bleiben unten stehen */
+  .stp .kasse-leiste{position:fixed;z-index:60;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+    background:#fff;box-shadow:0 -1px 0 rgba(29,33,37,.12),0 -14px 30px -12px rgba(29,33,37,.35)}
+  .stp .kasse-leiste p{display:grid;font-size:.88rem;color:var(--text-2)}
+  .stp .kasse-leiste strong{font:800 calc(1.7rem*var(--ks))/1 var(--kopf);color:var(--text)}
+  .stp .kasse-leiste .knopf{flex:1;max-width:220px;min-height:54px;font-weight:700;font-size:1.06rem}
+  .stp .kasse-fuss{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+
+/* ═════════ Runde 18: Schritt 2 der Kasse kurz. Eine Frage, Felder nebeneinander, keine Kästen je Gruppe, rechts die kleine Übersicht ═════════ */
+.stp .daten-raster{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(18px,2.4vw,32px);align-items:start;margin-top:clamp(10px,1.4vw,18px)}
+.stp .schritt-daten .kasse-form.daten-form{max-width:none;margin:0;display:block;padding:clamp(16px,1.8vw,24px);border-radius:6px}
+.stp .d-gruppe{min-width:0;margin:0;padding:0 0 14px;border:0}
+.stp .d-gruppe+.d-gruppe{padding-top:12px;border-top:1px solid rgba(29,33,37,.12)}
+.stp .d-gruppe[hidden]{display:none}
+.stp .d-gruppe legend{float:left;width:100%;padding:0;margin-bottom:8px;font:800 calc(1.32rem*(var(--ks) + .1))/1.1 var(--kopf);letter-spacing:var(--kl)}
+.stp .d-gruppe legend+*{clear:both}
+.stp .d-frage{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}
+.stp .d-frage legend{float:none;width:auto;margin:0}
+.stp .d-wahl{display:flex;flex-wrap:wrap;gap:6px}
+.stp .d-wahl label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:3px;font-weight:600;cursor:pointer;box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.3);transition:background-color .2s,color .2s}
+.stp .d-wahl input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.stp .d-wahl label:has(input:checked){background:var(--tinte);color:var(--hell);box-shadow:none}
+.stp .d-wahl label:has(input:focus-visible){outline:3px solid var(--signal);outline-offset:2px}
+.stp .d-felder{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px}
+.stp .d-felder label{font-size:.9rem;gap:4px}
+.stp .d-felder input{min-height:46px;padding:8px 11px}
+.stp .d-person{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr)}
+.stp .d-adresse{grid-template-columns:minmax(0,2fr) minmax(0,.7fr) minmax(0,1.3fr)}
+.stp .d-voll{grid-column:1/-1}
+.stp .d-gruppe .k-hilfe{margin-top:6px;font-size:.86rem}
+.stp .d-gruppe .k-person+.k-person{margin-top:8px;padding-top:0;border-top:0}
+.stp .d-gruppe .k-person-titel{margin-bottom:3px;font-size:.92rem;font-weight:700}
+.stp .d-gruppe #k-teilnehmer{margin-top:6px}
+.stp .d-haken{min-height:44px;padding:4px 0;font-size:.96rem}
+.stp .d-agb{padding-top:12px;border-top:1px solid rgba(29,33,37,.12)}
+.stp .daten-seite{position:sticky;top:16px;display:grid;gap:10px;padding:18px;border-radius:6px}
+.stp .daten-seite h2{font-size:calc(1.5rem*var(--ks))}
+.stp .ds-kurs{font-weight:600}
+.stp .daten-seite .ku-daten{padding-top:10px;gap:4px;font-size:.95rem}
+.stp .daten-seite .ku-daten div{grid-template-columns:5em minmax(0,1fr)}
+.stp .daten-seite .k-summe-zeile{padding-top:10px;border-top:1px solid rgba(29,33,37,.14);font-size:.92rem}
+.stp .daten-seite .k-zahlen{min-height:58px;font-size:1.08rem;font-weight:700;box-shadow:0 12px 22px -12px rgba(166,74,0,.75)}
+.stp .daten-seite .zum-korb,.stp .kurz-korb .zum-korb{border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;font-weight:600}
+.stp .daten-seite .kauf-hinweise{font-size:.88rem;padding-top:10px}
+.stp details.kurz-korb{display:none}
+.stp .schritt-daten>.k-klein{margin-top:12px}
+@media (max-width:1000px){.stp .d-felder{grid-template-columns:repeat(2,minmax(0,1fr))}.stp .d-person{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stp .d-person label:last-child{grid-column:1/-1}}
+@media (max-width:860px){
+  .stp .daten-raster{grid-template-columns:minmax(0,1fr);margin-top:8px}
+  .stp .daten-seite{display:none}
+  .stp details.kurz-korb{display:block;margin-top:6px;border:0;border-radius:4px;background:#fff;box-shadow:0 0 0 1px rgba(29,33,37,.12)}
+  .stp details.kurz-korb summary{min-height:46px;padding:0 14px;font:600 .96rem/1.2 var(--lauf);letter-spacing:0}
+  .stp details.kurz-korb .ku-daten{margin:0 14px;padding:10px 0;font-size:.92rem}
+  .stp details.kurz-korb p{padding:0 14px 10px}
+  .stp .schritt-daten .kasse-form.daten-form{padding:14px}
+  .stp .d-frage{display:block}
+  .stp .d-frage legend{margin-bottom:8px}
+  .stp .d-wahl{display:grid;grid-template-columns:1fr 1fr}
+  .stp .d-wahl label{justify-content:center;padding:0 6px;font-size:.92rem;text-align:center;line-height:1.15}
+  .stp .d-felder,.stp .d-adresse{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+  .stp .d-felder label:not(.k-breit){grid-column:auto}
+  .stp .d-felder label:nth-child(3),.stp .d-felder label:nth-child(4){grid-column:1/-1}
+  .stp .d-person label:nth-child(3){grid-column:1/-1}
+  .stp .d-adresse .d-strasse,.stp .d-adresse .d-voll{grid-column:1/-1}
+  .stp .d-adresse .d-plz,.stp .d-adresse .d-stadt{grid-column:auto}
+  .stp .d-felder input{min-height:46px}
+}
+.stp .k-felder label[hidden]{display:none}
+.stp .k-haken>span:not(.k-feldfehler){flex:1 1 0;min-width:0}
+@media (max-width:860px){
+  .stp .d-felder:not(.d-adresse):not(.d-person) label:nth-child(3),.stp .d-felder:not(.d-adresse):not(.d-person) label:nth-child(4){grid-column:1/-1}
+  .stp .d-adresse label:nth-child(3),.stp .d-adresse label:nth-child(4){grid-column:auto}
+  .stp .d-adresse .d-plz{grid-column:1}.stp .d-adresse .d-stadt{grid-column:2}
+  .stp .d-adresse{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+}
+@media (max-width:860px){
+  .stp .d-felder.d-adresse label.d-strasse,.stp .d-felder.d-adresse label.d-voll{grid-column:1/-1}
+  .stp .d-felder.d-adresse label.d-plz{grid-column:1}
+  .stp .d-felder.d-adresse label.d-stadt{grid-column:2}
+}
+
+/* ═════════ Runde 19: Kasse nach dem Vorbild der Live-Kasse, breite Felder (höchstens zwei je Reihe) ═════════ */
+@media (min-width:861px){.stp .daten-raster{grid-template-columns:minmax(0,1fr) 340px}}
+.stp .d-felder{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.stp .d-felder label{font-size:.95rem;gap:5px}
+.stp .d-felder input{min-height:50px;padding:10px 12px}
+.stp .d-felder[hidden]{display:none}
+.stp .d-konto{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;margin-bottom:14px;padding:12px 14px;border-radius:4px;background:#F1F3F4}
+.stp .d-konto[hidden]{display:none}
+.stp .d-konto .knopf{min-height:46px}
+.stp .d-login{flex-basis:100%}
+.stp .d-login[hidden]{display:none}
+.stp .d-login-knoepfe{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;margin-top:10px}
+.stp .d-textknopf{border:0;background:none;padding:0;cursor:pointer;color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.stp .d-konto-an{background:#E9F4EC}
+.stp .d-gruppe .k-art{gap:8px}
+.stp .d-gruppe .k-wahl{min-height:58px;padding:10px 14px}
+.stp .d-gespeichert{padding:10px 14px;border-radius:4px;background:#F1F3F4}
+.stp .d-selbst{margin-top:10px;padding:10px 12px;border-radius:4px;background:#F6F7F7;align-items:flex-start}
+.stp .d-selbst strong{display:block;font-weight:600}
+.stp .d-selbst .k-hilfe{display:block;margin-top:2px}
+.stp .d-gruppe .k-person+.k-person{margin-top:12px}
+.stp .ds-summe{font-size:.95rem}
+.stp .daten-seite .ku-daten div{grid-template-columns:6.2em minmax(0,1fr)}
+@media (max-width:860px){
+  .stp .d-felder{grid-template-columns:minmax(0,1fr)}
+  .stp .d-felder label,.stp .d-felder label:not(.k-breit){grid-column:1/-1}
+  .stp .d-gruppe .k-art{grid-template-columns:minmax(0,1fr)}
+  .stp .d-konto .knopf{flex:1 1 100%}
+}
+.stp .d-gruppe>*{clear:both}
+.stp .d-gruppe legend{float:none;display:block}
+.stp .d-konto .knopf[hidden]{display:none}
+
+/* ═════════ Runde 28, Nachtrag: Kursliste am Telefon. Stapler und Kursname mittig, Angaben darunter linksbündig, Knopf über die ganze Breite ═════════ */
+@media (max-width:860px){
+  .stp .kl-kurs,.stp .kl-haupt{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+  .stp .kl-bild,.stp .kl-haupt .kl-bild{grid-column:1/-1;grid-row:auto;width:auto;max-width:72%;max-height:112px;justify-self:center}
+  .stp .kl-text{grid-column:1/-1;text-align:center}
+  .stp .kl-text p{margin-inline:auto}
+  .stp .kl-daten{grid-column:1/-1;padding-top:10px;border-top:1px solid rgba(29,33,37,.12)}
+  .stp .kl-termin{grid-column:1}
+  .stp .kl-preis{grid-column:2}
+  .stp .kl-kurs .knopf{grid-column:1/-1;justify-content:center}
+}

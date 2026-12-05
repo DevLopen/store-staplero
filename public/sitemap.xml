@@ -17,6 +17,18 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://staplero.de/schulungen/staplerschein-stufe-1-theorie-praxis</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://staplero.de/schulungen/stufe2-schubmaststapler</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://staplero.de/schulungen/staplero-kombipro</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://staplero.de/impressum</loc>
     <priority>0.2</priority>
   </url>

@@ -5,6 +5,13 @@ import {
   CheckCircle, ArrowLeft, Check, BellRing, Mail, Plus, Minus, ChevronDown, ShieldCheck, MonitorPlay,
 } from "lucide-react";
 import RichText, { renderInline } from "@/components/RichText";
+import Seo from "@/components/Seo";
+import OnlineBand from "@/components/staplero/OnlineBand";
+import { ENDONYM } from "@/components/staplero/sprache";
+import { FAQ, FRAGEN, KURSSEITE } from "@/i18n/startseite.i18n";
+import { SITE_URL, kursJsonLd, kursSeo, kursUrl } from "@/seo/kurse.seo";
+import { BILD, geldFormat } from "@/pages/kurse/kursDaten";
+import "@/styles/staplero/makieta-kurs.css";
 import { Blob } from "@/components/SectionDecor";
 import CourseLanguageFlags from "@/components/CourseLanguageFlags";
 import { leseKurssprache } from "@/components/staplero/sprache";
@@ -404,466 +411,208 @@ const ProductDetail = () => {
       ? t("products.soldOut")
       : (spots < 5 ? t("products.fewSpots") : t("products.spotsLeft")).replace("{n}", String(spots));
 
-  // Nagłówek karty rezerwacji: cena oddzielona od wyboru miejsca, języka i terminu
-  const priceBlock = (
-    <div className="border-b border-border bg-muted/40 px-4 py-3 sm:px-5 sm:py-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-baseline gap-2 flex-wrap">
-            {hasPromo && (
-              <span className="text-muted-foreground line-through">{formatEuro(grossOf(product.price))}</span>
-            )}
-            <span className="font-display text-3xl font-bold leading-none text-foreground">{formatEuro(grossPrice)}</span>
-          </div>
-          <p className="mt-1.5 text-xs text-muted-foreground">
-            {product.priceUnit === "monthly" ? t("pricing.perMonth") : t("products.perPersonGross")}
-            {" · "}
-            {t("practical.courseNet") || "Netto"} {formatEuro(netPrice)}
-          </p>
-        </div>
-        {hasPromo && (
-          <span className="shrink-0 rounded bg-primary px-2 py-0.5 text-xs font-semibold text-[hsl(var(--on-primary))]">
-            {t("pricing.promo") || "Aktion"}
-          </span>
-        )}
-      </div>
-      {!isOnline && locations.length > 0 && (
-        <p className="mt-3 flex items-start gap-1.5 text-sm">
-          <MapPin className="mt-0.5 w-4 h-4 shrink-0 text-primary" aria-label={t("products.courseLocation")} />
-          {multiplePlaces ? (
-            <span className="font-semibold text-foreground">{places.map((p) => p.name).join(", ")}</span>
-          ) : (
-            <span className="font-semibold text-foreground">{places[0].address || places[0].name}</span>
-          )}
-        </p>
-      )}
-    </div>
-  );
-
-  const trustBlock = (
-    <div className="space-y-2 pt-4 border-t border-border">
-      <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <ShieldCheck className="w-4 h-4 text-success shrink-0" />
-        {t("products.securePayment")}
-      </p>
-      {product.includesOnlineAccess && (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Award className="w-4 h-4 text-success shrink-0" />
-          {t("products.includesOnline") || "Inkl. Zugang zum Online-Kurs"}
-        </p>
-      )}
-    </div>
-  );
+  const geld = geldFormat(language);
+  const tr = (o: Record<string, string>) => o[language] ?? o.de;
+  const seo = kursSeo(product.slug);
+  const bild = seo ? BILD[seo.bild] : null;
+  const ort = !isOnline && locations.length > 0 ? (multiplePlaces ? places.map((p) => p.name).join(", ") : places[0].address || places[0].name) : null;
+  const faq = [1, 2, 12, 3].map((i) => FAQ[i]);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="stp kursseite">
+      {seo && <Seo title={seo.title} description={seo.description} url={kursUrl(seo.slug)} image={`${SITE_URL}/og-image.jpg`} jsonLd={kursJsonLd(seo, {
+        preis: grossPrice,
+        sprachen: availableLanguages,
+        termine: allDates.filter(({ date }) => date.availableSpots > 0).map(({ date }) => ({ startDate: date.startDate, endDate: date.endDate, languages: date.languages })),
+      })} />}
       <Navbar cta={false} />
+      <main id="inhalt" className="strecke">
+        {/* Karta kursu: z lewej kurs, z prawej blok zakupu (język, termin, liczba osób, cena, przycisk) jak w sklepie */}
+        <section className="karte" id="top">
+          <div className="karte-info">
+            <p className="zurueck"><Link to="/schulungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6" /></svg>{t("products.backToList")}</Link></p>
+            <h1>{title}</h1>
+            {shortDescription && <p className="gross">{renderInline(shortDescription)}</p>}
+            <OnlineBand product={product} className="karte-online" />
+            <figure className="karte-bild">
+              {product.thumbnailUrl && <img className="k-foto" src={product.thumbnailUrl} alt={title} loading="eager" decoding="async" />}
+              {bild && <img className="k-stapler" src={bild.src} alt={bild.alt[language] ?? bild.alt.de} width={bild.w} height={bild.h} decoding="async" />}
+            </figure>
+          </div>
 
-      <main className="relative pt-20 md:pt-24 pb-24 overflow-hidden">
-        <Blob tone="primary" className="w-[28rem] h-[28rem] -top-40 -right-40" />
-
-        <div className="container mx-auto px-4 relative">
-          <Link to="/schulungen" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-4 md:mb-6">
-            <ArrowLeft className="w-4 h-4" />
-            {t("products.backToList") || "Zurück zur Übersicht"}
-          </Link>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-6 lg:gap-x-10">
-            {/* Nagłówek: co to za kurs, gdzie i w jakich językach */}
-            <header className="lg:col-span-7">
-              {/* Mobile: zdjęcie na górze, żeby klient od razu wiedział, czego dotyczy kurs */}
-              {product.thumbnailUrl && (
-                <img
-                  src={product.thumbnailUrl}
-                  alt={title}
-                  className="lg:hidden mb-4 w-full aspect-[16/9] object-cover rounded-xl border border-border"
-                />
-              )}
-              <p className="text-sm text-primary font-semibold mb-0.5">
-                {isOnline ? t("pricing.onlineLabel") : t("pricing.practicalLabel")}
+          <div className="kauf blatt" id="kauf">
+            <div className="kauf-kopf">
+              <p className="kauf-preis">
+                {hasPromo && <s>{geld(grossOf(product.price))}</s>}
+                <strong>{geld(grossPrice)}</strong>
+                <span>{product.priceUnit === "monthly" ? t("pricing.perMonth") : t("products.perPersonGross")} · {t("practical.courseNet") || "Netto"} {geld(netPrice)}</span>
               </p>
-              <h1 className="font-display text-2xl md:text-4xl font-bold leading-tight text-foreground [text-wrap:balance]">{title}</h1>
-              {shortDescription && (
-                <p className="mt-3 text-muted-foreground md:text-lg">{renderInline(shortDescription)}</p>
-              )}
-              {product.includesOnlineAccess && (
-                <div className="mt-4 flex items-start gap-3 rounded-xl border-2 border-primary/30 bg-primary/5 p-3.5 md:p-4">
-                  <MonitorPlay className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-                  <div className="text-sm md:text-base">
-                    <p className="font-semibold text-foreground">{t("products.onlineBeforeTitle")}</p>
-                    <p className="mt-0.5 text-muted-foreground">
-                      {product.onlineAccessDays
-                        ? t("products.onlineBeforeDays").replace("{days}", String(product.onlineAccessDays))
-                        : t("products.onlineBefore")}
-                    </p>
-                  </div>
-                </div>
-              )}
-              {!isOnline && multiplePlaces && (
-                <p className="mt-4 flex items-center gap-1.5 text-sm text-foreground">
-                  <MapPin className="w-4 h-4 text-primary" />
-                  {places.map((p) => p.name).join(", ")}
-                </p>
-              )}
+              {ort && <p className="kauf-ort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>{ort}</p>}
+            </div>
 
-              {/* Mobile: najważniejsze punkty i skrót do pełnego opisu pod rezerwacją */}
-              {(benefits.length > 0 || description) && (
-                <div className="lg:hidden mt-4 space-y-2">
-                  {benefits.length > 0 && (
-                    <ul className="space-y-1.5">
-                      {benefits.slice(0, 3).map((benefit, i) => (
-                        <li key={i} className="flex items-start gap-2 text-sm text-foreground">
-                          <Check className="w-4 h-4 mt-0.5 text-success shrink-0" />
-                          <span>{renderInline(benefit)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <button
-                    type="button"
-                    onClick={openCourseInfo}
-                    className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-primary"
-                  >
-                    {t("products.seeDetails")}
-                    <ChevronDown className="w-4 h-4" />
+            {!isOnline && (
+              <section id="booking-dates" className="kauf-termine">
+                <h2 className="kauf-titel">{t("products.datesTitle")}</h2>
+                {bookableDates.length === 0 ? (
+                  <>
+                    <p className="kauf-leer">{locations.length === 0 ? t("products.noLocations") : t("products.noDates")}</p>
+                    <NotifyForm slug={product.slug} />
+                  </>
+                ) : (
+                  <>
+                    {multiplePlaces && (
+                      <fieldset className="kauf-feld">
+                        <legend>{t("products.courseLocation")}</legend>
+                        <div className="chips">
+                          <label className="chip"><input type="radio" name="kaufort" checked={locationFilter === "all"} onChange={() => setLocationFilter("all")} /><span>{t("products.allLocations")}</span></label>
+                          {places.map((p) => (
+                            <label className="chip" key={p.key}><input type="radio" name="kaufort" checked={locationFilter === p.key} onChange={() => setLocationFilter(p.key)} /><span>{p.name}</span></label>
+                          ))}
+                        </div>
+                      </fieldset>
+                    )}
+                    {availableLanguages.length > 1 && (
+                      <fieldset className="kauf-feld">
+                        <legend>{t("products.courseLanguage")}</legend>
+                        <div className="chips">
+                          <label className="chip"><input type="radio" name="kaufsprache" checked={languageFilter === "all"} onChange={() => setLanguageFilter("all")} /><span>{t("products.filterAll")}</span></label>
+                          {availableLanguages.map((code) => (
+                            <label className="chip" key={code}>
+                              <input type="radio" name="kaufsprache" checked={languageFilter === code} onChange={() => setLanguageFilter(code)} />
+                              <span lang={code}><i className={`sw-fl fl-${code}`} aria-hidden="true" />{ENDONYM[code]}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                    )}
+                    <fieldset className="kauf-feld">
+                      <legend className="nur-leser">{t("products.datesTitle")}</legend>
+                      {filteredDates.length === 0 ? (
+                        <p className="kauf-leer">{t("products.noDatesFilter")}</p>
+                      ) : (
+                        <div className="termin-liste">
+                          {visibleDates.map((option) => {
+                            const { date, location } = option;
+                            const soldOut = date.availableSpots === 0;
+                            return (
+                              <label key={`${location._id}-${date.id}`} className={cn("termin-opt", soldOut && "aus")}>
+                                <input type="radio" name="termin" value={date.id} disabled={soldOut}
+                                  checked={selected?.date.id === date.id} onChange={() => handleDateSelect(option)} />
+                                <span className="to-datum">
+                                  <strong>{formatCourseDate(date.startDate, date.endDate, language).replace(" – ", " - ")}</strong>
+                                  <span>{multiplePlaces ? `${placeOf(location)}, ` : ""}{date.time}</span>
+                                </span>
+                                <span className="to-rechts">
+                                  <span className="to-sprache">{(date.languages ?? []).map((l, i) => <span key={l}>{i > 0 && ", "}<span lang={l}>{ENDONYM[l]}</span></span>)}</span>
+                                  <span className={cn("to-frei", !soldOut && date.availableSpots < 5 && "knapp")}>{spotsLabel(date.availableSpots)}</span>
+                                </span>
+                              </label>
+                            );
+                          })}
+                          {!showAllDates && filteredDates.length > INITIAL_DATES && (
+                            <button type="button" className="textlink kauf-mehr" onClick={() => setShowAllDates(true)}>
+                              {t("products.showAllDates").replace("{n}", String(filteredDates.length))}
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </fieldset>
+                    {!selected && (
+                      <details className="kauf-melden" open={showNotify} onToggle={(e) => setShowNotify((e.target as HTMLDetailsElement).open)}>
+                        <summary>{t("products.notifyTitle")}</summary>
+                        <NotifyForm slug={product.slug} locationCity={filterPlace?.name} />
+                      </details>
+                    )}
+                  </>
+                )}
+              </section>
+            )}
+
+            {(isOnline || selected) && (
+              <div className="kauf-personen">
+                <p><strong>{t("products.participants")}</strong><span>{t(isOnline ? "products.onlineQuantityDesc" : "practical.participantsCountDesc")}</span></p>
+                <div className="zaehler">
+                  <button type="button" aria-label={tr(KURSSEITE.weniger)} disabled={participantCount <= 1} onClick={() => setParticipantCount((c) => Math.max(1, c - 1))}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" /></svg>
+                  </button>
+                  <output aria-live="polite">{participantCount}</output>
+                  <button type="button" aria-label={tr(KURSSEITE.mehr)} disabled={participantCount >= maxTotalParticipants} onClick={() => setParticipantCount((c) => Math.min(maxTotalParticipants, c + 1))}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12" /></svg>
                   </button>
                 </div>
-              )}
-            </header>
-
-            {/* Rezerwacja: na mobile zaraz pod tytułem, na desktopie po prawej */}
-            <aside className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2">
-              <div className="overflow-hidden rounded-[1.25rem_0.5rem_1.25rem_0.5rem] border-2 border-border bg-card shadow-sm">
-                {priceBlock}
-                <div className="space-y-4 p-4 sm:p-5">
-
-                {!isOnline && (
-                  <section id="booking-dates" className="scroll-mt-24 space-y-4">
-                    <h2 className="font-display text-xl font-bold text-foreground">{t("products.datesTitle")}</h2>
-
-                    {bookableDates.length === 0 ? (
-                      <>
-                        <p className="text-sm text-muted-foreground">
-                          {locations.length === 0 ? t("products.noLocations") : t("products.noDates")}
-                        </p>
-                        <NotifyForm slug={product.slug} />
-                      </>
-                    ) : (
-                      <>
-                        {multiplePlaces && (
-                          <div className="flex flex-wrap gap-x-4 border-b border-border">
-                            <LocationTab active={locationFilter === "all"} onClick={() => setLocationFilter("all")}>
-                              {t("products.allLocations")}
-                            </LocationTab>
-                            {places.map((p) => (
-                              <LocationTab key={p.key} active={locationFilter === p.key} onClick={() => setLocationFilter(p.key)}>
-                                {p.name}
-                              </LocationTab>
-                            ))}
-                          </div>
-                        )}
-
-                        {/* Wybór języka jak przełącznik: „Alle” jest zaznaczone na start, więc widać, że to filtr */}
-                        {availableLanguages.length > 1 && (
-                          <div className="flex gap-1.5" role="radiogroup" aria-label={t("products.courseLanguage")}>
-                            {(["all", ...availableLanguages] as const).map((code) => {
-                              const active = languageFilter === code;
-                              const name = code === "all" ? t("products.allLanguages") : t(`courseLang.${code}`);
-                              return (
-                                <button
-                                  key={code}
-                                  type="button"
-                                  role="radio"
-                                  aria-checked={active}
-                                  aria-label={name}
-                                  title={name}
-                                  onClick={() => setLanguageFilter(code)}
-                                  className={cn(
-                                    "flex h-[3.25rem] min-w-0 flex-col items-center justify-center gap-1 rounded-md border-2 transition-colors",
-                                    code === "all" ? "flex-[1.8] px-1" : "flex-1",
-                                    active ? "border-primary bg-background" : "border-transparent bg-muted/60 hover:bg-muted"
-                                  )}
-                                >
-                                  {code === "all" ? (
-                                    <span className={cn("text-xs font-semibold", active ? "text-primary" : "text-foreground")}>
-                                      {t("products.filterAll")}
-                                    </span>
-                                  ) : (
-                                    <>
-                                      <CourseLanguageFlags languages={[code]} size="lg" />
-                                      <span
-                                        className={cn(
-                                          "text-[10px] font-semibold tracking-wide",
-                                          active ? "text-primary" : "text-muted-foreground"
-                                        )}
-                                      >
-                                        {LANGUAGE_CODE_LABEL[code]}
-                                      </span>
-                                    </>
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-
-                        {filteredDates.length === 0 ? (
-                          <p className="text-sm text-muted-foreground">{t("products.noDatesFilter")}</p>
-                        ) : (
-                          <div role="radiogroup" aria-label={t("products.datesTitle")} className="space-y-2">
-                            {visibleDates.map((option) => {
-                              const { date, location } = option;
-                              const soldOut = date.availableSpots === 0;
-                              const isSelected = selected?.date.id === date.id;
-                              return (
-                                <button
-                                  key={`${location._id}-${date.id}`}
-                                  type="button"
-                                  role="radio"
-                                  aria-checked={isSelected}
-                                  disabled={soldOut}
-                                  onClick={() => handleDateSelect(option)}
-                                  className={cn(
-                                    "w-full flex items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors",
-                                    soldOut && "opacity-50 cursor-not-allowed",
-                                    isSelected
-                                      ? "border-primary bg-primary/5 ring-1 ring-primary"
-                                      : !soldOut && "border-border hover:border-foreground/30 hover:bg-muted/40"
-                                  )}
-                                >
-                                  <span
-                                    className={cn(
-                                      "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
-                                      isSelected ? "border-primary bg-primary" : "border-muted-foreground/40"
-                                    )}
-                                  >
-                                    {isSelected && <Check className="w-3 h-3 text-[hsl(var(--on-primary))]" />}
-                                  </span>
-                                  <span className="flex-1 min-w-0">
-                                    <span className="block font-semibold text-sm text-foreground">
-                                      {formatCourseDate(date.startDate, date.endDate, language)}
-                                    </span>
-                                    <span className="flex items-center gap-1.5 text-xs text-muted-foreground truncate">
-                                      {multiplePlaces && (
-                                        <>
-                                          <MapPin className="w-3 h-3 shrink-0" />
-                                          <span className="mr-1">{placeOf(location)}</span>
-                                        </>
-                                      )}
-                                      <Clock className="w-3 h-3 shrink-0" />
-                                      {date.time}
-                                    </span>
-                                  </span>
-                                  <span className="flex flex-col items-end gap-1 shrink-0">
-                                    <CourseLanguageFlags languages={date.languages ?? []} size="md" />
-                                    <span
-                                      className={cn(
-                                        "text-xs",
-                                        soldOut ? "text-destructive font-semibold" : date.availableSpots < 5 ? "text-primary font-semibold" : "text-muted-foreground"
-                                      )}
-                                    >
-                                      {spotsLabel(date.availableSpots)}
-                                    </span>
-                                  </span>
-                                </button>
-                              );
-                            })}
-                            {!showAllDates && filteredDates.length > INITIAL_DATES && (
-                              <button
-                                type="button"
-                                onClick={() => setShowAllDates(true)}
-                                className="w-full inline-flex items-center justify-center gap-1 rounded-lg py-2 text-sm font-semibold text-primary hover:bg-primary/5"
-                              >
-                                {t("products.showAllDates").replace("{n}", String(filteredDates.length))}
-                                <ChevronDown className="w-4 h-4" />
-                              </button>
-                            )}
-                          </div>
-                        )}
-
-                        {!selected &&
-                          (showNotify ? (
-                            <NotifyForm
-                              slug={product.slug}
-                              locationCity={filterPlace?.name}
-                            />
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setShowNotify(true)}
-                              aria-expanded={false}
-                              className="flex w-full items-center gap-3 rounded-lg bg-muted/70 px-4 py-3 text-left transition-colors hover:bg-muted"
-                            >
-                              <BellRing className="w-5 h-5 shrink-0 text-primary" />
-                              <span className="flex-1 min-w-0">
-                                <span className="block text-sm font-semibold text-foreground">{t("products.notifyTitle")}</span>
-                                <span className="block text-xs text-muted-foreground">{t("products.notifyShort")}</span>
-                              </span>
-                              <ChevronDown className="w-4 h-4 shrink-0 text-muted-foreground" />
-                            </button>
-                          ))}
-                      </>
-                    )}
-                  </section>
-                )}
-
-                {(isOnline || selected) && (
-                  <div className={cn("space-y-2", !isOnline && "pt-4 border-t border-border")}>
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <p className="text-sm font-semibold text-foreground">{t("products.participants")}</p>
-                        <p className="text-xs text-muted-foreground">{t(isOnline ? "products.onlineQuantityDesc" : "practical.participantsCountDesc")}</p>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          className="h-11 w-11 sm:h-9 sm:w-9"
-                          onClick={() => setParticipantCount((c) => Math.max(1, c - 1))}
-                          disabled={participantCount <= 1}
-                          aria-label="-"
-                        >
-                          <Minus className="w-4 h-4" />
-                        </Button>
-                        <span className="font-display text-xl font-bold text-foreground w-6 text-center" aria-live="polite">
-                          {participantCount}
-                        </span>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          className="h-11 w-11 sm:h-9 sm:w-9"
-                          onClick={() => setParticipantCount((c) => Math.min(maxTotalParticipants, c + 1))}
-                          disabled={participantCount >= maxTotalParticipants}
-                          aria-label="+"
-                        >
-                          <Plus className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                    {participantCount > 1 && (
-                      <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">
-                          {participantCount} × {formatEuro(grossPrice)}
-                        </span>
-                        <span className="font-semibold text-foreground">
-                          {t("products.total")}: {formatEuro(total)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <div ref={ctaRef} className="hidden lg:block">
-                  {isOnline ? (
-                    <Button variant="hero" className="w-full" size="lg" onClick={handleOnlineCheckout} disabled={isProcessing}>
-                      {isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : t("products.enroll")}
-                    </Button>
-                  ) : (
-                    bookableDates.length > 0 && (
-                      <Button
-                        variant="hero"
-                        className="w-full"
-                        size="lg"
-                        disabled={isProcessing}
-                        onClick={selected ? handlePracticalCheckout : scrollToDates}
-                      >
-                        {isProcessing ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                        ) : selected ? (
-                          <>
-                            <CreditCard className="w-4 h-4 mr-2" />
-                            {t("practical.toPayment")}
-                          </>
-                        ) : (
-                          t("products.pickDateFirst")
-                        )}
-                      </Button>
-                    )
-                  )}
-                </div>
-
-                {trustBlock}
-                </div>
               </div>
-            </aside>
+            )}
 
-            {/* Szczegóły: zdjęcie, opis (zwijany) i co jest w cenie */}
-            <div id="kursinfo" className="lg:col-span-7 space-y-6 scroll-mt-20">
-              {product.thumbnailUrl && (
-                <img
-                  src={product.thumbnailUrl}
-                  alt={title}
-                  className="hidden lg:block w-full h-64 object-cover rounded-2xl border border-border"
-                />
-              )}
-
-              {benefits.length > 0 && (
-                <section>
-                  <h2 className="font-display text-xl font-bold text-foreground mb-3">
-                    {t("products.included") || "Im Preis enthalten"}
-                  </h2>
-                  <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    {benefits.map((benefit, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm text-foreground">
-                        <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-success">
-                          <Check className="w-2.5 h-2.5 text-success-foreground" />
-                        </span>
-                        <span>{renderInline(benefit)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-
-              {description && (
-                <section>
-                  <h2 className="font-display text-xl font-bold text-foreground mb-3">{t("products.aboutCourse")}</h2>
-                  <ExpandableText
-                    text={description}
-                    expanded={descriptionOpen}
-                    onToggle={() => setDescriptionOpen((v) => !v)}
-                  />
-                </section>
-              )}
-            </div>
+            {(isOnline || bookableDates.length > 0) && (
+              <div ref={ctaRef} className="kauf-knopf">
+                <button type="button" className="knopf knopf-signal knopf-gross kauf-cta" disabled={isProcessing}
+                  onClick={isOnline ? handleOnlineCheckout : selected ? handlePracticalCheckout : scrollToDates}>
+                  {isOnline ? t("products.enroll") : selected ? t("practical.toPayment") : t("products.pickDateFirst")}
+                </button>
+              </div>
+            )}
+            <p className="kauf-summe" aria-live="polite">
+              {selected || isOnline
+                ? <>{participantCount > 1 && `${participantCount} × ${geld(grossPrice)} = `}<strong>{t("products.total")}: {geld(total)}</strong></>
+                : bookableDates.length > 0 ? tr(KURSSEITE.summeLeer) : null}
+            </p>
+            <ul className="kauf-hinweise">
+              <li>{t("products.securePayment")}</li>
+              {product.includesOnlineAccess && <li>{t("products.includesOnline")}</li>}
+            </ul>
           </div>
-        </div>
+        </section>
+
+        {benefits.length > 0 && (
+          <section className="k-enthalten papier" id="enthalten">
+            <h2>{t("products.included")}</h2>
+            <div><ul className="haken">{benefits.map((b, i) => <li key={i}>{renderInline(b)}</li>)}</ul></div>
+          </section>
+        )}
+
+        {description && (
+          <section className="k-beschreibung beton" id="kursinfo">
+            <h2>{t("products.aboutCourse")}</h2>
+            <div className="k-text blatt"><RichText text={description} /></div>
+          </section>
+        )}
+
+        <section className="fragen papier" id="fragen">
+          <div className="fragen-liste blatt">
+            {faq.map((q, i) => (
+              <details key={i} open={i === 0}>
+                <summary>{tr(q.f)}</summary>
+                <p>{tr(q.a)}</p>
+              </details>
+            ))}
+          </div>
+          <div className="fragen-kopf">
+            <h2>{tr(FRAGEN.titel)}</h2>
+            <p><Link className="textlink" to="/#fragen">{tr(KURSSEITE.alleFragen)}</Link></p>
+          </div>
+        </section>
       </main>
 
-      {/* Cena i przycisk: na mobile zawsze widoczne, na desktopie gdy przycisk w karcie zniknie z ekranu */}
+      {/* Cena i przycisk: na telefonie zawsze widoczne, na komputerze gdy przycisk w karcie zniknie z ekranu (jak produkcja) */}
       {showStickyBar && (isOnline || bookableDates.length > 0) && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 backdrop-blur px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
-          <div className="container mx-auto flex items-center justify-between gap-3 px-0 sm:px-4">
-            <div className="min-w-0">
-              <p className="font-display text-xl font-bold leading-none text-foreground">
-                {formatEuro(selected || isOnline ? total : grossPrice)}
-              </p>
-              <p className="mt-1 truncate text-xs text-muted-foreground">
-                {isOnline && participantCount > 1
-                  ? `${participantCount} × ${formatEuro(grossPrice)}`
-                  : selected
-                  ? `${formatCourseDate(selected.date.startDate, selected.date.endDate, language)}${multiplePlaces ? ` · ${placeOf(selected.location)}` : ""}`
+        <div className="kauf-leiste">
+          <div>
+            <p className="kl-summe">{geld(selected || isOnline ? total : grossPrice)}</p>
+            <p className="kl-info">
+              {isOnline && participantCount > 1
+                ? `${participantCount} × ${geld(grossPrice)}`
+                : selected
+                  ? `${formatCourseDate(selected.date.startDate, selected.date.endDate, language).replace(" – ", " - ")}${multiplePlaces ? `, ${placeOf(selected.location)}` : ""}`
                   : t("products.perPersonGross")}
-              </p>
-            </div>
-            <Button
-              variant="hero"
-              size="lg"
-              className="shrink-0"
-              disabled={isProcessing}
-              onClick={isOnline ? handleOnlineCheckout : selected ? handlePracticalCheckout : scrollToDates}
-            >
-              {isOnline ? t("products.enroll") : selected ? t("practical.toPayment") : t("products.pickDateFirst")}
-            </Button>
+            </p>
           </div>
+          <button type="button" className="knopf knopf-signal" disabled={isProcessing}
+            onClick={isOnline ? handleOnlineCheckout : selected ? handlePracticalCheckout : scrollToDates}>
+            {isOnline ? t("products.enroll") : selected ? t("practical.toPayment") : t("products.pickDateFirst")}
+          </button>
         </div>
       )}
-
       <Footer />
-      {/* Miejsce na dolny pasek, żeby nie zasłaniał końca stopki */}
-      {showStickyBar && <div aria-hidden className="h-20 bg-industrial" />}
     </div>
   );
 };
