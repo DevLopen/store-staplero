@@ -44,9 +44,9 @@ const KursListe = () => {
         <section className="kl" id="top">
           <div className="kl-kopf">
             <h1>{t("products.title")}</h1>
-            <p className="gross">{t("products.subtitle")} {sprachen.length > 1 && tr(KURSSEITE.listeText)}</p>
+            <p className="gross">{t("products.subtitle")} {(isLoading || sprachen.length > 1) && tr(KURSSEITE.listeText)}</p>
           </div>
-          {sprachen.length > 1 && (
+          {(isLoading || sprachen.length > 1) && (
             <form className="kl-filter" onSubmit={(e) => e.preventDefault()}>
               <fieldset className="kauf-feld">
                 <legend>{t("products.courseLanguage")}</legend>

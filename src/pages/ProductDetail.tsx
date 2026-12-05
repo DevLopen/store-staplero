@@ -284,10 +284,10 @@ const ProductDetail = () => {
     return (
       <div className="min-h-screen bg-background flex flex-col">
         <Navbar />
-        <main className="flex-1 flex items-center justify-center pt-24">
+        {/* Bez stopki w czasie ładowania: inaczej stopka widoczna na ekranie przesuwa się po wczytaniu kursu (CLS) */}
+        <main className="flex-1 flex items-center justify-center pt-24 min-h-[120vh]">
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </main>
-        <Footer />
       </div>
     );
   }

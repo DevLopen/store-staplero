@@ -81,7 +81,7 @@ html.stp-mit-chat .stp .nach-oben{bottom:calc(24px + 56px + 16px)}
 /* Czat: dopóki widać pierwszy ekran strony głównej, przycisk czatu nie zasłania przycisków i tabliczki faktów */
 html.hero-sichtbar .chat-knopf{opacity:0;pointer-events:none;transform:scale(.8)}
 /* Baner cookies na stronie głównej w kroju Sofia (wczytany od razu), żeby późniejsze doładowanie Inter go nie przesuwało */
-html:has(.stp-start) .cookie-banner,html:has(.stp-start) .cookie-banner button{font-family:"Sofia",system-ui,sans-serif}
+.cookie-banner,.cookie-banner button{font-family:"Sofia",system-ui,sans-serif}
 /* Telefon: wskazówka „Seitlich wischen” pod pasmem zdjęć dnia 2 (w makiecie dopisywana skryptem po paśmie) */
 @media (max-width:860px){.stp .tage .wisch-hinweis{order:2}}
 
@@ -161,3 +161,6 @@ html:has(.stp-start) .cookie-banner,html:has(.stp-start) .cookie-banner button{f
 .stp .kl-punkte li{position:relative;padding-left:20px}
 .stp .kl-punkte li::before{content:"";position:absolute;left:2px;top:.45em;width:10px;height:6px;border-left:2px solid var(--text);border-bottom:2px solid var(--text);transform:rotate(-45deg)}
 @media (max-width:860px){.stp .kl-punkte{text-align:left;justify-self:center}}
+/* Brak przesunięć po wczytaniu danych (CLS): miejsce na listę kursów i proporcje zdjęcia kursu */
+.stp .kl-liste[aria-busy="true"]{min-height:max(70vh,620px)}
+.stp .karte-bild .k-foto{aspect-ratio:4/3;object-fit:cover}
