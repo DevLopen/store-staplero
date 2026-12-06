@@ -57,3 +57,5 @@
 .stp .v-zeile .knopf:disabled{opacity:.6}
 .stp .verify-bereich .v-inhalte summary{font:600 1rem/1.35 var(--lauf);text-transform:none;letter-spacing:0}
 .stp .verify-bereich .v-inhalte summary::after{display:none}
+/* Bez skoku stopki przy wczytywaniu danych (CLS): treść konta i weryfikacji zajmuje co najmniej ekran */
+.stp.konto-bereich>main,.stp.verify-bereich>main{min-height:calc(100vh - 76px);min-height:calc(100svh - 76px);align-content:start}

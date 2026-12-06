@@ -215,7 +215,8 @@ const VerifyCertificate = () => {
                     </>
                 )}
 
-                <section className="v-fragen" aria-labelledby="v-fr">
+                {/* Kontakt erst nach der Prüfung: sonst springt er beim Laden nach unten (CLS) */}
+                {(!code || (result && !loading)) && <section className="v-fragen" aria-labelledby="v-fr">
                     <h2 id="v-fr">Fragen zur Echtheit?</h2>
                     <p>STAPLERO Ausbildungszentrum · Jakobstr. 13, 02826 Görlitz</p>
                     <p className="v-kontakt">
@@ -223,7 +224,7 @@ const VerifyCertificate = () => {
                         <a href="tel:+4917622067783">+49 176 22067783</a>
                         <a href="mailto:info@staplero.de">info@staplero.de</a>
                     </p>
-                </section>
+                </section>}
             </main>
         </KasseSeite>
     );

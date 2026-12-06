@@ -144,7 +144,7 @@ export default function Panel() {
     const bookings: Booking[] = useMemo(() => (data ? bookingsFromOrders([...data.orders, ...(((data as any).seatBookings as any[]) || [])], data.user.name) : []), [data]);
     const seite = (inhalt: React.ReactNode, name?: string) => (
         <KasseSeite art="konto" klasse="bereich-seite konto-bereich" wo={t("panel.area")}
-            rechts={name ? <Link className="b-ich" to="/dashboard#profil"><Icon d={ICH} /><span>{name}</span></Link> : null}>
+            rechts={name ? <Link className="b-ich" to="/dashboard#profil" aria-label={name}><Icon d={ICH} /><span>{name}</span></Link> : null}>
             {inhalt}
         </KasseSeite>
     );
