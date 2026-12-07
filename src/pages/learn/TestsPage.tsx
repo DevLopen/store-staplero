@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import Denied from "@/learning/Denied";
 import LearnShell, { clean, IC, useLearnLang, ZurueckLink } from "@/learning/LearnShell";
-import { useCourseOutline, useMyCourses } from "@/learning/api";
+import { useCourseOutline } from "@/learning/api";
 import { Lang, tx } from "@/learning/types";
 import { ui } from "@/learning/ui";
 
@@ -23,9 +23,6 @@ const T = {
     start:     { de: "Test starten", en: "Start test", pl: "Rozpocznij test", uk: "Почати тест" },
     retry:     { de: "Wiederholen", en: "Retake", pl: "Powtórz", uk: "Повторити" },
     startExam: { de: "Prüfung starten", en: "Start exam", pl: "Rozpocznij egzamin", uk: "Почати іспит" },
-    bank:      { de: "Fragenkatalog üben", en: "Practise the question catalogue", pl: "Ćwicz katalog pytań", uk: "Тренувати каталог питань" },
-    bankTxt:   { de: "Alle Prüfungsfragen mit Lösungen, ohne Wertung.", en: "All exam questions with answers, not scored.", pl: "Wszystkie pytania egzaminacyjne z odpowiedziami, bez oceny.", uk: "Усі екзаменаційні питання з відповідями, без оцінки." },
-    bankOpen:  { de: "Fragenkatalog öffnen", en: "Open question catalogue", pl: "Otwórz katalog pytań", uk: "Відкрити каталог питань" },
     toCourse:  { de: "Zur Kursübersicht", en: "Go to course overview", pl: "Do przeglądu kursu", uk: "До огляду курсу" },
 } satisfies Record<string, Record<Lang, string>>;
 const f = (k: keyof typeof T, lang: Lang, v: Record<string, string | number> = {}) => T[k][lang].replace(/\{(\w+)\}/g, (_, x) => String(v[x] ?? ""));
@@ -34,7 +31,6 @@ export default function TestsPage() {
     const { courseId = "" } = useParams();
     const lang = useLearnLang();
     const { data, error, isLoading } = useCourseOutline(courseId);
-    const my = useMyCourses();
     const crumbs = (titel?: string) => [...(titel ? [{ label: titel, to: `/lernen/${courseId}` }] : []), { label: f("title", lang), to: `/lernen/${courseId}/tests` }];
 
     if (isLoading) return <LearnShell crumbs={crumbs()}><main id="inhalt" className="kasse2 konto bereich lern"><p className="ko-laden" role="status">{ui("loading", lang)}</p></main></LearnShell>;
@@ -45,7 +41,6 @@ export default function TestsPage() {
     const exam = rows.find(r => r.t!.kind === "exam");
     const prog = (id: string) => data.progress[id];
     const passed = gates.filter(r => prog(r.t!.lessonId)?.passed).length;
-    const banks = (my.data ?? []).filter(c => c.kind === "bank");
     const href = (lessonId: string) => `/lernen/${courseId}/${lessonId}?test=1`;
     const examP = exam && prog(exam.t!.lessonId);
     const examZu = !!exam?.c.locked;
@@ -104,13 +99,6 @@ export default function TestsPage() {
                             })}
                         </ol>
                     </section>}
-
-                    {banks.map(b => (
-                        <section key={b.id} className="blatt t-katalog" aria-labelledby={`t-fk-${b.id}`}>
-                            <div style={{ display: "grid", gap: 2 }}><h2 id={`t-fk-${b.id}`}>{f("bank", lang)}</h2><p className="l-klein">{f("bankTxt", lang)}</p></div>
-                            <Link className="knopf knopf-rand" to={`/lernen/fragen/${b.id}`}>{f("bankOpen", lang)}</Link>
-                        </section>
-                    ))}
 
                     <p className="l-fusszeile"><Link to={`/lernen/${courseId}`}>{f("toCourse", lang)}</Link></p>
                 </div>

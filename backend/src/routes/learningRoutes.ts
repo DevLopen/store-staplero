@@ -43,9 +43,11 @@ router.get("/admin/banks/:bankId",                      protect, admin, adminGet
 router.post("/admin/banks/:bankId/questions",           protect, admin, adminCreateQuestion);
 router.put("/admin/banks/:bankId/questions/:qid",       protect, admin, adminUpdateQuestion);
 router.delete("/admin/banks/:bankId/questions/:qid",    protect, admin, adminDeleteQuestion);
-router.get("/banks/:bankId",                            protect, getBank);
-router.put("/banks/:bankId/answers/:qid",               protect, answerBank);
-router.post("/banks/:bankId/tests",                      protect, submitBankTest);
-router.delete("/banks/:bankId/progress",                protect, resetBankProgress);
+// trening katalogu (pytania z odpowiedziami) tylko dla admina: kursant poznaje pytania dopiero na egzaminie (właściciel, 7.12.2026).
+// Egzamin końcowy i testy modułów nie korzystają z tych tras (pytania są w treści kursu).
+router.get("/banks/:bankId",                            protect, admin, getBank);
+router.put("/banks/:bankId/answers/:qid",               protect, admin, answerBank);
+router.post("/banks/:bankId/tests",                      protect, admin, submitBankTest);
+router.delete("/banks/:bankId/progress",                protect, admin, resetBankProgress);
 
 export default router;

@@ -33,7 +33,6 @@ const T = {
     passed:    { de: "Bestanden · {s} von {t}", en: "Passed · {s} of {t}", pl: "Zaliczony · {s} z {t}", uk: "Складено · {s} з {t}" },
     failed:    { de: "Noch nicht bestanden · {s} von {t}", en: "Not passed yet · {s} of {t}", pl: "Jeszcze niezaliczony · {s} z {t}", uk: "Ще не складено · {s} з {t}" },
     completed: { de: "Abgeschlossen", en: "Completed", pl: "Ukończony", uk: "Завершено" },
-    bank:      { de: "Fragenkatalog üben", en: "Practise the question catalogue", pl: "Ćwicz katalog pytań", uk: "Тренувати каталог питань" },
     gateName:  { de: "Modul-Check {m}", en: "Module check {m}", pl: "Test modułu: {m}", uk: "Перевірка модуля: {m}" },
     photoAlt:  { de: "Blick vom Fahrersitz eines Staplers in die Übungshalle von Staplero", en: "View from a forklift driver's seat into the Staplero training hall", pl: "Widok z fotela operatora wózka na halę szkoleniową Staplero", uk: "Вид із сидіння водія навантажувача на навчальну залу Staplero" },
     progressSr:{ de: "{p} % gelernt, {a} von {b} Themen", en: "{p} % learned, {a} of {b} topics", pl: "{p} % przerobione, {a} z {b} tematów", uk: "{p} % пройдено, {a} з {b} тем" },
@@ -75,7 +74,6 @@ export default function CoursePage() {
     const examDone = !!(examCh?.test && data.progress[examCh.test.lessonId]?.completed);
     const tage = data.expiresAt ? tageBis(data.expiresAt) : null;
     const knapp = tage !== null && tage <= 3;
-    const banks = (my.data ?? []).filter(c => c.kind === "bank");
 
     return (
         <LearnShell crumbs={[{ label: titel, to: `/lernen/${courseId}${q}` }]} klasse="mit-aktion">
@@ -123,7 +121,6 @@ export default function CoursePage() {
                         <h2 id="t-module">{f("contents", lang)}</h2>
                         <div className="blatt l-module-blatt"><ModuleList outline={data} lang={lang} currentId={current?.id} q={q} /></div>
                         <p className="l-fusszeile">
-                            {banks.map(b => <Link key={b.id} to={`/lernen/fragen/${b.id}`}>{f("bank", lang)}</Link>)}
                             <Link to="/dashboard">{ui("toAccount", lang)}</Link>
                         </p>
                     </section>

@@ -158,12 +158,10 @@ export default function Panel() {
     const L = language as Language;
     const everything = my.data ?? [];
     // wygasłe zakupy tylko w „Kurse und Termine” → Abgelaufen; reszta konta widzi wyłącznie aktywne
-    const expired = everything.filter(c => c.expired);
+    const expired = everything.filter(c => c.expired && c.kind !== "bank");
     const all = everything.filter(c => !c.expired);
     const courses = all.filter(c => c.kind !== "bank");
-    // katalogi pytań (osobny produkt): pokazywane w „Kurse”, ale nie w drodze do Staplerschein
-    const banks = all.filter(c => c.kind === "bank");
-    const bankHref = (c: MyCourse) => `/lernen/fragen/${c.id}`;
+    // katalog pytań z odpowiedziami nie jest pokazywany kursantom: pytania poznają dopiero na egzaminie (właściciel, 7.12.2026)
     // kursy ze starego systemu (/course/...), żeby po przełączeniu konta nikomu nic nie zniknęło
     const legacy = (data.courses ?? []) as DashboardCourse[];
     const main = courses[0] as MyCourse | undefined;
@@ -215,7 +213,6 @@ export default function Panel() {
     );
     const produkte = [
         ...courses.map(c => ({ key: c.id, to: lessonHref(c), title: tx(c.title, lang), sub: p("topicsOf", { a: c.lessonsDone, b: c.lessonCount }), pct: coursePct(c), started: !!(c.lessonsDone || c.lastStep) })),
-        ...banks.map(c => ({ key: c.id, to: bankHref(c), title: tx(c.title, lang), sub: p("questionsOf", { a: c.lessonsDone, b: c.lessonCount }), pct: coursePct(c), started: !!c.lessonsDone })),
         ...legacy.map(c => ({ key: c._id, to: `/course/${c._id}`, title: c.title, sub: p("topicsOf", { a: c.completedTopics, b: c.totalTopics }), pct: c.progressPercent, started: !!c.completedTopics })),
     ];
     const uebersicht = (
@@ -303,10 +300,6 @@ export default function Panel() {
             </>))}
             {legacy.map(c => produkt(c._id, c.title, `${p("topicsOf", { a: c.completedTopics, b: c.totalTopics })}${c.expiresAt ? ` · ${p("until", { d: fmtDate(c.expiresAt, L) })}` : ""}`, c.progressPercent,
                 <Link className="knopf knopf-signal" to={`/course/${c._id}`}>{p(c.completedTopics ? "resume" : "start")}</Link>))}
-            {banks.length > 0 && <h2 className="b-gruppe">{p("secTests")}</h2>}
-            {banks.map(c => produkt(c.id, tx(c.title, lang),
-                `${c.lastTest ? p("lastTest", { p: Math.round(c.lastTest.right / c.lastTest.n * 100), v: p(c.lastTest.passed ? "tPassed" : "tFailed") }) : p("noTest")} · ${p("questionsOf", { a: c.lessonsDone, b: c.lessonCount })} · ${access(c)}`, null,
-                <Link className="knopf knopf-signal" to={bankHref(c)}>{p("startTest")}</Link>))}
             {bookings.length > 0 && <h2 className="b-gruppe">{p("secDates")}</h2>}
             {bookings.map(b => (
                 <div key={b.orderNumber} className="blatt b-termin">
@@ -325,7 +318,7 @@ export default function Panel() {
             ))}
             {expired.length > 0 && <h2 className="b-gruppe">{p("secExpired")}</h2>}
             {expired.map(c => produkt(c.id, tx(c.title, lang), access(c), null, <Link className="knopf knopf-rand" to="/schulungen">{p("buyAgain")}</Link>, "kb-abgelaufen"))}
-            {!courses.length && !banks.length && !legacy.length && !bookings.length && !expired.length && (
+            {!courses.length && !legacy.length && !bookings.length && !expired.length && (
                 <div className="blatt b-leer"><strong>{t("panel.noCoursesTitle")}</strong><p>{t("panel.noCoursesText")}</p><Link className="knopf knopf-signal" to="/schulungen">{t("panel.browse")}</Link></div>
             )}
         </section>

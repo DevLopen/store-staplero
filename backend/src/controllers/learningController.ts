@@ -87,7 +87,8 @@ export const getMyCourses = async (req: AuthRequest, res: Response) => {
         const ids = [...latest].filter(([, d]) => withExpired || d >= now).map(([id]) => id);
         const courses = await LearningCourse.find(admin ? { published: { $exists: true } } : { _id: { $in: ids }, published: { $exists: true } }).lean();
         const progress = await LessonProgress.find({ userId, courseId: { $in: courses.map(c => String(c._id)) } }).lean();
-        const banks = await myBanks(userId, admin, withExpired);
+        // katalogi pytań widzi tylko admin (kursant nie trenuje samych pytań przed egzaminem, właściciel 7.12.2026)
+        const banks = admin ? await myBanks(userId, admin, withExpired) : [];
         res.json([...courses.map(c => {
             const lessons = c.published!.chapters.flatMap(ch => ch.lessons);
             const done = progress.filter(p => p.courseId === String(c._id) && p.completed).length;
@@ -145,7 +146,8 @@ export const getLesson = async (req: AuthRequest, res: Response) => {
     res.json({
         courseId, courseTitle: content.title, chapter: { id: hit.chapter.id, title: hit.chapter.title },
         // podgląd szkicu (admin) ocenia test w przeglądarce, więc potrzebuje klucza
-        lesson: req.query.draft === "1" ? hit.lesson : withoutAnswerKey(hit.lesson), prevLessonId: order[i - 1] ?? null, nextLessonId: order[i + 1] ?? null,
+        // klucz tylko dla admina: kursant z ?draft=1 dostaje opublikowaną treść, więc też bez odpowiedzi testu modułu
+        lesson: req.query.draft === "1" && isAdmin(req) ? hit.lesson : withoutAnswerKey(hit.lesson), prevLessonId: order[i - 1] ?? null, nextLessonId: order[i + 1] ?? null,
         progress: p ? { step: p.step, completed: p.completed, passed: !!p.passed, score: p.score, total: p.total } : { step: 0, completed: false },
         tutor: { limit: TUTOR_DAILY_LIMIT, left: isAdmin(req) ? TUTOR_DAILY_LIMIT : await tutorLeft(String(req.user!._id)) },
     });

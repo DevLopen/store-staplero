@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactElement } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -38,6 +38,10 @@ const Panel = lazy(() => import("./pages/learn/Panel"));
 const BankPage = lazy(() => import("./pages/learn/BankPage"));
 const AdminBank = lazy(() => import("./pages/admin/AdminBank"));
 const AdminCourses = lazy(() => import("./pages/admin/AdminCourses"));
+
+/** Strona tylko dla admina; kursant wraca do swojego panelu. Prawdziwa blokada jest w API (403 dla nie-admina). */
+const TylkoAdmin = ({ children }: { children: ReactElement }) =>
+  localStorage.getItem("isAdmin") === "true" ? children : <Navigate to="/dashboard" replace />;
 const Checkout = lazy(() => import("./pages/Checkout"));
 const CheckoutSuccess = lazy(() => import("./pages/CheckoutSuccess"));
 const Invitation = lazy(() => import("./pages/Invitation"));
@@ -136,7 +140,8 @@ const AppContent = () => {
           <Route path="/verify" element={<VerifyCertificate />} />
           <Route path="/verify/:code" element={<VerifyCertificate />} />
           {/* kursy v2 (odtwarzacz kroków), działa obok starego /course */}
-          <Route path="/lernen/fragen/:bankId" element={<BankPage />} />
+          {/* katalog pytań z odpowiedziami tylko dla admina: kursant poznaje pytania dopiero na egzaminie (właściciel, 7.12.2026) */}
+          <Route path="/lernen/fragen/:bankId" element={<TylkoAdmin><BankPage /></TylkoAdmin>} />
           <Route path="/lernen/:courseId/tests" element={<TestsPage />} />
           <Route path="/lernen/:courseId" element={<CoursePage />} />
           <Route path="/lernen/:courseId/:lessonId" element={<LessonPage />} />
