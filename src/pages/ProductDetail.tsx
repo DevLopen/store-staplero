@@ -630,7 +630,8 @@ const ProductDetail = () => {
             <div className="kp-schau">
               <figure className="karte-bild kp-bild">
                 {product.thumbnailUrl && <img className="k-foto" src={product.thumbnailUrl} alt={title} loading="eager" decoding="async" />}
-                {bild && <img className="k-stapler" src={bild.src} alt={bild.alt[language] ?? bild.alt.de} width={bild.w} height={bild.h} decoding="async" />}
+                {/* Wycięty wózek tylko zamiast zdjęcia (kurs bez zdjęcia); na zdjęciu kursu wózki już są, nakładka dublowała (właściciel, 7.12.2026) */}
+                {bild && !product.thumbnailUrl && <img className="k-stapler" src={bild.src} alt={bild.alt[language] ?? bild.alt.de} width={bild.w} height={bild.h} decoding="async" />}
               </figure>
               {benefits.length > 0 && (
                 <section className="kp-enthalten" id="enthalten">
