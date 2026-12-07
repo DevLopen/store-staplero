@@ -29,6 +29,8 @@ export interface LessonStep {
     id: string;
     type: StepType;
     data: Record<string, unknown>;   // shape depends on type, see frontend src/learning/types.ts
+    // "learn" and "question" may carry an optional `visual: { typ: "wippe" | "stapel61" | "klammer" }`
+    // (photo with measuring layer, src/learning/visual). Optional, steps without it are unchanged.
 }
 
 export interface Lesson {

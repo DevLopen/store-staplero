@@ -18,6 +18,7 @@ export interface LearnData {
     chart?: import("./steps/stopchart").StopChartData;    // wykres drogi zatrzymania (reakcja + hamowanie)
     facts?: { v: LText; k: LText }[];                       // duże liczby: wartość + krótki opis
     layout?: "rows";                                        // punkty jako wiersze pojęcie / wyjaśnienie
+    visual?: import("./visual").VisualData;                 // obraz z warstwą miarową pod wstępem (opcjonalny)
 }
 export interface VideoData { title: LText; url?: string; poster?: string; brief?: LText; length?: LText }
 export interface QuestionData {
@@ -25,6 +26,7 @@ export interface QuestionData {
     layout?: "buttons" | "list";                            // list: długie odpowiedzi jako lista na ekranie
     options: LText[]; correct: number;
     resultTitle?: { right: LText; wrong: LText }; quote?: LText; body: LText; src?: LText; button?: LText;
+    visual?: import("./visual").VisualData;                 // obraz z warstwą miarową nad odpowiedziami (opcjonalny)
 }
 /** `correct`: indeks odpowiedzi, tablica indeksów (wielokrotny wybór) albo wartość liczbowa, gdy jest `unit` (odpowiedź do wpisania). */
 export interface ChoiceItem { q: LText; options: LText[]; correct: number | number[]; why: LText; img?: string; unit?: string; src?: string }

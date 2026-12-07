@@ -1,0 +1,108 @@
+/* Echtbild mit Messebene (pole `visual` kroku), przeniesione z research/kurs-verbesserung/prototypy/proto.css.
+   Paleta i krój makiety. Warstwa miarowa: antracyt dla punktów i miar, Signal tylko dla jednego punktu, o który chodzi w karcie.
+   Zielony i czerwony tylko dla „stoi” i „przewraca się”, zawsze ze znakiem i słowem. Ruch tylko przez transform i opacity. */
+.stp.lern-seite{--mess:#1D2125;--wand:#E9EBEC;--boden:#D3D8DB}
+
+.stp.lern-seite .b-bild{display:grid;gap:14px;margin:2px 0;min-width:0}
+.stp.lern-seite .b-raum{position:relative;overflow:hidden;border-radius:4px;background:var(--wand);aspect-ratio:var(--b-ar,1.4);isolation:isolate}
+.stp.lern-seite .b-raum::before{content:"";position:absolute;inset:0;z-index:0;background:radial-gradient(120% 90% at 18% 0%,#F6F7F7 0%,rgba(246,247,247,0) 62%)}
+.stp.lern-seite .b-klammer .b-raum::before{display:none}
+.stp.lern-seite .b-welt{position:absolute;left:0;top:0;z-index:1;transform-origin:0 0;will-change:transform}
+.stp.lern-seite .b-welt img,.stp.lern-seite .b-welt div{position:absolute;max-width:none}
+.stp.lern-seite .b-welt img{user-select:none;-webkit-user-drag:none;pointer-events:none}
+.stp.lern-seite .b-welt .schatten{border-radius:50%;background:radial-gradient(closest-side,rgba(29,33,37,.42),rgba(29,33,37,.16) 62%,rgba(29,33,37,0))}
+.stp.lern-seite .b-boden{left:-2000px;width:8000px;background:linear-gradient(var(--boden),#C9CFD3)}
+
+.stp.lern-seite .b-mass{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;overflow:visible}
+.stp.lern-seite .b-mass text{font:700 13px/1 var(--lauf);fill:var(--mess);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.stp.lern-seite .b-mass .fein{font-weight:600;font-size:12px}
+.stp.lern-seite .b-mass .linie{stroke:var(--mess);stroke-width:1.6;fill:none}
+.stp.lern-seite .b-mass .strich{stroke-dasharray:5 5}
+.stp.lern-seite .b-mass .sp circle,.stp.lern-seite .b-legende .sp circle{fill:#fff;stroke:var(--mess);stroke-width:2}
+.stp.lern-seite .b-mass .sp path,.stp.lern-seite .b-legende .sp path{fill:var(--mess)}
+.stp.lern-seite .b-mass .sp.haupt circle,.stp.lern-seite .b-legende .sp.haupt circle{fill:var(--signal);stroke:var(--mess);stroke-width:2.4}
+.stp.lern-seite .b-mass .keil{fill:var(--mess)}
+.stp.lern-seite .b-mass .gut{stroke:var(--gut)}.stp.lern-seite .b-mass .schlecht{stroke:var(--schlecht)}
+.stp.lern-seite .b-mass .fl-gut{fill:var(--gut)}.stp.lern-seite .b-mass .fl-schlecht{fill:var(--schlecht)}
+.stp.lern-seite .b-mass .einheit{stroke:var(--signal);stroke-width:4;fill:none}
+.stp.lern-seite .b-mass .lupe-rand{fill:#fff;stroke:var(--mess);stroke-width:2.5}
+.stp.lern-seite .b-mass .holz{fill:#D8B27C}.stp.lern-seite .b-mass .bodenfl{fill:#C9CFD3}
+
+/* Regler: przyciski i suwak makiety, cele dotyku od 46 px */
+.stp.lern-seite .b-regler{display:grid;gap:10px}
+.stp.lern-seite .b-zeile{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:12px}
+.stp.lern-seite .b-zeile>span,.stp.lern-seite .b-zeile>label{font-weight:700;font-size:.98rem}
+.stp.lern-seite .b-wahl{display:flex;flex-wrap:wrap;gap:8px}
+.stp.lern-seite .b-wahl .chip-knopf{min-height:46px}
+.stp.lern-seite .b-zeile input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:46px;margin:0;background:none;cursor:pointer}
+.stp.lern-seite .b-zeile input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:1px;background:linear-gradient(var(--tinte),var(--tinte)) 0/var(--f,0%) 100% no-repeat,var(--beton-2)}
+.stp.lern-seite .b-zeile input[type=range]::-moz-range-track{height:8px;border-radius:1px;background:var(--beton-2)}
+.stp.lern-seite .b-zeile input[type=range]::-moz-range-progress{height:8px;background:var(--tinte)}
+.stp.lern-seite .b-zeile input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border:0;border-radius:2px;background:var(--tinte);box-shadow:0 0 0 3px #fff,0 2px 6px rgba(29,33,37,.4);transform:skewX(var(--schraeg,-12deg))}
+.stp.lern-seite .b-zeile input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:2px;background:var(--tinte);box-shadow:0 0 0 3px #fff,0 2px 6px rgba(29,33,37,.4)}
+.stp.lern-seite .b-zeile input[type=range]:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.stp.lern-seite .b-zaehler{display:flex;align-items:center;gap:8px}
+.stp.lern-seite .b-zaehler b{min-width:5.6em;text-align:center;font:800 1.2rem/1 var(--kopf)}
+.stp.lern-seite .b-zaehler .chip-knopf{min-width:48px;min-height:48px;justify-content:center;font-size:1.3rem}
+.stp.lern-seite .b-zaehler .chip-knopf[disabled]{opacity:.45;cursor:default}
+
+/* Odczyt: jedno zdanie o tym, co się stało */
+.stp.lern-seite .b-wert{display:grid;gap:8px;padding:14px 16px;border-radius:4px;background:var(--papier);border-left:8px solid var(--tinte)}
+.stp.lern-seite .b-wert[data-s="gut"]{border-color:var(--gut);background:var(--gut-bg)}
+.stp.lern-seite .b-wert[data-s="schlecht"]{border-color:var(--schlecht);background:var(--schlecht-bg)}
+.stp.lern-seite .b-wert strong{display:flex;align-items:center;gap:10px;font:800 calc(1.3rem*var(--ks))/1.1 var(--kopf);letter-spacing:var(--kl)}
+.stp.lern-seite .b-wert[data-s="gut"] strong{color:var(--gut)}.stp.lern-seite .b-wert[data-s="schlecht"] strong{color:var(--schlecht)}
+.stp.lern-seite .b-wert strong svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.stp.lern-seite .b-wert p{margin:0;font-size:1rem;line-height:1.45}
+.stp.lern-seite .b-skala{position:relative;height:10px;background:var(--beton-2);border-radius:1px;overflow:hidden}
+.stp.lern-seite .b-skala i{position:absolute;inset:0;background:var(--gut);transform-origin:0 50%;transform:scaleX(var(--v,0))}
+.stp.lern-seite .b-wert[data-s="schlecht"] .b-skala i{background:var(--schlecht)}
+.stp.lern-seite .b-skala-text{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;font-weight:600;color:var(--text-2)}
+
+.stp.lern-seite .b-legende{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none;font-size:.92rem;font-weight:600;color:var(--text-2)}
+.stp.lern-seite .b-legende li{display:inline-flex;align-items:center;gap:7px;margin:0;padding:0}
+.stp.lern-seite .b-legende li::before{content:none}
+.stp.lern-seite .b-legende svg{width:18px;height:18px;flex:none}
+.stp.lern-seite .b-modell{margin:0;font-size:.88rem;line-height:1.45;color:var(--text-2)}
+
+/* Stos: skrzynie z prawdziwego zdjęcia, dokładane i zdejmowane */
+.stp.lern-seite .b-stapel .kiste{width:150px;height:150px;left:0;box-shadow:0 3px 4px -2px rgba(40,22,6,.55);transition:transform .34s var(--kurve),opacity .22s}
+.stp.lern-seite .b-stapel .kiste i{position:absolute;top:0;width:75px;height:150px;background:url(/kurs/messebene/crate2.webp) 0 0/auto 100% no-repeat}
+.stp.lern-seite .b-stapel .kiste i+i{left:75px;background-position:100% 0}
+.stp.lern-seite .b-stapel .kiste:nth-child(3n+2) i{background-image:url(/kurs/messebene/crate3.webp)}
+.stp.lern-seite .b-stapel .kiste:nth-child(3n) i{background-image:url(/kurs/messebene/crate1.webp)}
+.stp.lern-seite .b-stapel .kiste.weg{opacity:0;transform:translateY(-46px)}
+
+/* Chwytak: obrazy przenikają się, tabliczka jak blacha, nie ekran */
+.stp.lern-seite .b-tausch{transition:opacity .45s var(--kurve)}
+.stp.lern-seite .b-klammer .b-raum{background:#E9EBEC}
+.stp.lern-seite .b-erkl{display:grid;gap:14px}
+.stp.lern-seite .b-zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.stp.lern-seite .b-schild{display:block;max-width:430px;border-radius:5px;background:linear-gradient(175deg,#DADDDF,#C2C7CB 55%,#D0D4D7);box-shadow:inset 0 0 0 1.5px #8D949A,inset 0 2px 0 rgba(255,255,255,.7),0 2px 5px rgba(29,33,37,.25);padding:14px 16px;position:relative;font-family:var(--lauf);color:#16191C}
+.stp.lern-seite .b-schild::before,.stp.lern-seite .b-schild::after{content:"";position:absolute;top:8px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F4F5F5,#7F868C 70%);box-shadow:0 0 0 1px #6B7278}
+.stp.lern-seite .b-schild::before{left:8px}.stp.lern-seite .b-schild::after{right:8px}
+.stp.lern-seite .b-schild .s-titel{padding:0 18px 8px;font:800 1.02rem/1.1 var(--kopf);letter-spacing:.04em;text-transform:uppercase;text-align:center}
+.stp.lern-seite .b-schild .reihen{display:grid;border-top:1.5px solid #5C6369}
+.stp.lern-seite .b-schild .reihen>div{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:8px 2px;border-bottom:1.5px solid #5C6369;font-size:.95rem;line-height:1.25}
+.stp.lern-seite .b-schild .reihen b{font:800 1.25rem/1.1 var(--kopf);white-space:nowrap}
+.stp.lern-seite .b-schild .zus{transition:opacity .3s}
+.stp.lern-seite .b-schild[data-geraet="gabel"] .zus{opacity:.32}
+.stp.lern-seite .b-rest{display:grid;gap:8px;align-content:start}
+.stp.lern-seite .b-rest>b{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-weight:700}
+.stp.lern-seite .b-rest>b span{font:800 calc(1.9rem*var(--ks))/1 var(--kopf);white-space:nowrap}
+.stp.lern-seite .b-rest>b span.b-rest-l{font:700 1rem/1.3 var(--lauf);white-space:normal}
+.stp.lern-seite .b-rest .b-skala{height:14px}
+.stp.lern-seite .b-rest .b-skala i{background:var(--tinte);transition:transform .5s var(--kurve)}
+
+@media (max-width:860px){
+  .stp.lern-seite .l-karte .b-raum{margin-inline:-16px;border-radius:0}
+}
+@media (max-width:700px){
+  .stp.lern-seite .b-zeile{grid-template-columns:minmax(0,1fr);gap:4px}
+  .stp.lern-seite .b-mass text{font-size:12px}
+  .stp.lern-seite .b-zwei{grid-template-columns:minmax(0,1fr)}
+  .stp.lern-seite .b-wahl .chip-knopf{flex:1 1 auto;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  .stp.lern-seite .b-tausch,.stp.lern-seite .b-schild .zus,.stp.lern-seite .b-stapel .kiste,.stp.lern-seite .b-rest .b-skala i{transition:none}
+}

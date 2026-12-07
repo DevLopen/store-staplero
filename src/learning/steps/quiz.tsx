@@ -7,6 +7,7 @@ import { IC } from "../LearnShell";
 import type { StepProps } from ".";
 import { CAR_SVG, CHEF, DRIVER, FORKLIFT_SVG, personSVG } from "../sims/people";
 import { AnswerInput, answerTip, isAnswered, isRight } from "./answer";
+import { StepVisual } from "../visual";
 
 const IL = {
     car: { de: "Auto", en: "Car", pl: "Samochód", uk: "Автомобіль" },
@@ -74,15 +75,17 @@ export function QuestionStep({ data, last, finishLabel }: StepProps<QuestionData
         <h2>{x(data.title)}</h2>
         {data.illustration && <Illustration kind={data.illustration} />}
         {x(data.text) && <p className="l-vorfrage">{x(data.text)}</p>}
-        <Opts labels={labels} order={permOf(data.options.length, `${data.title.de ?? ""}`)} picked={picked} correct={data.correct} onPick={setPicked} zwei={zwei} />
-        {picked !== null && (
-            <Urteil gut={ok} title={x(ok ? data.resultTitle?.right : data.resultTitle?.wrong) || t(ok ? "right" : "wrong")}>
-                <span className="l-klein">{t("yourAnswer", { a: labels[picked] })}</span>
-                {x(data.quote) && <blockquote>{x(data.quote)}</blockquote>}
-                {x(data.body) && <p>{x(data.body)}</p>}
-                {x(data.src) && <p className="l-quelle">{t("source")}: {x(data.src)}</p>}
-            </Urteil>
-        )}
+        <StepVisual v={data.visual} answered={picked !== null}>
+            <Opts labels={labels} order={permOf(data.options.length, `${data.title.de ?? ""}`)} picked={picked} correct={data.correct} onPick={setPicked} zwei={zwei} />
+            {picked !== null && (
+                <Urteil gut={ok} title={x(ok ? data.resultTitle?.right : data.resultTitle?.wrong) || t(ok ? "right" : "wrong")}>
+                    <span className="l-klein">{t("yourAnswer", { a: labels[picked] })}</span>
+                    {x(data.quote) && <blockquote>{x(data.quote)}</blockquote>}
+                    {x(data.body) && <p>{x(data.body)}</p>}
+                    {x(data.src) && <p className="l-quelle">{t("source")}: {x(data.src)}</p>}
+                </Urteil>
+            )}
+        </StepVisual>
         {picked === null ? <Nav disabled hint={t("chooseOne")} /> : <Nav label={last ? finishLabel : x(data.button) || undefined} />}
     </>;
 }

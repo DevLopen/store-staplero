@@ -9,6 +9,7 @@ import "../sims/tech.css";
 import { HairlineFigure } from "../hairline";
 import { StopChart } from "./stopchart";
 import { IC } from "../LearnShell";
+import { StepVisual } from "../visual";
 
 const cap = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 
@@ -44,6 +45,7 @@ export function LearnStep({ data, last, finishLabel }: StepProps<LearnData>) {
     return <>
         <h2>{x(data.title)}</h2>
         <p className="lead">{x(data.lead)}</p>
+        {data.visual && <StepVisual v={data.visual} />}
         {data.formula?.length ? (
             <div className="l-formel">{x(data.formula[0])} ={data.formula.slice(1).map((f, i) => <Fragment key={i}>{i ? " ×" : ""} <span>{x(f)}</span></Fragment>)}</div>
         ) : null}

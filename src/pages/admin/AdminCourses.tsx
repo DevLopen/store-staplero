@@ -9,6 +9,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import AdminShell, { Ico } from "./AdminShell";
 import "./admin-courses.css";
+import { VISUAL_LABEL, VISUAL_TYPES, VisualTyp } from "@/learning/visual";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 const auth = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` });
@@ -241,6 +242,7 @@ function LessonPanel({ courseId, chapter, chIndex, lesson, previewKey, onClose, 
                         <div className="ac-ltabs">{LANGS.map(x => <button key={x} aria-pressed={x === lang} onClick={() => setLang(x)}>{x.toUpperCase()}{x !== "de" && missing(st.data, x) && <i />}</button>)}</div></div>
                     {st.type === "sim" && <p className="ac-hint">Aussehen und Ablauf der Simulation sind fest programmiert. Hier ändern Sie die Texte.</p>}
                     {st.type === "video" && <VideoUpload url={st.data?.url} onUrl={url => upd(x => { x.steps[sel].data.url = url || undefined; })} />}
+                    {(st.type === "learn" || st.type === "question") && <VisualPick value={st.data?.visual?.typ} onChange={typ => upd(x => { if (typ) x.steps[sel].data.visual = { typ }; else delete x.steps[sel].data.visual; })} />}
                     <DataForm value={st.data} lang={lang} onChange={data => upd(x => { x.steps[sel].data = data; })} />
                 </div> : <p className="ac-muted">Dieses Thema hat noch keine Schritte.</p>}
                 <div className="ac-danger">
@@ -319,6 +321,17 @@ function renderNode(v: any, path: (string | number)[], parentKey: string, lang: 
         return <div key={path.join(".")} className="ac-group"><span className="ac-gl">{LABEL[key as string] ?? key}</span>{kids}</div>;
     }
     return null;
+}
+
+/** Obraz z warstwą miarową w karcie wiedzy i w pytaniu: sceny są zaprogramowane, tu tylko wybór (pole `visual` kroku). */
+function VisualPick({ value, onChange }: { value?: VisualTyp; onChange: (v: VisualTyp | undefined) => void }) {
+    return <label className="ac-fl">Bild mit Messebene
+        <select value={value ?? ""} onChange={e => onChange((e.target.value || undefined) as VisualTyp | undefined)}>
+            <option value="">Kein Bild</option>
+            {VISUAL_TYPES.map(v => <option key={v} value={v}>{VISUAL_LABEL[v]}</option>)}
+        </select>
+        <small className="ac-hint">Bild und Texte im Bild sind fest programmiert (vier Sprachen). Es erscheint unter dem Einleitungstext.</small>
+    </label>;
 }
 
 function VideoUpload({ url, onUrl }: { url?: string; onUrl: (u: string) => void }) {
