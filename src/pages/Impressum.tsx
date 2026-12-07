@@ -64,7 +64,7 @@ const content = {
       {
         heading: "Website entwickelt von",
         lines: [
-          "devlopen.pl – Professionelle Webentwicklung",
+          "devlopen.pl, Professionelle Webentwicklung",
           "https://devlopen.pl",
         ],
         link: "https://devlopen.pl",
@@ -130,7 +130,7 @@ const content = {
       {
         heading: "Website developed by",
         lines: [
-          "devlopen.pl – Professional Web Development",
+          "devlopen.pl, Professional Web Development",
           "https://devlopen.pl",
         ],
         link: "https://devlopen.pl",
@@ -196,7 +196,7 @@ const content = {
       {
         heading: "Веб-сайт розроблений",
         lines: [
-          "devlopen.pl – Професійна веб-розробка",
+          "devlopen.pl, Професійна веб-розробка",
           "https://devlopen.pl",
         ],
         link: "https://devlopen.pl",
@@ -262,7 +262,7 @@ const content = {
       {
         heading: "Strona wykonana przez",
         lines: [
-          "devlopen.pl – Profesjonalne tworzenie stron internetowych",
+          "devlopen.pl, Profesjonalne tworzenie stron internetowych",
           "https://devlopen.pl",
         ],
         link: "https://devlopen.pl",
