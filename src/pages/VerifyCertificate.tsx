@@ -3,6 +3,8 @@ import { useParams, useNavigate } from "react-router-dom";
 import WalletCard from "@/components/dashboard/WalletCard";
 import { PanelCertificate, THEORY_TOPICS, PRACTICE_TOPICS } from "@/components/dashboard/panelUtils";
 import { KasseSeite } from "@/components/staplero/Kasse";
+import Seo from "@/components/Seo";
+import { VERIFY, seitenUrl } from "@/seo/seiten.seo";
 import "@/styles/staplero/makieta-bereich.css";
 import "@/styles/staplero/makieta-karte.css";
 import "@/styles/staplero/konto-uklad.css";
@@ -142,6 +144,8 @@ const VerifyCertificate = () => {
 
     return (
         <KasseSeite art="konto" klasse="bereich-seite verify-bereich" wo="Echtheitsprüfung" sprachwahl={false} rechts={null}>
+            {/* /verify bez numeru: własny title i canonical (strona publiczna, indeksowana) */}
+            {!code && <Seo title={VERIFY.title} description={VERIFY.description} url={seitenUrl(VERIFY)} />}
             <main id="inhalt" className="kasse2 konto bereich" lang="de">
                 <div className="b-kopf v-kopf">
                     <h1>Zertifikat prüfen</h1>

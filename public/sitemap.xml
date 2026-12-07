@@ -29,6 +29,10 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://staplero.de/verify</loc>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://staplero.de/impressum</loc>
     <priority>0.2</priority>
   </url>

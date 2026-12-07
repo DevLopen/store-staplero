@@ -6,9 +6,10 @@ import { componentTagger } from "lovable-tagger";
 import * as firmenschulung from "./src/seo/firmenschulung.seo";
 import * as staplerQuiz from "./src/seo/staplerQuiz.seo";
 import { SEITEN as KURS_SEITEN } from "./src/seo/kurse.seo";
+import { SEITEN as WEITERE_SEITEN } from "./src/seo/seiten.seo";
 
 // Strony, które dostają własny statyczny index.html z meta (patrz prerenderPageMeta)
-const PRERENDERED_PAGES = [firmenschulung, staplerQuiz, ...KURS_SEITEN];
+const PRERENDERED_PAGES = [firmenschulung, staplerQuiz, ...KURS_SEITEN, ...WEITERE_SEITEN];
 
 const escapeAttr = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 

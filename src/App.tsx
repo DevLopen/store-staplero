@@ -127,6 +127,8 @@ const AppContent = () => {
           <Route path="/course/:courseId/chapter/:chapterId/quiz" element={<QuizView />} />
           <Route path="/course/:courseId/final-quiz" element={<FinalQuizView />} />
 
+          {/* /verify bez numeru: sam formularz (makieta verify.html), wpisany numer prowadzi do /verify/<numer> */}
+          <Route path="/verify" element={<VerifyCertificate />} />
           <Route path="/verify/:code" element={<VerifyCertificate />} />
           {/* kursy v2 (odtwarzacz kroków), działa obok starego /course */}
           <Route path="/lernen/fragen/:bankId" element={<BankPage />} />
