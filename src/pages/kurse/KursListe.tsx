@@ -63,8 +63,8 @@ const KursListe = () => {
           </div>
           <ul className="kz-liste blatt" aria-busy={isLoading}>
             {isLoading && <li className="kurse-laden">{tr(KTX.laden)}</li>}
-            {kurse.map((p, i) => (
-              <KursZeile key={p._id} p={p} haupt={i === 0 && !!p.nextDate} sprache={gewaehlt} orte={orte[p.slug]} geld={geld} datum={datum} />
+            {kurse.map((p) => (
+              <KursZeile key={p._id} p={p} sprache={gewaehlt} orte={orte[p.slug]} geld={geld} datum={datum} />
             ))}
           </ul>
         </section>
@@ -74,8 +74,8 @@ const KursListe = () => {
   );
 };
 
-const KursZeile = ({ p, haupt, sprache, orte, geld, datum }: {
-  p: Product; haupt: boolean; sprache: CourseLanguage | "alle"; orte?: ProductLocation[];
+const KursZeile = ({ p, sprache, orte, geld, datum }: {
+  p: Product; sprache: CourseLanguage | "alle"; orte?: ProductLocation[];
   geld: (v: number) => string; datum: (s: string) => string;
 }) => {
   const { language, t } = useLanguage();
@@ -93,7 +93,7 @@ const KursZeile = ({ p, haupt, sprache, orte, geld, datum }: {
   // Jeden kurs to jeden wiersz: grafika, nazwa z opisem, czas i języki, najbliższy termin, cena, przycisk.
   // Punkty kursu i oznaczenie teorii online stoją w drugiej linii wiersza (układ w kurse-uklad.css).
   return (
-    <li className={`kz-kurs${haupt ? " kz-haupt" : ""}${passt ? "" : " kz-aus"}`}>
+    <li className={`kz-kurs${passt ? "" : " kz-aus"}`}>
       {bild
         ? <img className="kz-bild" src={bild.src} srcSet={bild.srcSet} sizes={bild.srcSet ? "(max-width: 860px) 30vw, 130px" : undefined} alt={tr(bild.alt)} width={bild.w} height={bild.h} loading="lazy" decoding="async" />
         : p.thumbnailUrl ? <img className="kz-bild kz-foto" src={p.thumbnailUrl} alt="" loading="lazy" decoding="async" /> : <span className="kz-bild" aria-hidden="true" />}
@@ -113,7 +113,8 @@ const KursZeile = ({ p, haupt, sprache, orte, geld, datum }: {
           ? <p className="kz-termin"><span className="kz-label">{tr(KTX.naechster)}</span><strong className="kz-datum">{datum(termin.date.startDate)}</strong><span className="kz-frei">{freiText(t, termin.date.availableSpots) ? fill(tr(KURSSEITE.frei), { frei: freiText(t, termin.date.availableSpots), ort: termin.location.place || termin.location.city }) : termin.location.place || termin.location.city}</span></p>
           : <p className="kz-termin"><span className="kz-label">{tr(KTX.termine)}</span><strong className="kz-datum">{sprache !== "alle" && orte ? tr(KURSSEITE.keinTermin) : tr(KTX.aufAnfrage)}</strong></p>}
       <p className="kz-preis">{promo && <s>{geld(grossOf(p.price))}</s>}<strong>{geld(grossOf(currentPrice(p)))}</strong><span>{t("products.perPersonGross")}</span></p>
-      <Link className={`knopf ${haupt ? "knopf-signal" : "knopf-dunkel"}`} to={ziel} aria-label={`${p.nextDate ? tr(KTX.terminKurs) : tr(KTX.anfragen)}: ${titel}`}>
+      {/* „Termin wählen” przy każdym kursie w kolorze akcentu (właściciel, 7.12.2026); „Termin anfragen” ciemny */}
+      <Link className={`knopf ${p.nextDate ? "knopf-signal" : "knopf-dunkel"}`} to={ziel} aria-label={`${p.nextDate ? tr(KTX.terminKurs) : tr(KTX.anfragen)}: ${titel}`}>
         {p.nextDate ? tr(KTX.terminKurs) : tr(KTX.anfragen)}
       </Link>
       {punkte.length > 0 && (

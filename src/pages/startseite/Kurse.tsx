@@ -80,7 +80,7 @@ const Kurse = ({ onGeladen }: { onGeladen?: () => void }) => {
                 {promo && <s>{geld(grossOf(p.price))}</s>}
                 <strong>{geld(grossOf(currentPrice(p)))}</strong>
               </p>
-              <Link className={`knopf ${i === 0 && p.nextDate ? "knopf-signal" : "knopf-dunkel"}`} to={ziel}
+              <Link className={`knopf ${p.nextDate ? "knopf-signal" : "knopf-dunkel"}`} to={ziel}
                 aria-label={`${p.nextDate ? tr(KURSE.terminKurs) : tr(KURSE.anfragen)}: ${titel}`}>
                 {p.nextDate ? tr(KURSE.terminKurs) : tr(KURSE.anfragen)}
               </Link>
