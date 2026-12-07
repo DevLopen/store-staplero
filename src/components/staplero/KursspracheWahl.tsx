@@ -33,7 +33,8 @@ const KursspracheWahl = ({ name, sprachen, wert, alle, onWahl }: {
         ))}
       </div>
       <p className="ks-gewaehlt" aria-live="polite">
-        {gewaehlt && <>{tr(HERO.kurssprache)} <strong lang={gewaehlt}>{ENDONYM[gewaehlt]}</strong></>}
+        {/* Zawsze widoczna (bez pustego miejsca): przy „Alle” brzmi „Ihre Kurssprache: Alle Sprachen” */}
+        {tr(HERO.kurssprache)} <strong lang={gewaehlt ?? undefined}>{gewaehlt ? ENDONYM[gewaehlt] : tr(KURSSEITE.alleSprachen)}</strong>
       </p>
     </>
   );

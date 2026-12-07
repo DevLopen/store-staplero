@@ -6,7 +6,7 @@ import Fuss from "@/components/staplero/Fuss";
 import Seo from "@/components/Seo";
 import OnlineBand from "@/components/staplero/OnlineBand";
 import KursspracheWahl from "@/components/staplero/KursspracheWahl";
-import { ENDONYM } from "@/components/staplero/sprache";
+import { ENDONYM, KURS_SPRACHEN } from "@/components/staplero/sprache";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { KURSE as KTX, KURSSEITE, fill } from "@/i18n/startseite.i18n";
 import { getProductBySlug, getProducts } from "@/api/product.api";
@@ -35,7 +35,8 @@ const KursListe = () => {
   const orte: Record<string, ProductLocation[]> = {};
   details.forEach((q) => { if (q.data) orte[q.data.product.slug] = q.data.locations; });
 
-  const sprachen = COURSE_LANGUAGES.filter((s) => kurse.some((p) => p.languages?.includes(s)));
+  // Podczas wczytywania wszystkie języki kursów (te same linie flag co po wczytaniu, bez rezerwowania pustego miejsca)
+  const sprachen = isLoading ? KURS_SPRACHEN : COURSE_LANGUAGES.filter((s) => kurse.some((p) => p.languages?.includes(s)));
   const gewaehlt = sprache !== "alle" && !sprachen.includes(sprache) ? "alle" : sprache;
   const geld = geldFormat(language);
   const datum = datumFormat(language);
