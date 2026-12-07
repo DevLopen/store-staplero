@@ -3,7 +3,7 @@ import { generateChatResponse, generateCourseAssistantResponse } from "../servic
 
 export const handleChatMessage = async (req: Request, res: Response) => {
     try {
-        const { message, conversationHistory } = req.body;
+        const { message, conversationHistory, language, page } = req.body;
 
         if (!message || typeof message !== "string") {
             return res.status(400).json({
@@ -11,9 +11,11 @@ export const handleChatMessage = async (req: Request, res: Response) => {
             });
         }
 
+        // Język strony i ścieżka (np. karta kursu) tylko jako podpowiedź dla asystenta; prompt sprawdza ich format
         const aiResponse = await generateChatResponse(
             message,
-            conversationHistory || []
+            conversationHistory || [],
+            { sprache: language, seite: page }
         );
 
         return res.status(200).json({

@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import * as mammoth from "mammoth";
 const pdf = require("pdf-parse-fork");
-import { STAPLERO_KNOWLEDGE } from "./staplero.knowledge";
+import { baueSystemPrompt, nachbearbeiten, saubererVerlauf, type Kontext } from "../chat/prompt";
 import { nanoid } from "nanoid";
 
 const openai = new OpenAI({
@@ -381,61 +381,35 @@ REGELN:
 };
 
 
+/**
+ * Asystent czatu na stronie (ChatWidget). Prompt: zasady + wiedza ze strony + kursy i terminy z bazy
+ * (backend/src/chat). Model bez zmian: gpt-4o-mini.
+ */
 export const generateChatResponse = async (
     userMessage: string,
-    conversationHistory: ChatMessage[] = []
+    conversationHistory: unknown = [],
+    kontext: Kontext = {}
 ): Promise<string> => {
     try {
-        const SITE_SYSTEM_PROMPT = `Jesteś asystentem strony STAPLERO, centrum szkoleniowego wózków widłowych (Gabelstapler).
-Firma działa w Niemczech (Berlin, Görlitz/Zgorzelec, München) i szkoli też na granicy polsko-niemieckiej.
-Odpowiadasz WYŁĄCZNIE na pytania związane z ofertą STAPLERO, korzystając tylko z informacji poniżej.
-
-${STAPLERO_KNOWLEDGE}
-=== ZASADY ODPOWIEDZI ===
-- Odpowiadaj w języku pytania (PL/DE/EN/UK)
-- Krótko i konkretnie: 2-4 zdania, nie więcej
-- Nie używaj pauz (znaków – ani —) w odpowiedziach; zamiast nich stosuj przecinki, dwukropki lub kropki
-- Jeśli pytanie ZUPEŁNIE nie dotyczy STAPLERO, odpowiedz: "Mogę pomagać tylko w sprawach związanych ze szkoleniami STAPLERO. Czy masz pytanie o nasze kursy lub certyfikaty?"
-- Nie wymyślaj konkretnych dat, adresów ani cen, których nie znasz. Gdy nie wiesz, odeślij do kontaktu.
-- Pytania firm o ofertę kieruj na [Firmenschulung Berlin](/firmenschulung-berlin) lub do kontaktu
-
-=== LINKI, KRYTYCZNE ZASADY ===
-Linki ZAWSZE w formacie: [etykieta](url), BEZ żadnego tekstu przed ani po nawiasach.
-
-POPRAWNIE:
-Terminy znajdziesz tutaj: [Kursy](/schulungen)
-Oferta dla firm: [Firmenschulung Berlin](/firmenschulung-berlin)
-Zapytanie o ofertę: [Angebot anfordern](/firmenschulung-berlin#anfrage)
-Napisz do nas: [info@staplero.de](mailto:info@staplero.de)
-Zadzwoń: [+49 160 92490070](tel:+4916092490070) lub [+49 176 22067783](tel:+4917622067783)
-Formularz: [Kontakt](#contact)
-
-NIEPOPRAWNIE (tak NIE rób):
-"stronie: Zobacz dostępne terminy/schulungen" ← BŁĄD, brak nawiasów kwadratowych
-"info@staplero.demailto:info@staplero.de" ← BŁĄD, tekst zlany z url
-"napisz na adres info@staplero.de" ← BŁĄD, email jako plain text
-
-ZAWSZE gdy podajesz link, email lub telefon, użyj formatu [etykieta](url). Nigdy samego URL.`;
+        const { system, slugs } = await baueSystemPrompt(kontext);
 
         const messages: any[] = [
-            { role: "system", content: SITE_SYSTEM_PROMPT }
+            { role: "system", content: system },
+            ...saubererVerlauf(conversationHistory),
+            { role: "user", content: userMessage.slice(0, 1000) },
         ];
-
-        conversationHistory.slice(-8).forEach(msg => {
-            messages.push({ role: msg.role, content: msg.content });
-        });
-
-        messages.push({ role: "user", content: userMessage });
 
         const completion = await openai.chat.completions.create({
             model: "gpt-4o-mini",
             messages,
-            temperature: 0.3,
-            max_tokens: 300,
+            temperature: 0.2,
+            max_tokens: 400,
         });
 
-        return completion.choices[0]?.message?.content ||
-            "Entschuldigung, ich konnte keine Antwort generieren. Bitte versuchen Sie es erneut.";
+        const text = completion.choices[0]?.message?.content;
+        return text
+            ? nachbearbeiten(text, slugs)
+            : "Entschuldigung, ich konnte keine Antwort generieren. Bitte versuchen Sie es erneut.";
 
     } catch (error: any) {
         console.error("OpenAI Chat Error:", error);

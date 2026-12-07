@@ -29,6 +29,12 @@ const renderMessage = (text: string): React.ReactNode => {
         if (m.index > last) nodes.push(text.slice(last, m.index));
         const label = m[1];
         const href  = m[2];
+        // Tylko linki strony, tel:, mailto: i https (backend też filtruje); inne zostają zwykłym tekstem
+        if (!/^(\/(?!\/)|#|tel:|mailto:|https:\/\/)/i.test(href)) {
+            nodes.push(m[0].slice(1, m[0].indexOf("](")));
+            last = m.index + m[0].length;
+            continue;
+        }
         const isExternal = href.startsWith("http");
         nodes.push(
             <a
@@ -199,7 +205,7 @@ const ChatWidget = () => {
                 }));
 
             // Wywołaj AI API
-            const aiResponse = await sendChatMessage(text, conversationHistory);
+            const aiResponse = await sendChatMessage(text, conversationHistory, { language, page: window.location.pathname });
 
             const assistantMessage: Message = {
                 id: (Date.now() + 1).toString(),

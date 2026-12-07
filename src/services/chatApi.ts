@@ -40,14 +40,18 @@ export class SpamBlockError extends Error {
 
 export const sendChatMessage = async (
     message: string,
-    conversationHistory: ChatMessage[]
+    conversationHistory: ChatMessage[],
+    /** Język strony i ścieżka (np. karta kursu): asystent wie, o który kurs chodzi i w jakim języku odpowiedzieć */
+    kontext: { language?: string; page?: string } = {}
 ): Promise<string> => {
     try {
         const response = await axios.post<ChatResponse>(
             `${API_BASE_URL}/chat`,
             {
                 message,
-                conversationHistory
+                conversationHistory,
+                language: kontext.language,
+                page: kontext.page
             },
             {
                 headers: {
