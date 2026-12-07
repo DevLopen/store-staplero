@@ -2,11 +2,12 @@
 // Profil: ocena 5,0 z 220 opinii. Google oznacza je jako „Opinie nie są weryfikowane”, dlatego pod oceną
 // stoi informacja z §5b ust. 3 UWG (tekst BEWERTUNGEN.hinweis w src/i18n/startseite.i18n.ts).
 //
-// Wybór: 28 opinii z treścią, najnowsze pierwsze, różne języki. Tekst oryginalny bez poprawek i bez tłumaczenia.
+// Wybór: 29 opinii z treścią, najnowsze pierwsze, różne języki. Tekst oryginalny bez poprawek i bez tłumaczenia.
 // Usunięte tylko: wiodące „⭐⭐⭐⭐⭐” i „…” doklejane przez Google po emoji na końcu tekstu.
 // Autor: imię i pierwsza litera nazwiska, nicki bez zmian, bez zdjęć.
 // Data: Google podaje tylko datę względną („rok temu”). „monat” to przybliżenie liczone od dnia pobrania;
-// „ungefaehr: true” znaczy, że miesiąc jest szacunkiem. Na stronie pokazujemy najwyżej rok.
+// „ungefaehr: true” znaczy, że miesiąc jest szacunkiem. Na stronie daty nie pokazujemy (Google nie podaje dokładnych),
+// służy tylko do kolejności: najpierw opinie z ostatnich 12 miesięcy, w nich wybrany język na górze.
 // Bez schema Review/AggregateRating: Google nie pokazuje gwiazdek dla własnych opinii firmy (self-serving reviews)
 // i może uznać takie oznaczenie za naruszenie zasad danych strukturalnych.
 //
@@ -50,6 +51,8 @@ export const OPINIE: GoogleBewertung[] = [
     text: "This was my first time using Staplero, and I have to say, the whole experience was brilliant. Everyone was friendly, professional, and helpful throughout the course.\n\nOn the classroom day, I was given all the information and preparation I needed for the written exam, so everything was clear and straightforward.\n\nThe same goes for the practical day. The instructions were clear, there was a good area to practice, and they even had a chill zone where you could relax while waiting for your turn.\n\nStaplero also has multiple locations depending on the language you need. I completed my course in Berlin because they offer courses in English at that location. As far as I know, they provide courses in Polish, English, and German.\n\nI highly recommend Staplero to anyone looking to complete this type of course.\n\nA special thank you to Bohdan, my instructor. He was great, and everything went very smoothly from start to finish. 👍" },
   { autor: "Andrew P.", sprache: "pl", monat: "2026-04", ungefaehr: true, relativ: "8 miesięcy temu",
     text: "Profesjonalne, a zarazem luźne podejście do tematu, miła atmosfera powoduje że człowiek chciałby żeby szkolenie trwało dłużej. Kawał wartościowej wiedzy przeplatany ciekawostkami czy bardziej humorystycznymi materiałami.\nGorąco polecam pana Bohdana" },
+  { autor: "TYCHU", sprache: "pl", monat: "2026-03", ungefaehr: true, relativ: "9 miesięcy temu",
+    text: "Świetne szkolenie, super atmosfera. Polecam !!!" },
   { autor: "Maxtor", sprache: "pl", monat: "2025-12", ungefaehr: true, relativ: "rok temu",
     text: "Szkolenie na wysokim poziomie. Żadne pytania nie pozostają bez odpowiedzi. Miła atmosfera, bardzo profesjonalne podejście do klienta. Polecam 👌" },
   { autor: "Юлія Р.", sprache: "uk", monat: "2025-12", ungefaehr: true, relativ: "rok temu",

@@ -268,17 +268,18 @@ export const BEWERTUNGEN = {
   titel: d("Was Teilnehmer nach dem Kurs schreiben", "What participants write after the course", "Co piszą kursanci po szkoleniu", "Що пишуть учасники після курсу"),
   anzahl: d("{n} Bewertungen bei Google", "{n} reviews on Google", "{n} opinii w Google", "{n} відгуків у Google"),
   hinweis: d(
-    "Die Bewertungen stammen aus unserem Google-Unternehmensprofil und stehen hier unverändert in der Originalsprache. Staplero prüft nicht, ob sie von Personen stammen, die an einem Kurs teilgenommen haben.",
-    "The reviews come from our Google Business Profile and are shown here unchanged in their original language. Staplero does not check whether they were written by people who attended a course.",
-    "Opinie pochodzą z naszego profilu firmy w Google i są tu pokazane bez zmian, w oryginalnym języku. Staplero nie sprawdza, czy napisały je osoby, które uczestniczyły w kursie.",
-    "Відгуки взято з нашого профілю компанії в Google і показано тут без змін мовою оригіналу. Staplero не перевіряє, чи їх написали люди, які проходили курс."),
+    "Eine Auswahl aus {n} Bewertungen, unverändert in der Originalsprache. Staplero prüft nicht, ob sie von Personen stammen, die an einem Kurs teilgenommen haben.",
+    "A selection of {n} reviews, unchanged in the original language. Staplero does not check whether they were written by people who attended a course.",
+    "Wybór z {n} opinii, bez zmian i w oryginalnym języku. Staplero nie sprawdza, czy napisały je osoby, które uczestniczyły w kursie.",
+    "Добірка з {n} відгуків без змін, мовою оригіналу. Staplero не перевіряє, чи їх написали люди, які проходили курс."),
   sprachwahl: d("Sprache der Bewertungen", "Review language", "Język opinii", "Мова відгуків"),
   alle: d("Alle Sprachen", "All languages", "Wszystkie języki", "Усі мови"),
   mehr: d("Weitere Bewertungen anzeigen", "Show more reviews", "Pokaż więcej opinii", "Показати більше відгуків"),
   weiter: d("Weiterlesen", "Read more", "Czytaj dalej", "Читати далі"),
   weniger: d("Weniger anzeigen", "Show less", "Zwiń", "Згорнути"),
   google: d("Alle Bewertungen bei Google", "All reviews on Google", "Wszystkie opinie w Google", "Усі відгуки в Google"),
-  liste: d("Bewertungen von Google", "Reviews from Google", "Opinie z Google", "Відгуки з Google"),
+  liste: d("Auswahl von Bewertungen bei Google", "Selection of reviews on Google", "Wybór opinii z Google", "Добірка відгуків з Google"),
+  quelle: d("Google", "Google", "Google", "Google"),
 };
 
 /** FAQ: pięć pierwszych widać od razu, reszta pod „Weitere Fragen anzeigen”. Odpowiedź może zawierać [tekst](/link). */
