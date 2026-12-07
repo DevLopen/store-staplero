@@ -77,7 +77,7 @@ export function ModuleList({ outline, lang, currentId, hier, kurz, q = "", onPic
                 <div className="l-modul-zu"><span className="titel"><b>{title}<span className="nur-leser">, {ui("lockedSr", lang)}</span></b><span>{erstes ? ui("locked1", lang) : meta}</span></span></div>
             </li>;
         }
-        const fertig = c.lessons.filter(l => outline.progress[l.id]?.completed).length;
+        const fertig = c.lessons.filter(l => outline.progress[l.id]?.completed && (hier || l.id !== currentId)).length;
         const wort = st === "fertig" ? f("done", lang) : fertig ? f("partial", lang, { a: fertig, b: c.lessons.length }) : f("open", lang);
         const offen = auf[c.id] ?? (c.id === aktivCh || st === "jetzt");
         return <li key={c.id} className="l-modul" data-s={st}>{marke}
@@ -86,7 +86,8 @@ export function ModuleList({ outline, lang, currentId, hier, kurz, q = "", onPic
                 {!kurz && tx(c.description, lang) && <p className="l-modul-text">{tx(c.description, lang)}</p>}
                 <ul className="l-themen">{c.lessons.map(l => {
                     const p = outline.progress[l.id];
-                    const ls = l.id === hier?.id ? "jetzt" : p?.completed ? "fertig" : l.id === currentId && !hier ? "jetzt" : undefined;
+                    // bieżący temat przed „fertig”: temat, w którym kursant przerwał, bywa oznaczony jako ukończony przez stary front
+                    const ls = l.id === hier?.id || (l.id === currentId && !hier) ? "jetzt" : p?.completed ? "fertig" : undefined;
                     const isTest = test?.lessonId === l.id;
                     let unter = "";
                     if (ls === "jetzt") unter = hier ? ui("stepOf", lang, { a: hier.a, b: hier.b }) : ui("hereNext", lang);

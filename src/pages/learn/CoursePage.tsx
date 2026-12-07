@@ -54,9 +54,16 @@ export default function CoursePage() {
 
     const titel = tx(data.title, lang);
     const lessons = data.chapters.flatMap(c => c.lessons);
-    const done = lessons.filter(l => data.progress[l.id]?.completed).length;
+    // „Weiterlernen” jak w koncie (/dashboard): ostatnio zapisany temat, jeśli nie jest skończony; inaczej pierwszy nieukończony.
+    // Stary front liczył ukończenie o jeden temat dalej, więc „pierwszy nieukończony” bywał początkiem kursu.
+    const mine = (my.data ?? []).find(c => c.id === courseId && c.kind !== "bank");
+    const last = !draft && mine?.lastLessonId ? lessons.find(l => l.id === mine.lastLessonId) : undefined;
+    const lastOpen = last && !data.chapters.some(c => c.test?.lessonId === last.id || c.gateLessonId === last.id)
+        && !data.chapters.find(c => c.lessons.includes(last))?.locked && (data.progress[last.id]?.step ?? 0) < last.stepCount - 1;
+    const current = (lastOpen ? last : undefined) ?? lessons.find(l => !data.progress[l.id]?.completed) ?? null;
+    // bieżący temat nie liczy się jako ukończony (stary front oznaczał go jako ukończony przy wejściu)
+    const done = lessons.filter(l => data.progress[l.id]?.completed && l.id !== current?.id).length;
     const pct = lessons.length ? Math.round(done / lessons.length * 100) : 0;
-    const current = lessons.find(l => !data.progress[l.id]?.completed) ?? null;
     const curCh = current ? data.chapters.find(c => c.lessons.some(l => l.id === current.id)) : undefined;
     const q = draft ? "?draft=1" : "";
     const resume = done || (current && data.progress[current.id]);

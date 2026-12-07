@@ -50,10 +50,27 @@ export interface CourseOutline {
 export const useMyCourses = (withExpired = false) =>
     useQuery({ queryKey: ["learning", "my", withExpired], queryFn: () => req<MyCourse[]>(withExpired ? "/my?all=1" : "/my"), staleTime: 30_000 });
 
+/**
+ * Zgodność wstecz z postępem zapisanym przez stary front (produkcja do 12.2026). Tam „Weiter zum nächsten Thema”
+ * zapisywało ukończenie przy NASTĘPNYM temacie (sprawdzone na starym froncie z atrapą API 7.12.2026), więc ukończony
+ * temat zostawał z `completed: false` i krokiem = ostatni krok tematu. Temat (nie test modułu ani egzamin), w którym
+ * kursant doszedł do ostatniego kroku, liczy się więc jako ukończony. Tylko odczyt: nic nie jest odbierane,
+ * nic nie jest zapisywane w bazie. Testy liczą się dalej wyłącznie z wyniku (passed) albo ukończenia egzaminu.
+ */
+export function withReachedEnd(o: CourseOutline): CourseOutline {
+    const tests = new Set(o.chapters.flatMap(c => [c.test?.lessonId, c.gateLessonId]).filter(Boolean) as string[]);
+    const progress = { ...o.progress };
+    for (const l of o.chapters.flatMap(c => c.lessons)) {
+        const p = progress[l.id];
+        if (p && !p.completed && !tests.has(l.id) && l.stepCount > 1 && p.step >= l.stepCount - 1) progress[l.id] = { ...p, completed: true };
+    }
+    return { ...o, progress };
+}
+
 export const useCourseOutline = (courseId: string, draft = false) =>
     useQuery({
         queryKey: ["learning", "course", courseId, draft],
-        queryFn: () => req<CourseOutline>(`/courses/${courseId}${draft ? "?draft=1" : ""}`),
+        queryFn: () => req<CourseOutline>(`/courses/${courseId}${draft ? "?draft=1" : ""}`).then(withReachedEnd),
         retry: (n, e: any) => e?.status !== 403 && e?.status !== 404 && n < 2,
     });
 

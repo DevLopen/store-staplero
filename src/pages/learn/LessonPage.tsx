@@ -74,7 +74,9 @@ export default function LessonPage() {
     // egzamin: jeden ekran startowy (decyzja 7), więc temat egzaminu zaczyna się od razu od kroku egzaminu
     const start = (testMode || examStep >= 0) && testStep >= 0 ? testStep
         : draft && sp.get("step") ? Math.min(Number(sp.get("step")) || 0, steps.length - 1)
-            : data.progress.completed ? 0 : data.progress.step;
+            // ukończony temat od początku. Wyjątek: stary front zapisywał ukończenie przy następnym temacie, więc temat
+            // „ukończony”, w którym kursant nie doszedł do ostatniego kroku, otwiera się tam, gdzie skończył (zapisany krok)
+            : data.progress.completed && (testStep >= 0 || data.progress.step >= steps.length - 1) ? 0 : data.progress.step;
     // okruszki i wyjście z testu zależnie od tego, skąd kursant przyszedł (strona testów: ?test=1)
     const crumbs = [...crumbsBase, ...(testMode && !draft ? [{ label: ui("testsLink", lang), to: `/lernen/${courseId}/tests` }] : []), { label: lessonTitle, to: `/lernen/${courseId}/${lessonId}${q}` }];
     const exit = testMode && !draft ? { label: ui("examQuit", lang), to: `/lernen/${courseId}/tests` } : { label: ui("toOverview", lang), to: `/lernen/${courseId}${q}` };
