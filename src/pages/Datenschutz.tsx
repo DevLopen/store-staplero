@@ -1,6 +1,8 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Seo from "@/components/Seo";
+import { DATENSCHUTZ as SEITE, seitenUrl } from "@/seo/seiten.seo";
 import "@/styles/staplero/makieta-kurs.css";
 import "@/styles/staplero/recht-uklad.css";
 
@@ -159,6 +161,7 @@ const Datenschutz = () => {
   // Nowy wygląd (etap 4): belka i stopka strony, tekst w jasnym arkuszu (makieta datenschutz.html). Treść bez zmian.
   return (
       <div className="stp kursseite rechtseite">
+        <Seo title={SEITE.title} description={SEITE.description} url={seitenUrl(SEITE)} />
         <Navbar />
         <main id="inhalt" className="strecke">
           <section className="papier kr-seite">

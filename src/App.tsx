@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { AuthProvider } from "@/context/AuthContext";
 import ScrollToTop from "@/components/ScrollToTop";
+import RobotsMeta from "@/components/RobotsMeta";
 import CookieBanner from "./components/CookieBanner";
 import { ConfirmProvider } from "./components/ConfirmDialog";
 
@@ -96,6 +97,7 @@ const AppContent = () => {
   return (
       <>
         <ScrollToTop />
+        <RobotsMeta />
         <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
         <Routes>
           {/* --- FRONTEND --- */}

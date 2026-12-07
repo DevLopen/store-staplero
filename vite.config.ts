@@ -7,6 +7,7 @@ import * as firmenschulung from "./src/seo/firmenschulung.seo";
 import * as staplerQuiz from "./src/seo/staplerQuiz.seo";
 import { SEITEN as KURS_SEITEN } from "./src/seo/kurse.seo";
 import { SEITEN as WEITERE_SEITEN } from "./src/seo/seiten.seo";
+import { NOINDEX_STATISCH, ROBOTS_NOINDEX } from "./src/seo/noindex";
 
 // Strony, które dostają własny statyczny index.html z meta (patrz prerenderPageMeta)
 const PRERENDERED_PAGES = [firmenschulung, staplerQuiz, ...KURS_SEITEN, ...WEITERE_SEITEN];
@@ -61,6 +62,17 @@ const prerenderPageMeta = (): Plugin => {
         html = html.replace("</head>", `${jsonLd}\n</head>`);
 
         const target = path.join(distDir, PAGE_PATH);
+        fs.mkdirSync(target, { recursive: true });
+        fs.writeFileSync(path.join(target, "index.html"), html);
+      }
+
+      // Strony noindex o stałym adresie (src/seo/noindex.ts): meta robots już w surowym HTML, bez canonical strony głównej.
+      // Adresy z tokenem (/firma/…, /verify/<nr> …) dostają noindex w aplikacji (RobotsMeta) i nagłówkiem X-Robots-Tag z serwera.
+      for (const pfad of NOINDEX_STATISCH) {
+        const html = baseHtml
+          .replace(/\s*<link\s+rel="canonical"[^>]*>/i, "")
+          .replace("</head>", `<meta name="robots" content="${ROBOTS_NOINDEX}" />\n</head>`);
+        const target = path.join(distDir, pfad);
         fs.mkdirSync(target, { recursive: true });
         fs.writeFileSync(path.join(target, "index.html"), html);
       }

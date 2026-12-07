@@ -40,9 +40,9 @@ export default function FirmaPanel() {
     const [busy, setBusy] = useState<string | null>(null);
     const [toast, setToast] = useState("");
 
-    // osobisty link: bez wysyłania adresu (z tokenem) do innych stron i bez indeksowania
+    // osobisty link: bez wysyłania adresu (z tokenem) do innych stron; noindex ustawia RobotsMeta (src/seo/noindex.ts)
     useEffect(() => {
-        const metas = [["referrer", "no-referrer"], ["robots", "noindex, nofollow"]].map(([name, content]) => {
+        const metas = [["referrer", "no-referrer"]].map(([name, content]) => {
             const m = document.createElement("meta"); m.name = name; m.content = content; document.head.appendChild(m); return m;
         });
         return () => metas.forEach(m => m.remove());
