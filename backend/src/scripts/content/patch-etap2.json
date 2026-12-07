@@ -1,0 +1,1672 @@
+{
+ "kurs": "staplerschein-theorie",
+ "etappe": "etap2",
+ "beschreibung": "Etap 2 poprawy kursu (7.12.2026): 33 karty treści (priorytet 2 i 3) i 20 kart interpunkcji (48 pól, bez pauz w DE/PL/EN). 'vorher' = tekst DE z repo (scripts/importDemoCourse.ts), 'neu' = nowa treść; pola tylko z 'de' zmieniają tylko DE. Źródło: research/kurs-verbesserung/tresc-etap2.json.",
+ "karten": {
+  "s22_06": {
+   "lesson": "ls_2_2",
+   "karte": 6,
+   "type": "choice",
+   "typ": "tresc",
+   "prioritaet": 2,
+   "felder": {
+    "items.0.q": {
+     "vorher": "Welcher Grundsatz gilt für geländegängige Teleskopstapler?",
+     "neu": {
+      "de": "Geländegängige Teleskopstapler haben statt des Mastes einen ausfahrbaren Ausleger und große Räder für Baustelle und Gelände. Welcher Grundsatz gilt für sie?",
+      "en": "Rough-terrain telehandlers have an extending boom instead of a mast and large wheels for building sites and rough ground. Which principle applies to them?",
+      "pl": "Terenowe ładowarki teleskopowe mają zamiast masztu wysuwany wysięgnik i duże koła na budowę i nierówny teren. Która zasada ich dotyczy?",
+      "uk": "Позашляхові телескопічні навантажувачі мають замість щогли висувну стрілу й великі колеса для будмайданчика та нерівної місцевості. Який принцип діє для них?"
+     }
+    },
+    "items.0.why": {
+     "vorher": "G 308-001 gilt ausdrücklich nicht für geländegängige Teleskopstapler.",
+     "neu": {
+      "de": "Für sie gibt es einen eigenen Grundsatz: DGUV G 308-009. Der Grundsatz G 308-001, nach dem du hier ausgebildet wirst, gilt für sie ausdrücklich nicht.",
+      "en": "They have their own principle: DGUV G 308-009. Principle G 308-001, which your training here follows, explicitly does not apply to them.",
+      "pl": "Mają własną zasadę: DGUV G 308-009. Zasada G 308-001, według której się tu szkolisz, wprost ich nie dotyczy.",
+      "uk": "Для них є окремий принцип: DGUV G 308-009. Принцип G 308-001, за яким ти тут навчаєшся, прямо їх не стосується."
+     }
+    },
+    "items.1.q": {
+     "vorher": "Was brauchst du für einen Hochhubwagen mit Deichsel, den du zu Fuß steuerst?",
+     "neu": {
+      "de": "Ein Hochhubwagen mit Deichsel ist ein Mitgänger-Gerät: Du gehst zu Fuß und steuerst am langen Griff, der Deichsel. Was brauchst du dafür?",
+      "en": "A stacker with a tiller is a pedestrian-controlled truck: you walk and steer it by the long handle, the tiller. What do you need for it?",
+      "pl": "Wózek podnośnikowy z dyszlem to wózek prowadzony: idziesz pieszo i sterujesz długim uchwytem, czyli dyszlem. Czego do niego potrzebujesz?",
+      "uk": "Штабелер із дишлом належить до візків із супроводом пішки: ти йдеш пішки й керуєш довгою ручкою, тобто дишлом. Що для нього потрібно?"
+     }
+    },
+    "items.1.why": {
+     "vorher": "Mitgänger-Geräte darf steuern, wer geeignet, unterwiesen und beauftragt ist.",
+     "neu": {
+      "de": "Mitgänger-Geräte darf steuern, wer geeignet, unterwiesen und beauftragt ist. Unterwiesen heißt: Dir wurden das Gerät und seine Gefahren erklärt und gezeigt. Den vollen Staplerschein brauchst du dafür nicht.",
+      "en": "Pedestrian trucks may be operated by those who are suitable, instructed and authorised. Instructed means the truck and its hazards have been explained and shown to you. You do not need the full forklift licence for this.",
+      "pl": "Wózki prowadzone może obsługiwać osoba, która ma odpowiednie predyspozycje, przeszła instruktaż i ma upoważnienie. Instruktaż oznacza, że wyjaśniono ci i pokazano wózek oraz jego zagrożenia. Pełnego Staplerschein do tego nie potrzebujesz.",
+      "uk": "Візками із супроводом пішки може керувати придатна особа, яка пройшла інструктаж і має доручення. Інструктаж означає, що тобі пояснили й показали візок та його небезпеки. Повний Staplerschein для цього не потрібен."
+     }
+    },
+    "items.2.q": {
+     "vorher": "Du willst durch einen Schmalgang laufen. Ein Regalstapler arbeitet darin. Was gilt?",
+     "neu": {
+      "de": "Ein Schmalgang ist ein sehr enger Gang zwischen hohen Regalen. Du willst zu Fuß hindurch, aber ein Regalstapler arbeitet darin. Was gilt?",
+      "en": "A narrow aisle is a very tight aisle between high racks. You want to walk through, but a turret truck is working in it. What applies?",
+      "pl": "Wąski korytarz to bardzo ciasne przejście między wysokimi regałami. Chcesz przejść nim pieszo, ale pracuje w nim wózek regałowy. Co obowiązuje?",
+      "uk": "Вузький прохід дуже тісний і розташований між високими стелажами. Ти хочеш пройти ним пішки, але там працює стелажний навантажувач. Що діє?"
+     }
+    },
+    "items.2.why": {
+     "vorher": "Schmalgänge betrittst du nur mit Auftrag und erst, wenn sich kein Regalstapler darin befindet.",
+     "neu": {
+      "de": "Schmalgänge betrittst du nur mit Auftrag und erst, wenn sich kein Regalstapler darin befindet. Im engen Gang kannst du dem Stapler nicht ausweichen.",
+      "en": "You only enter narrow aisles with authorisation and only once no turret truck is in them. In the tight aisle you cannot get out of the truck’s way.",
+      "pl": "Do wąskich korytarzy wchodzisz tylko z upoważnieniem i dopiero, gdy nie ma w nich wózka regałowego. W ciasnym korytarzu nie masz gdzie przed nim uskoczyć.",
+      "uk": "У вузькі проходи заходиш лише з дорученням і лише коли там немає стелажного навантажувача. У тісному проході ти не маєш куди від нього відійти."
+     }
+    }
+   }
+  },
+  "s33_04": {
+   "lesson": "ls_3_3",
+   "karte": 4,
+   "type": "sim",
+   "typ": "tresc",
+   "prioritaet": 2,
+   "felder": {
+    "lead": {
+     "vorher": "Feierabend. Wähle den richtigen Platz.",
+     "neu": {
+      "de": "Feierabend. Treibgas ist schwerer als Luft: Tritt es aus, sinkt es zu Boden und sammelt sich an der tiefsten Stelle. Wähle den Platz, an dem das nicht passieren kann.",
+      "en": "End of shift. LPG is heavier than air: if it leaks, it sinks to the floor and collects at the lowest point. Choose the place where that cannot happen.",
+      "pl": "Koniec zmiany. Gaz LPG jest cięższy od powietrza: gdy się ulatnia, opada na podłogę i zbiera się w najniższym miejscu. Wybierz miejsce, w którym to się nie stanie.",
+      "uk": "Кінець зміни. Зріджений газ важчий за повітря: якщо він витікає, то опускається на підлогу й накопичується в найнижчому місці. Обери місце, де цього не станеться."
+     }
+    },
+    "zones.0.why": {
+     "vorher": "Unter Erdgleiche sammelt sich ausgetretenes Gas und kann nicht abfließen.",
+     "neu": {
+      "de": "Die Tiefgarage liegt unter Erdgleiche, also tiefer als der Boden draußen. Ausgetretenes Gas sammelt sich dort und kann nicht abfließen.",
+      "en": "The underground garage is below ground level, that is lower than the ground outside. Leaked gas collects there and cannot escape.",
+      "pl": "Garaż podziemny leży poniżej poziomu terenu, czyli niżej niż grunt na zewnątrz. Ulatniający się gaz gromadzi się tam i nie może odpłynąć.",
+      "uk": "Підземний гараж розташований нижче рівня землі, тобто нижче, ніж ґрунт надворі. Газ, що витік, накопичується там і не може вийти."
+     }
+    },
+    "zones.1.why": {
+     "vorher": "Gas kann in den Kanal fließen und sich dort entzünden. Halte mindestens 3 m Abstand.",
+     "neu": {
+      "de": "Der Kanaleinlauf (Gully) führt nach unten in den Kanal. Gas kann hineinfließen und sich dort entzünden. Halte mindestens 3 m Abstand.",
+      "en": "The drain leads down into the sewer. Gas can flow into it and ignite there. Keep at least 3 m away.",
+      "pl": "Wpust kanalizacyjny prowadzi w dół do kanału. Gaz może do niego spłynąć i tam się zapalić. Zachowaj co najmniej 3 m odstępu.",
+      "uk": "Водостік веде вниз у каналізацію. Газ може туди стекти і там займитися. Тримай відстань щонайменше 3 м."
+     }
+    },
+    "zones.2.why": {
+     "vorher": "In der Grube sammelt sich das schwere Gas. Nicht in Räumen mit Gruben oder Schächten abstellen.",
+     "neu": {
+      "de": "Die Montagegrube ist eine Vertiefung im Werkstattboden. Das schwere Gas sammelt sich darin. Stell den Stapler nicht in Räumen mit Gruben oder Schächten ab.",
+      "en": "The inspection pit is a recess in the workshop floor. The heavy gas collects in it. Do not park the forklift in rooms with pits or shafts.",
+      "pl": "Kanał montażowy to zagłębienie w podłodze warsztatu. Ciężki gaz gromadzi się w nim. Nie odstawiaj wózka w pomieszczeniach z kanałami montażowymi lub szybami.",
+      "uk": "Оглядова яма є заглибленням у підлозі майстерні. Важкий газ накопичується в ній. Не став навантажувач у приміщеннях з ямами чи шахтами."
+     }
+    },
+    "zones.3.why": {
+     "vorher": "Über Erdgleiche, gut belüftet und mehr als 3 m von Öffnungen entfernt. Flaschenventil schließen.",
+     "neu": {
+      "de": "Der Platz liegt über Erdgleiche, also nicht tiefer als der Boden draußen. Er ist gut belüftet und mehr als 3 m von Öffnungen wie Kellerzugängen, Gruben, Schächten und Kanaleinläufen entfernt. Zum Schluss schließt du das Flaschenventil.",
+      "en": "The place is above ground level, that is no lower than the ground outside. It is well ventilated and more than 3 m from openings such as cellar entrances, pits, shafts and drains. Finally you close the cylinder valve.",
+      "pl": "Miejsce leży na poziomie terenu, czyli nie niżej niż grunt na zewnątrz. Jest dobrze wietrzone i oddalone ponad 3 m od otworów takich jak zejścia do piwnic, kanały montażowe, szyby i wpusty kanalizacyjne. Na koniec zamykasz zawór butli.",
+      "uk": "Місце розташоване над рівнем землі, тобто не нижче, ніж ґрунт надворі. Воно добре провітрюється й віддалене більш ніж на 3 м від отворів, як-от входів у підвал, ям, шахт і водостоків. Наприкінці ти закриваєш вентиль балона."
+     }
+    }
+   }
+  },
+  "s44_06": {
+   "lesson": "ls_4_4",
+   "karte": 6,
+   "type": "question",
+   "typ": "tresc",
+   "prioritaet": 2,
+   "felder": {
+    "text": {
+     "vorher": "Du sollst mit einem 2,5-t-Stapler und einer Palette von 1.500 kg ins Obergeschoss. Am Lastenaufzug steht: Tragfähigkeit 5.000 kg.",
+     "neu": {
+      "de": "Du sollst mit dem Stapler eine Palette von 1.500 kg ins Obergeschoss bringen. Dein Stapler ist ein 2,5-t-Stapler: Er darf 2.500 kg heben. Am Lastenaufzug steht: Tragfähigkeit 5.000 kg. Mehr darf im Aufzug nicht stehen.",
+      "en": "You are to take a 1,500 kg pallet upstairs with the forklift. Your forklift is a 2.5 t forklift: it may lift 2,500 kg. The goods lift says: capacity 5,000 kg. No more than that may stand in the lift.",
+      "pl": "Masz przewieźć wózkiem paletę 1500 kg na piętro. Twój wózek to wózek 2,5 t: może podnieść 2500 kg. Na windzie towarowej: udźwig 5000 kg. Więcej w windzie stać nie może.",
+      "uk": "Тобі треба відвезти навантажувачем палету 1500 кг на поверх вище. Твій навантажувач 2,5-тонний: він може підняти 2500 кг. На вантажному ліфті: вантажопідйомність 5000 кг. Більше в ліфті стояти не може."
+     }
+    },
+    "body": {
+     "vorher": "Ein 2,5-t-Stapler wiegt selbst etwa 5.000 kg. Mit der Last sind es rund 6.500 kg, das trägt der Aufzug nicht. Die Nenn-Tragfähigkeit sagt nichts über das Eigengewicht.",
+     "neu": {
+      "de": "Die 2,5 t sagen, wie viel der Stapler heben darf (Nenn-Tragfähigkeit). Wie schwer er selbst ist, sagen sie nicht. Ein 2,5-t-Stapler wiegt leer etwa 5.000 kg, also rund das Doppelte. Mit der Palette sind es rund 6.500 kg. Das trägt der Aufzug nicht.",
+      "en": "The 2.5 t state how much the forklift may lift (rated capacity). They do not state how heavy it is itself. A 2.5 t forklift weighs about 5,000 kg empty, roughly twice as much. With the pallet it is about 6,500 kg. The lift cannot carry that.",
+      "pl": "2,5 t mówi, ile wózek może podnieść (udźwig nominalny). Nie mówi, ile sam waży. Pusty wózek 2,5 t waży ok. 5000 kg, czyli mniej więcej dwa razy tyle. Z paletą to ok. 6500 kg. Tego winda nie uniesie.",
+      "uk": "2,5 т показують, скільки навантажувач може підняти (номінальна вантажопідйомність). Скільки він важить сам, вони не кажуть. Порожній 2,5-тонний навантажувач важить близько 5000 кг, тобто приблизно вдвічі більше. З палетою це близько 6500 кг. Ліфт цього не витримає."
+     }
+    }
+   }
+  },
+  "s72_04": {
+   "lesson": "ls_7_2",
+   "karte": 4,
+   "type": "sim",
+   "typ": "tresc",
+   "prioritaet": 2,
+   "felder": {
+    "lead": {
+     "vorher": "Lies das Belastungsschild am Regal und wähle einen freien Platz für die Palette.",
+     "neu": {
+      "de": "Deine Palette wiegt 800 kg. Das Belastungsschild am Regal nennt zwei Grenzen: die Fachlast für eine Ebene und die Feldlast für das ganze Regalfeld. Rechne dazu, was auf der Ebene schon steht, und wähle einen freien Platz.",
+      "en": "Your pallet weighs 800 kg. The load sign on the rack states two limits: the shelf load for one level and the bay load for the whole rack bay. Add what already stands on the level and choose a free place.",
+      "pl": "Twoja paleta waży 800 kg. Tabliczka obciążenia na regale podaje dwie granice: obciążenie poziomu dla jednego poziomu i obciążenie pola dla całego pola regału. Dolicz to, co już stoi na poziomie, i wybierz wolne miejsce.",
+      "uk": "Твоя палета важить 800 кг. Табличка навантаження на стелажі називає дві межі: навантаження ярусу для одного ярусу й навантаження секції для всієї секції. Додай те, що вже стоїть на ярусі, й обери вільне місце."
+     }
+    }
+   }
+  },
+  "su1_04": {
+   "lesson": "ls_u_1",
+   "karte": 4,
+   "type": "summary",
+   "typ": "tresc",
+   "prioritaet": 2,
+   "felder": {
+    "points.0.v": {
+     "vorher": "meldepflichtige Unfälle mit Flurförderzeugen im Jahr, rund 70 an jedem Arbeitstag.",
+     "neu": {
+      "de": "meldepflichtige Unfälle mit Flurförderzeugen im Jahr, rund 70 an jedem Arbeitstag. Flurförderzeuge sind Stapler, Hubwagen und Schlepper. Meldepflichtig heißt: Jemand war danach mehr als drei Tage arbeitsunfähig oder ist gestorben.",
+      "en": "reportable accidents with industrial trucks a year, about 70 every working day. Industrial trucks are forklifts, pallet trucks and tow tractors. Reportable means someone was unable to work for more than three days afterwards or died.",
+      "pl": "wypadków z wózkami jezdniowymi podlegających zgłoszeniu rocznie, czyli ok. 70 każdego dnia roboczego. Wózki jezdniowe to wózki widłowe, paletowe i ciągniki. Zgłoszeniu podlega wypadek, po którym ktoś był niezdolny do pracy dłużej niż trzy dni albo zmarł.",
+      "uk": "нещасних випадків з навантажувачами на рік, що підлягають повідомленню, тобто близько 70 кожного робочого дня. Сюди належать навантажувачі, палетні візки й тягачі. Повідомляти треба про випадок, після якого людина була непрацездатна понад три дні або загинула."
+     }
+    },
+    "points.1.v": {
+     "vorher": "führen bei Unfällen und Todesfällen.",
+     "neu": {
+      "de": "sind die klassischen Gabelstapler mit dem schweren Gegengewicht am Heck. Mit ihnen passieren die meisten Unfälle und die meisten Todesfälle.",
+      "en": "are the classic forklifts with the heavy counterweight at the rear. They account for the most accidents and the most deaths.",
+      "pl": "to klasyczne wózki widłowe z ciężką przeciwwagą z tyłu. Odpowiadają za najwięcej wypadków i najwięcej ofiar śmiertelnych.",
+      "uk": "це класичні вилкові навантажувачі з важкою противагою ззаду. Вони спричиняють найбільше нещасних випадків і найбільше смертей."
+     }
+    },
+    "points.2.v": {
+     "vorher": "sind besonders oft die Opfer.",
+     "neu": {
+      "de": "sind besonders oft die Opfer: Sie werden angefahren, eingequetscht oder überfahren.",
+      "en": "are particularly often the victims: they are hit, crushed or run over.",
+      "pl": "szczególnie często są ofiarami: zostają potrąceni, przygnieceni albo przejechani.",
+      "uk": "особливо часто стають жертвами: на них наїжджають, їх затискає або переїжджає."
+     }
+    }
+   }
+  },
+  "su3_02": {
+   "lesson": "ls_u_3",
+   "karte": 2,
+   "type": "sort",
+   "typ": "tresc",
+   "prioritaet": 2,
+   "felder": {
+    "lead": {
+     "vorher": "Ordne jede Ursache zu.",
+     "neu": {
+      "de": "Unfälle haben drei Arten von Ursachen: Technik (das Gerät hat einen Mangel), Organisation (der Betrieb hat etwas nicht geregelt) und Mensch (jemand verhält sich falsch). Ordne jede Ursache zu.",
+      "en": "Accidents have three kinds of causes: technology (the truck has a defect), organisation (the company has not arranged something) and people (someone behaves wrongly). Assign each cause.",
+      "pl": "Wypadki mają trzy rodzaje przyczyn: technika (sprzęt ma usterkę), organizacja (zakład czegoś nie uregulował) i człowiek (ktoś zachowuje się źle). Przypisz każdą przyczynę.",
+      "uk": "Нещасні випадки мають три види причин: техніка (машина має несправність), організація (підприємство чогось не врегулювало) і людина (хтось поводиться неправильно). Віднеси кожну причину."
+     }
+    },
+    "items.0.why": {
+     "vorher": "Ein technischer Mangel. Er gehört gemeldet und der Stapler stillgelegt.",
+     "neu": {
+      "de": "Technik: ein Mangel am Gerät. Der Fahrer muss ihn melden, und der Stapler wird stillgelegt, bis die Hupe wieder funktioniert.",
+      "en": "Technology: a defect on the truck. The driver must report it, and the forklift is taken out of service until the horn works again.",
+      "pl": "Technika: usterka sprzętu. Operator musi ją zgłosić, a wózek zostaje wyłączony z użytku, dopóki klakson znów nie działa.",
+      "uk": "Техніка: несправність машини. Водій має про неї повідомити, а навантажувач виводять з роботи, доки сигнал знову не запрацює."
+     }
+    },
+    "items.1.why": {
+     "vorher": "Verkehrswege regelt der Unternehmer.",
+     "neu": {
+      "de": "Organisation: Die Verkehrswege, also wer wo fährt und wer wo geht, regelt der Unternehmer.",
+      "en": "Organisation: the employer arranges the traffic routes, that is who drives where and who walks where.",
+      "pl": "Organizacja: drogi komunikacyjne, czyli kto gdzie jeździ i kto gdzie chodzi, wyznacza pracodawca.",
+      "uk": "Організація: шляхи руху, тобто хто де їздить і хто де ходить, визначає роботодавець."
+     }
+    },
+    "items.2.why": {
+     "vorher": "Verhalten des Fahrers.",
+     "neu": {
+      "de": "Mensch: Der Fahrer hat sich falsch verhalten. Beim Rückwärtsfahren blickst du in Fahrtrichtung.",
+      "en": "People: the driver behaved wrongly. When reversing, you look in the direction of travel.",
+      "pl": "Człowiek: operator zachował się źle. Jadąc tyłem, patrzysz w kierunku jazdy.",
+      "uk": "Людина: водій повівся неправильно. Їдучи назад, ти дивишся в напрямку руху."
+     }
+    },
+    "items.3.why": {
+     "vorher": "Unterweisen muss der Unternehmer.",
+     "neu": {
+      "de": "Organisation: Unterweisen heißt erklären und zeigen, wie die Arbeit sicher geht. Dafür muss der Unternehmer sorgen, bevor der Fahrer mit dem Anbaugerät arbeitet.",
+      "en": "Organisation: briefing means explaining and showing how the work is done safely. The employer must make sure this happens before the driver works with the attachment.",
+      "pl": "Organizacja: instruktaż to wyjaśnienie i pokazanie, jak bezpiecznie wykonać pracę. Musi go zapewnić pracodawca, zanim operator zacznie pracę z osprzętem.",
+      "uk": "Організація: інструктаж означає пояснити й показати, як безпечно виконувати роботу. Його має забезпечити роботодавець, перш ніж водій працюватиме з навісним обладнанням."
+     }
+    },
+    "items.4.why": {
+     "vorher": "Verhalten des Fahrers.",
+     "neu": {
+      "de": "Mensch: Der Fahrer hat entschieden, mit angehobener Last in die Kurve zu fahren. So kippt der Stapler leichter.",
+      "en": "People: the driver decided to take the curve with a raised load. That makes the forklift tip more easily.",
+      "pl": "Człowiek: operator zdecydował się wjechać w zakręt z podniesionym ładunkiem. Wtedy wózek łatwiej się przewraca.",
+      "uk": "Людина: водій вирішив увійти в поворот із піднятим вантажем. Так навантажувач легше перекидається."
+     }
+    },
+    "items.5.why": {
+     "vorher": "Technischer Mangel, den die Einsatzprüfung hätte finden können.",
+     "neu": {
+      "de": "Technik: Der Riss ist ein Mangel am Gerät. Die Einsatzprüfung, also deine tägliche Prüfung vor der ersten Fahrt, hätte ihn finden können.",
+      "en": "Technology: the crack is a defect on the truck. The pre-use check, your daily check before the first drive, could have found it.",
+      "pl": "Technika: pęknięcie to usterka sprzętu. Kontrola przed pracą, czyli twoje codzienne sprawdzenie wózka przed pierwszą jazdą, mogła je wykryć.",
+      "uk": "Техніка: тріщина є несправністю машини. Перевірка перед роботою, тобто твоя щоденна перевірка перед першою поїздкою, могла її виявити."
+     }
+    },
+    "allRight": {
+     "vorher": "Genau. Und oft spielen alle drei zusammen.",
+     "neu": {
+      "de": "Genau. Und oft spielen alle drei zusammen: Die Hupe ist defekt (Technik), niemand hat geregelt, wer sie repariert (Organisation), und der Fahrer fährt trotzdem los (Mensch).",
+      "en": "Exactly. And often all three come together: the horn is broken (technology), nobody has arranged who repairs it (organisation), and the driver sets off anyway (people).",
+      "pl": "Dokładnie. A często wszystkie trzy działają razem: klakson jest zepsuty (technika), nikt nie ustalił, kto go naprawi (organizacja), a operator mimo to rusza (człowiek).",
+      "uk": "Саме так. І часто всі три діють разом: сигнал зламаний (техніка), ніхто не визначив, хто його ремонтує (організація), а водій усе одно рушає (людина)."
+     }
+    }
+   }
+  },
+  "s55_05": {
+   "lesson": "ls_5_5",
+   "karte": 5,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 2,
+   "felder": {
+    "lead": {
+     "vorher": "2024 gab es über 3.000 meldepflichtige Unfälle mit kraftbetriebenen Mitgänger-Geräten. Klein heißt nicht harmlos.",
+     "neu": {
+      "de": "Mitgänger-Geräte sind Hubwagen mit Motor, neben denen du zu Fuß gehst. Du steuerst sie an der Deichsel, dem langen Griff mit den Bedienknöpfen. 2024 gab es mit ihnen über 3.000 meldepflichtige Unfälle. Klein heißt nicht harmlos.",
+      "en": "Pedestrian-controlled trucks are powered pallet trucks and stackers that you walk beside. You steer them by the tiller, the long handle with the controls. In 2024 there were more than 3,000 reportable accidents with them. Small does not mean harmless.",
+      "pl": "Wózki prowadzone to wózki z napędem, obok których idziesz pieszo. Sterujesz nimi za dyszel, czyli długi uchwyt z przyciskami sterowania. W 2024 było z nimi ponad 3000 wypadków podlegających zgłoszeniu. Mały nie znaczy niegroźny.",
+      "uk": "Візки із супроводом пішки мають двигун, а ти йдеш поруч пішки. Керуєш ними за дишло, тобто довгу ручку з кнопками керування. У 2024 з ними сталося понад 3000 нещасних випадків, що підлягають повідомленню. Малий не означає безпечний."
+     }
+    },
+    "points.0.v": {
+     "vorher": "In der oberen und unteren Endstellung bremst das Gerät. Lässt du los, schwenkt sie hoch und das Gerät hält an.",
+     "neu": {
+      "de": "Steht sie ganz oben oder ganz unten (Endstellung), bremst das Gerät. Lässt du sie los, schwenkt sie von selbst nach oben und das Gerät hält an.",
+      "en": "when it is right at the top or right at the bottom (end position), the truck brakes. If you let go, it swings up by itself and the truck stops.",
+      "pl": "gdy jest całkiem u góry albo całkiem na dole (położenie krańcowe), wózek hamuje. Gdy go puścisz, sam unosi się do góry i wózek staje.",
+      "uk": "коли воно зовсім угорі або зовсім унизу (крайнє положення), візок гальмує. Якщо відпустиш, воно само піднімається вгору й візок зупиняється."
+     }
+    },
+    "points.1.v": {
+     "vorher": "Der Sicherheitsschalter am Deichselkopf kehrt die Fahrtrichtung um, wenn du gegen ihn gedrückt wirst.",
+     "neu": {
+      "de": "Am Deichselkopf, dem Ende des Griffs, sitzt ein Sicherheitsschalter. Wirst du zwischen Gerät und Hindernis eingeklemmt, drückt dein Körper auf den Schalter. Das Gerät kehrt die Fahrtrichtung um und fährt von dir weg.",
+      "en": "on the tiller head, the end of the handle, there is a safety switch. If you are trapped between the truck and an obstacle, your body presses the switch. The truck reverses direction and moves away from you.",
+      "pl": "na głowicy dyszla, czyli na końcu uchwytu, jest wyłącznik bezpieczeństwa. Gdy wózek dociśnie cię do przeszkody, twoje ciało naciska wyłącznik. Wózek odwraca kierunek jazdy i odjeżdża od ciebie.",
+      "uk": "на голівці дишла, тобто на кінці ручки, є вимикач безпеки. Якщо візок притисне тебе до перешкоди, твоє тіло натискає на вимикач. Візок змінює напрямок і від’їжджає від тебе."
+     }
+    },
+    "points.2.v": {
+     "vorher": "Du gehst neben der Deichsel, nicht direkt davor, und hältst die Füße weg vom Fahrwerk. Sicherheitsschuhe sind Pflicht.",
+     "neu": {
+      "de": "Du gehst neben der Deichsel, nicht direkt davor, und hältst die Füße weg vom Fahrwerk, also von Rädern und Rahmen. Sicherheitsschuhe sind Pflicht.",
+      "en": "you walk next to the tiller, not right in front of it, and keep your feet away from the chassis, that is the wheels and frame. Safety shoes are mandatory.",
+      "pl": "idziesz obok dyszla, nie bezpośrednio przed nim, i trzymasz stopy z dala od podwozia, czyli kół i ramy. Obuwie ochronne jest obowiązkowe.",
+      "uk": "ти йдеш поруч із дишлом, не прямо перед ним, і тримаєш ноги подалі від шасі, тобто від коліс і рами. Захисне взуття обов’язкове."
+     }
+    },
+    "points.3.v": {
+     "vorher": "besteht Quetschgefahr zwischen Deichsel und Hindernis. Dort langsam fahren, nutze die Langsamfahrt, wenn vorhanden.",
+     "neu": {
+      "de": "kannst du zwischen Deichsel und Hindernis eingeklemmt werden (Quetschgefahr). Fahr dort langsam. Hat dein Gerät eine Langsamfahrt, benutze sie.",
+      "en": "you can be trapped between tiller and obstacle (crushing hazard). Drive slowly there. If your truck has a creep speed, use it.",
+      "pl": "dyszel może cię docisnąć do przeszkody (ryzyko przygniecenia). Jedź tam powoli. Jeśli twój wózek ma tryb wolnej jazdy, użyj go.",
+      "uk": "дишло може притиснути тебе до перешкоди (небезпека затискання). Там їдь повільно. Якщо твій візок має повільний режим, користуйся ним."
+     }
+    },
+    "merke": {
+     "vorher": "Das Gerät hält an, wenn du loslässt. Darum nie die Deichsel festklemmen oder überbrücken.",
+     "neu": {
+      "de": "Das Gerät hält an, wenn du die Deichsel loslässt. Darum klemmst du sie nie fest und überbrückst sie nie. Überbrücken heißt: eine Schutzfunktion außer Betrieb setzen.",
+      "en": "The truck stops when you let go of the tiller. So you never clamp it and never bypass it. Bypassing means putting a safety function out of action.",
+      "pl": "Wózek staje, gdy puścisz dyszel. Dlatego nigdy go nie blokujesz i nie mostkujesz. Mostkować znaczy: wyłączyć funkcję ochronną.",
+      "uk": "Візок зупиняється, коли відпускаєш дишло. Тому ти ніколи його не фіксуєш і не обходиш його захист. Обійти означає: вивести захисну функцію з дії."
+     }
+    }
+   }
+  },
+  "s55_0a": {
+   "lesson": "ls_5_5",
+   "karte": 10,
+   "type": "choice",
+   "typ": "tresc",
+   "prioritaet": 2,
+   "felder": {
+    "items.0.why": {
+     "vorher": "Spiegel und Kamera sind Hilfsmittel mit toten Winkeln.",
+     "neu": {
+      "de": "Spiegel und Kamera sind nur Hilfsmittel. Sie haben tote Winkel, also Bereiche, die du darin nicht siehst.",
+      "en": "Mirrors and cameras are only aids. They have blind spots, that is areas you cannot see in them.",
+      "pl": "Lusterka i kamery to tylko pomoce. Mają martwe pola, czyli miejsca, których w nich nie widać.",
+      "uk": "Дзеркала й камери є лише допоміжними засобами. Вони мають сліпі зони, тобто місця, яких у них не видно."
+     }
+    },
+    "items.1.q": {
+     "vorher": "Was passiert bei einem Mitgänger-Gerät, wenn du die Deichsel loslässt?",
+     "neu": {
+      "de": "Ein Mitgänger-Gerät steuerst du zu Fuß an der Deichsel, dem langen Griff. Was passiert, wenn du sie loslässt?",
+      "en": "You steer a pedestrian truck on foot by the tiller, the long handle. What happens when you let go of it?",
+      "pl": "Wózkiem prowadzonym sterujesz pieszo za dyszel, czyli długi uchwyt. Co się dzieje, gdy go puścisz?",
+      "uk": "Візком із супроводом ти керуєш пішки за дишло, тобто довгу ручку. Що стається, коли його відпускаєш?"
+     }
+    },
+    "items.1.options.0": {
+     "vorher": "Sie geht in die Endstellung und das Gerät bremst",
+     "neu": {
+      "de": "Sie schwenkt ganz nach oben (Endstellung) und das Gerät bremst",
+      "en": "It swings right up (end position) and the truck brakes",
+      "pl": "Unosi się całkiem do góry (położenie krańcowe) i wózek hamuje",
+      "uk": "Воно піднімається зовсім угору (крайнє положення) й візок гальмує"
+     }
+    },
+    "items.1.why": {
+     "vorher": "DIN EN ISO 3691-1: Die Deichsel bremst in den Endstellungen.",
+     "neu": {
+      "de": "Ganz oben und ganz unten, in den Endstellungen, bremst die Deichsel das Gerät. So verlangt es die Norm DIN EN ISO 3691-1.",
+      "en": "Right at the top and right at the bottom, in its end positions, the tiller brakes the truck. This is what the standard DIN EN ISO 3691-1 requires.",
+      "pl": "Całkiem u góry i całkiem na dole, czyli w położeniach krańcowych, dyszel hamuje wózek. Tak wymaga norma DIN EN ISO 3691-1.",
+      "uk": "Зовсім угорі й зовсім унизу, тобто в крайніх положеннях, дишло гальмує візок. Цього вимагає стандарт DIN EN ISO 3691-1."
+     }
+    },
+    "items.2.q": {
+     "vorher": "Was gehört bei einem Elektrostapler zur täglichen Einsatzprüfung?",
+     "neu": {
+      "de": "Was gehört bei einem Elektrostapler zur täglichen Einsatzprüfung, also zu deiner Prüfung vor Schichtbeginn?",
+      "en": "What is part of the daily pre-use check on an electric forklift, that is your check before the shift starts?",
+      "pl": "Co należy do codziennej kontroli wózka elektrycznego, czyli twojego sprawdzenia przed rozpoczęciem zmiany?",
+      "uk": "Що входить до щоденної перевірки електронавантажувача, тобто твоєї перевірки перед початком зміни?"
+     }
+    },
+    "items.2.why": {
+     "vorher": "Funktionsprüfung der Sicherheitseinrichtungen vor Schichtbeginn. Wartungsarbeiten wie Ölwechsel gehören nicht dazu.",
+     "neu": {
+      "de": "Vor Schichtbeginn prüfst du, ob die Sicherheitseinrichtungen funktionieren. Dazu gehört das Rückhaltesystem, also Gurt, Bügel oder Tür. Wartungsarbeiten wie ein Ölwechsel gehören nicht dazu.",
+      "en": "Before the shift you check that the safety devices work. This includes the restraint system, that is the belt, bar or door. Maintenance like an oil change is not part of it.",
+      "pl": "Przed zmianą sprawdzasz, czy działają urządzenia zabezpieczające. Należy do nich system przytrzymujący, czyli pas, pałąk albo drzwi. Prace serwisowe, jak wymiana oleju, do kontroli nie należą.",
+      "uk": "Перед зміною ти перевіряєш, чи працюють захисні пристрої. До них належить система утримання, тобто пасок, скоба або дверцята. Обслуговування, як-от заміна оливи, сюди не входить."
+     }
+    }
+   }
+  },
+  "s81_05": {
+   "lesson": "ls_8_1",
+   "karte": 5,
+   "type": "question",
+   "typ": "tresc",
+   "prioritaet": 2,
+   "felder": {
+    "text": {
+     "vorher": "Der Hersteller sieht keine Arbeitsbühne vor. Bühne 160 kg, ein Kollege 90 kg, Werkzeug 20 kg. Der Stapler trägt bei dieser Hubhöhe 1200 kg.",
+     "neu": {
+      "de": "Ein Kollege soll in einer Arbeitsbühne angehoben werden. Das ist eine Plattform mit Geländer, die auf der Gabel befestigt wird. Der Hersteller sieht für diesen Stapler keine Arbeitsbühne vor. Bühne 160 kg, Kollege 90 kg, Werkzeug 20 kg: zusammen 270 kg. Der Stapler trägt bei dieser Hubhöhe 1200 kg.",
+      "en": "A colleague is to be lifted in a work platform. That is a platform with a guard rail that is fixed onto the forks. The manufacturer does not provide for a work platform on this forklift. Platform 160 kg, colleague 90 kg, tools 20 kg: 270 kg together. The forklift carries 1200 kg at this lift height.",
+      "pl": "Kolega ma zostać podniesiony w podeście roboczym. To platforma z barierką mocowana na widłach. Producent nie przewiduje dla tego wózka podestu. Podest 160 kg, kolega 90 kg, narzędzia 20 kg: razem 270 kg. Wózek na tej wysokości ma udźwig 1200 kg.",
+      "uk": "Колегу треба підняти в робочій платформі. Це платформа з поручнями, яку кріплять на вилах. Виробник не передбачає для цього навантажувача робочу платформу. Платформа 160 кг, колега 90 кг, інструмент 20 кг: разом 270 кг. На цій висоті навантажувач тримає 1200 кг."
+     }
+    },
+    "body": {
+     "vorher": "Ohne Herstellerfreigabe braucht der Frontstapler bei der jeweiligen Hubhöhe mindestens die 5-fache Tragfähigkeit von Bühne, Personen und Zuladung. 1200 kg reichen nicht.",
+     "neu": {
+      "de": "Ohne Freigabe des Herstellers muss der Frontstapler viel mehr tragen können, als auf der Gabel steht: bei dieser Hubhöhe mindestens das 5-fache von Bühne, Personen und Zuladung. 5 × 270 kg = 1350 kg. Der Stapler trägt hier nur 1200 kg. Das reicht nicht.",
+      "en": "Without manufacturer approval, the front forklift must be able to carry far more than what stands on the forks: at this lift height at least 5 times the weight of platform, people and payload. 5 × 270 kg = 1350 kg. The forklift only carries 1200 kg here. That is not enough.",
+      "pl": "Bez zgody producenta wózek czołowy musi mieć udźwig dużo większy niż to, co stoi na widłach: na tej wysokości co najmniej 5-krotność masy podestu, osób i ładunku. 5 × 270 kg = 1350 kg. Wózek ma tu tylko 1200 kg. To nie wystarczy.",
+      "uk": "Без дозволу виробника фронтальний навантажувач має тримати значно більше, ніж стоїть на вилах: на цій висоті щонайменше в 5 разів більше за масу платформи, людей і вантажу. 5 × 270 кг = 1350 кг. Навантажувач тримає тут лише 1200 кг. Цього замало."
+     }
+    }
+   }
+  },
+  "s82_02": {
+   "lesson": "ls_8_2",
+   "karte": 2,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 2,
+   "felder": {
+    "lead": {
+     "vorher": "Gezogen wird nur, was der Zug auch sicher bremsen kann.",
+     "neu": {
+      "de": "Stapler und Anhänger zusammen heißen Zug. Du ziehst nur, was dieser Zug auch sicher bremsen kann.",
+      "en": "Forklift and trailer together are called a train. You only tow what this train can also brake safely.",
+      "pl": "Wózek z przyczepą to razem zestaw. Ciągniesz tylko to, co ten zestaw bezpiecznie wyhamuje.",
+      "uk": "Навантажувач із причепом разом називають потягом. Тягнеш лише те, що цей потяг безпечно загальмує."
+     }
+    },
+    "points.0.v": {
+     "vorher": "Stapler und Anhänger sind fürs Ziehen gebaut. Angekuppelt wird nur an der vom Hersteller vorgesehenen Stelle.",
+     "neu": {
+      "de": "Stapler und Anhänger müssen fürs Ziehen gebaut sein. Du kuppelst nur an der Stelle an, die der Hersteller dafür vorsieht. Ankuppeln heißt: den Anhänger an der Kupplung einhängen und sichern.",
+      "en": "forklift and trailer must be built for towing. You only couple at the point the manufacturer provides for it. Coupling means hooking the trailer onto the coupling and securing it.",
+      "pl": "wózek i przyczepa muszą być przeznaczone do ciągnięcia. Podczepiasz tylko w miejscu, które przewidział do tego producent. Podczepić znaczy: zaczepić przyczepę o sprzęg i ją zabezpieczyć.",
+      "uk": "навантажувач і причіп мають бути призначені для буксирування. Зчіплюєш лише в місці, яке для цього передбачив виробник. Зчепити означає: причепити причіп до зчіпного пристрою і зафіксувати його."
+     }
+    },
+    "points.1.v": {
+     "vorher": "Anhänger plus Ladung. Der Unternehmer nennt dir den Wert für deinen Einsatzort. Faustregel: Nur ziehen, was du auch mit der Gabel heben könntest.",
+     "neu": {
+      "de": "So viel darf der Stapler höchstens ziehen: Anhänger plus Ladung. Der Unternehmer nennt dir den Wert für deinen Einsatzort. Faustregel: Zieh nur, was du auch mit der Gabel heben könntest.",
+      "en": "the most the forklift may tow: trailer plus cargo. The employer tells you the value for your site. Rule of thumb: only tow what you could also lift with the forks.",
+      "pl": "tyle wózek może najwyżej ciągnąć: przyczepa plus ładunek. Pracodawca podaje ci wartość dla twojego miejsca pracy. Zasada: ciągnij tylko to, co dałbyś radę podnieść widłami.",
+      "uk": "стільки навантажувач може щонайбільше тягнути: причіп плюс вантаж. Роботодавець називає значення для твого місця. Правило: тягни лише те, що міг би підняти вилами."
+     }
+    },
+    "points.2.v": {
+     "vorher": "prüfen, ob richtig gekuppelt ist. Der Zug muss bei allen Fahrbewegungen sicher gebremst werden können.",
+     "neu": {
+      "de": "Prüf, ob der Anhänger richtig eingehängt und gesichert ist. Der Zug muss sich bei allen Fahrbewegungen sicher bremsen lassen.",
+      "en": "check that the trailer is hooked on and secured correctly. The train must be able to brake safely in all movements.",
+      "pl": "sprawdź, czy przyczepa jest prawidłowo zaczepiona i zabezpieczona. Zestaw musi bezpiecznie hamować przy każdym ruchu.",
+      "uk": "перевір, чи причіп правильно причеплений і зафіксований. Потяг має безпечно гальмувати за будь-якого руху."
+     }
+    }
+   }
+  },
+  "s11_02": {
+   "lesson": "ls_1_1",
+   "karte": 2,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.0.v": {
+     "vorher": "Die Lenkachse sitzt hinten, die Last liegt frei vor dir auf den Gabeln.",
+     "neu": {
+      "de": "Gelenkt wird hinten: Die Lenkachse, also die Achse mit den gelenkten Rädern, sitzt am Heck. Die Last liegt frei vor dir auf den Gabeln.",
+      "en": "Steering happens at the back: the steering axle, the axle with the steered wheels, is at the rear. The load sits freely in front of you on the forks.",
+      "pl": "Skręcają koła tylne: oś skrętna, czyli oś z kołami, którymi kierujesz, jest z tyłu. Ładunek leży swobodnie przed tobą na widłach.",
+      "uk": "Повертають задні колеса: кермова вісь, тобто вісь із керованими колесами, розташована ззаду. Вантаж вільно лежить перед тобою на вилах."
+     }
+    },
+    "points.1.v": {
+     "vorher": "Die Last wird gehoben, gesenkt und geneigt. Das verändert die Standsicherheit bei jeder Bewegung.",
+     "neu": {
+      "de": "Die Last wird gehoben, gesenkt und geneigt. Jede dieser Bewegungen verändert die Standsicherheit. So nennt man, wie sicher der Stapler steht, ohne zu kippen.",
+      "en": "The load is lifted, lowered and tilted. Each of these movements changes the stability, that is how securely the forklift stands without tipping over.",
+      "pl": "Ładunek jest podnoszony, opuszczany i pochylany. Każdy z tych ruchów zmienia stateczność, czyli to, jak pewnie wózek stoi i się nie przewraca.",
+      "uk": "Вантаж піднімають, опускають і нахиляють. Кожен такий рух змінює стійкість, тобто те, наскільки надійно навантажувач стоїть і не перекидається."
+     }
+    }
+   }
+  },
+  "s11_07": {
+   "lesson": "ls_1_1",
+   "karte": 7,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.1.v": {
+     "vorher": "Ist das Lastmoment größer als das Standmoment des Staplers, hebt das Heck ab und der Stapler kippt nach vorne.",
+     "neu": {
+      "de": "Die Last will den Stapler nach vorn kippen (Lastmoment). Das Gewicht des Staplers hält ihn am Boden (Standmoment). Ist das Lastmoment größer, hebt das Heck ab und der Stapler kippt nach vorne.",
+      "en": "The load tries to tip the forklift forwards (load moment). The weight of the forklift keeps it on the ground (stabilising moment). If the load moment is greater, the rear lifts and the forklift tips forwards.",
+      "pl": "Ładunek chce przewrócić wózek do przodu (moment ładunku). Ciężar wózka trzyma go na ziemi (moment stateczności). Jeśli moment ładunku jest większy, tył się podnosi i wózek przewraca się do przodu.",
+      "uk": "Вантаж намагається перекинути навантажувач уперед (момент вантажу). Вага навантажувача тримає його на землі (момент стійкості). Якщо момент вантажу більший, задня частина піднімається і навантажувач перекидається вперед."
+     }
+    },
+    "points.2.v": {
+     "vorher": "gilt nur bei einem bestimmten Lastschwerpunktabstand, meist 500 mm. Liegt der Schwerpunkt der Last weiter vorne, darfst du weniger heben: siehe Lastschwerpunktdiagramm am Stapler.",
+     "neu": {
+      "de": "heißt: so viel darf der Stapler laut Schild heben. Sie gilt nur bei einem bestimmten Lastschwerpunktabstand, meist 500 mm. Das ist die Strecke vom Gabelrücken (dem senkrechten Teil der Gabel) bis zur Mitte der Last. Liegt der Schwerpunkt der Last weiter vorne, darfst du weniger heben: siehe Lastschwerpunktdiagramm am Stapler.",
+      "en": "is how much the forklift may lift according to its plate. It only applies at a specific load centre distance, usually 500 mm. That is the distance from the fork back (the upright part of the forks) to the middle of the load. If the load’s centre of gravity is further forward, you may lift less: see the load chart on the forklift.",
+      "pl": "to ciężar, jaki wózek może podnieść według tabliczki. Obowiązuje tylko przy określonej odległości środka ciężkości ładunku, najczęściej 500 mm. To odcinek od grzbietu wideł (ich pionowej części) do środka ładunku. Jeśli środek ciężkości leży dalej z przodu, możesz podnieść mniej: sprawdź wykres udźwigu na wózku.",
+      "uk": "показує, скільки навантажувач може підняти згідно з табличкою. Вона діє лише за певної відстані до центру ваги вантажу, найчастіше 500 мм. Це відрізок від спинки вил (їхньої вертикальної частини) до середини вантажу. Якщо центр ваги вантажу далі вперед, піднімати можна менше: дивись діаграму вантажопідйомності на навантажувачі."
+     }
+    }
+   }
+  },
+  "s11_0a": {
+   "lesson": "ls_1_1",
+   "karte": 10,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.0.v": {
+     "vorher": "aufnehmen. So bleibt der Hebelarm kurz.",
+     "neu": {
+      "de": "aufnehmen. Der Gabelrücken ist der senkrechte Teil der Gabel. Liegt die Last dort an, bleibt der Hebelarm kurz und sie zieht weniger stark nach vorn.",
+      "en": "The fork back is the upright part of the forks. When the load rests against it, the lever arm stays short and the load pulls forwards less.",
+      "pl": "Grzbiet wideł to ich pionowa część. Gdy ładunek do niego przylega, ramię dźwigni jest krótkie i ładunek słabiej ciągnie do przodu.",
+      "uk": "Спинка вил є їхньою вертикальною частиною. Коли вантаж до неї прилягає, плече важеля коротке і вантаж слабше тягне вперед."
+     }
+    },
+    "points.1.v": {
+     "vorher": "Fahre nie höher als nötig. Ein tiefer Schwerpunkt bedeutet mehr Standsicherheit.",
+     "neu": {
+      "de": "Bodenfrei heißt: nur so hoch, dass die Last den Boden nicht berührt. Fahre nie höher als nötig. Ein tiefer Schwerpunkt bedeutet mehr Standsicherheit.",
+      "en": "That means only high enough that the load does not touch the floor. Never drive higher than necessary. A low centre of gravity means more stability.",
+      "pl": "Ładunek ma tylko nie dotykać posadzki. Nigdy nie jedź wyżej niż trzeba. Nisko położony środek ciężkości to większa stateczność.",
+      "uk": "Вантаж має лише не торкатися підлоги. Ніколи не їдь вище, ніж потрібно. Що нижчий центр ваги, то більша стійкість."
+     }
+    }
+   }
+  },
+  "s12_03": {
+   "lesson": "ls_1_2",
+   "karte": 3,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.1.v": {
+     "vorher": "schriftlich erstellen, verständlich formulieren, bekannt machen und darauf achten, dass sie eingehalten wird.",
+     "neu": {
+      "de": "schriftlich erstellen, verständlich formulieren, bekannt machen und darauf achten, dass sie eingehalten wird. Die Betriebsanweisung sind die Regeln deines Betriebs für die Arbeit mit dem Stapler.",
+      "en": "write them, word them clearly, make them known and make sure they are followed. The operating instructions are your company’s rules for working with the forklift.",
+      "pl": "napisać, sformułować zrozumiale, ogłosić i pilnować, żeby jej przestrzegano. Instrukcja stanowiskowa to zasady twojego zakładu dotyczące pracy z wózkiem.",
+      "uk": "скласти письмово, сформулювати зрозуміло, оприлюднити і стежити за її виконанням. Робоча інструкція містить правила твого підприємства для роботи з навантажувачем."
+     }
+    },
+    "points.3.v": {
+     "vorher": "mindestens einmal im Jahr durch einen Sachkundigen, mit schriftlichem Prüfnachweis.",
+     "neu": {
+      "de": "mindestens einmal im Jahr durch einen Sachkundigen. Das ist eine Person mit dem Fachwissen, Stapler zu prüfen. Sie stellt einen schriftlichen Prüfnachweis aus.",
+      "en": "at least once a year by a competent person (Sachkundiger). That is someone with the specialist knowledge to inspect forklifts. They issue a written inspection record.",
+      "pl": "co najmniej raz w roku przez osobę uprawnioną (Sachkundiger). To ktoś, kto ma fachową wiedzę potrzebną do przeglądu wózków. Wystawia pisemny protokół przeglądu.",
+      "uk": "щонайменше раз на рік компетентною особою (Sachkundiger). Це людина з фаховими знаннями для перевірки навантажувачів. Вона видає письмовий протокол перевірки."
+     }
+    },
+    "merke": {
+     "vorher": "Die Prüfplakette am Stapler zeigt, wann die nächste jährliche Prüfung fällig ist.",
+     "neu": {
+      "de": "Die Prüfplakette ist der Aufkleber am Stapler. Sie zeigt, wann die nächste jährliche Prüfung fällig ist.",
+      "en": "The inspection sticker is the label on the forklift. It shows when the next annual inspection is due.",
+      "pl": "Plakietka przeglądu to naklejka na wózku. Pokazuje, kiedy przypada termin następnego corocznego przeglądu.",
+      "uk": "Наклейка про перевірку розміщена на навантажувачі. Вона показує, коли настає строк наступної щорічної перевірки."
+     }
+    }
+   }
+  },
+  "s12_08": {
+   "lesson": "ls_1_2",
+   "karte": 8,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "lead": {
+     "vorher": "Jeden Tag, bevor du losfährst, prüfst du den Stapler auf erkennbare Mängel. Mängel, die die Sicherheit beeinträchtigen, sind zum Beispiel:",
+     "neu": {
+      "de": "Die Einsatzprüfung ist deine eigene Prüfung vor der ersten Fahrt. Jeden Tag, bevor du losfährst, prüfst du den Stapler auf erkennbare Mängel, also auf Schäden, die du selbst bemerken kannst. Mängel, die die Sicherheit beeinträchtigen, sind zum Beispiel:",
+      "en": "The pre-use check is your own check before the first drive. Every day, before you drive off, you check the forklift for visible defects, that is damage you can notice yourself. Defects that affect safety include:",
+      "pl": "Kontrola przed pracą to twoje własne sprawdzenie wózka przed pierwszą jazdą. Codziennie, zanim ruszysz, sprawdzasz wózek pod kątem widocznych usterek, czyli uszkodzeń, które możesz sam zauważyć. Usterki, które wpływają na bezpieczeństwo, to na przykład:",
+      "uk": "Перевірка перед роботою є твоєю власною перевіркою перед першою поїздкою. Щодня, перш ніж рушити, ти перевіряєш навантажувач на видимі несправності, тобто пошкодження, які можеш помітити сам. Несправності, що впливають на безпеку, це, наприклад:"
+     }
+    },
+    "points.1.v": {
+     "vorher": "Risse an tragenden Teilen, ungleich gespannte Hubketten, undichte Hydraulik.",
+     "neu": {
+      "de": "Risse an tragenden Teilen, ungleich gespannte Hubketten (die Ketten, an denen die Gabel hängt), undichte Hydraulik (Öl tritt aus).",
+      "en": "cracks in load-bearing parts, unevenly tensioned lift chains (the chains the forks hang on), leaking hydraulics (oil escaping).",
+      "pl": "pęknięcia elementów nośnych, nierówno napięte łańcuchy masztu (na nich wiszą widły), nieszczelna hydraulika (wycieka olej).",
+      "uk": "тріщини несучих частин, нерівномірно натягнуті ланцюги (на них висять вила), протікання гідравліки (витікає олива)."
+     }
+    },
+    "points.3.v": {
+     "vorher": "Betriebs- oder Feststellbremse wirkt nicht.",
+     "neu": {
+      "de": "Die Betriebsbremse (das Bremspedal beim Fahren) oder die Feststellbremse (sie hält den abgestellten Stapler) wirkt nicht.",
+      "en": "the service brake (the brake pedal while driving) or the parking brake (it holds the parked forklift) does not work.",
+      "pl": "hamulec roboczy (pedał hamulca podczas jazdy) albo postojowy (trzyma odstawiony wózek) nie działa.",
+      "uk": "робоче гальмо (педаль гальма під час руху) або стоянкове гальмо (тримає припаркований навантажувач) не працює."
+     }
+    }
+   }
+  },
+  "s12_0c": {
+   "lesson": "ls_1_2",
+   "karte": 12,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.0.v": {
+     "vorher": "Fahre nur mit ausreichender Sicht auf die Fahrbahn. Versperrt die Last die Sicht, fährst du rückwärts oder lässt dich einweisen.",
+     "neu": {
+      "de": "Fahre nur mit ausreichender Sicht auf die Fahrbahn. Versperrt die Last die Sicht, fährst du rückwärts oder lässt dich einweisen. Das heißt: Eine zweite Person, der Einweiser, sieht für dich und gibt dir Zeichen.",
+      "en": "only drive with a sufficient view of the route. If the load blocks your view, drive in reverse or get someone to guide you. That means a second person, the banksman, watches for you and gives you signals.",
+      "pl": "jedź tylko przy dobrej widoczności drogi. Jeśli ładunek zasłania widok, jedź tyłem albo poproś sygnalistę o naprowadzanie. Sygnalista to druga osoba, która patrzy za ciebie i daje ci znaki.",
+      "uk": "їдь лише з достатнім оглядом дороги. Якщо вантаж закриває огляд, їдь заднім ходом або попроси сигнальника скеровувати тебе. Сигнальник є другою людиною, яка дивиться за тебе і подає тобі знаки."
+     }
+    },
+    "points.2.v": {
+     "vorher": "Mit angehobener Last fährst du nur zum Aufnehmen und Absetzen, außer der Unternehmer hat ein Gerät ausdrücklich dafür bestimmt.",
+     "neu": {
+      "de": "Beim Fahren berührt die Last gerade nicht den Boden. Mit angehobener Last fährst du nur zum Aufnehmen und Absetzen, außer der Unternehmer hat ein Gerät ausdrücklich dafür bestimmt.",
+      "en": "while driving, the load is only just off the floor. With a raised load you only drive to pick up and set down, unless the employer has expressly designated a truck for this.",
+      "pl": "podczas jazdy ładunek tylko nie dotyka posadzki. Z podniesionym ładunkiem jedziesz tylko przy podejmowaniu i odkładaniu, chyba że pracodawca wyraźnie przeznaczył do tego dany wózek.",
+      "uk": "під час руху вантаж лише не торкається підлоги. З піднятим вантажем можна їхати лише під час підхоплення й опускання вантажу, хіба що роботодавець прямо призначив певну техніку для такої роботи."
+     }
+    },
+    "points.4.v": {
+     "vorher": "Die Last immer bergseitig führen und niemals auf der Schräge wenden.",
+     "neu": {
+      "de": "Die Last immer bergseitig führen. Das heißt: Sie zeigt nach oben zum Berg. Niemals auf der Schräge wenden.",
+      "en": "always keep the load on the uphill side, so it points up the slope. Never turn on a slope.",
+      "pl": "ładunek prowadź zawsze od strony wzniesienia, czyli skierowany w górę. Nigdy nie zawracaj na pochyłości.",
+      "uk": "вантаж завжди тримай з боку підйому, тобто спрямованим угору. Ніколи не розвертайся на схилі."
+     }
+    }
+   }
+  },
+  "s13_05": {
+   "lesson": "ls_1_3",
+   "karte": 5,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.0.v": {
+     "vorher": "Der Arbeitgeber stellt nur geeignete Geräte bereit, die regelmäßig von einer zur Prüfung befähigten Person geprüft werden.",
+     "neu": {
+      "de": "Der Arbeitgeber stellt nur geeignete Geräte bereit. Sie werden regelmäßig von einer zur Prüfung befähigten Person geprüft. Das ist eine Fachkraft mit dem Wissen und der Erfahrung für solche Prüfungen.",
+      "en": "the employer only provides suitable equipment. It is inspected regularly by a person qualified to inspect it, a specialist with the knowledge and experience for such inspections.",
+      "pl": "pracodawca udostępnia tylko odpowiedni sprzęt. Regularnie sprawdza go osoba uprawniona do przeglądów, czyli fachowiec z wiedzą i doświadczeniem potrzebnymi do takich przeglądów.",
+      "uk": "роботодавець надає лише придатну техніку. Її регулярно перевіряє особа, уповноважена на перевірки, тобто фахівець зі знаннями й досвідом для таких перевірок."
+     }
+    },
+    "points.3.v": {
+     "vorher": "wie Sitzschalter, Gurt oder Fahrerschutzdach dürfen nicht überbrückt oder entfernt werden.",
+     "neu": {
+      "de": "wie der Sitzschalter (er erkennt, ob du auf dem Sitz sitzt), der Gurt oder das Fahrerschutzdach (das Schutzdach über deinem Kopf) dürfen nicht überbrückt oder entfernt werden. Überbrücken heißt: eine Schutzfunktion außer Betrieb setzen.",
+      "en": "such as the seat switch (it detects whether you are on the seat), the seat belt or the overhead guard (the protective roof above your head) must not be bypassed or removed. Bypassing means putting a safety function out of action.",
+      "pl": "jak czujnik siedzenia (wykrywa, czy siedzisz w fotelu), pas czy daszek ochronny (osłona nad twoją głową) nie wolno mostkować ani usuwać. Mostkować znaczy: wyłączyć funkcję ochronną.",
+      "uk": "як-от датчик сидіння (він визначає, чи ти сидиш на сидінні), пасок безпеки чи захисний дах (дах над твоєю головою), не можна обходити чи знімати. Обійти означає: вивести захисну функцію з дії."
+     }
+    }
+   }
+  },
+  "s14_06": {
+   "lesson": "ls_1_4",
+   "karte": 6,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "lead": {
+     "vorher": "Die schwersten Verletzungen entstehen, wenn Fahrer beim Umkippen abspringen und vom Fahrerschutzdach getroffen werden.",
+     "neu": {
+      "de": "Die schwersten Verletzungen entstehen, wenn Fahrer beim Umkippen abspringen. Dann trifft sie das Fahrerschutzdach, das Schutzdach über dem Fahrersitz.",
+      "en": "The most serious injuries happen when drivers jump off during a tip-over. Then they are hit by the overhead guard, the protective roof above the driver’s seat.",
+      "pl": "Najcięższe obrażenia powstają, gdy operator przy przewracaniu wyskakuje. Wtedy przygniata go daszek ochronny, czyli osłona nad fotelem operatora.",
+      "uk": "Найтяжчі травми бувають, коли водій при перекиданні вистрибує. Тоді його вдаряє захисний дах, тобто дах над сидінням водія."
+     }
+    },
+    "merke": {
+     "vorher": "Den Gurt oder die Rückhalteeinrichtung immer benutzen. Er schützt dich genau in diesem Moment.",
+     "neu": {
+      "de": "Den Gurt oder die Rückhalteeinrichtung (Bügel oder Tür, die dich im Sitz halten) immer benutzen. Sie schützt dich genau in diesem Moment.",
+      "en": "Always use the belt or the restraint system (a bar or door that keeps you in the seat). It protects you exactly at this moment.",
+      "pl": "Zawsze używaj pasa lub systemu przytrzymującego (pałąka albo drzwi, które trzymają cię w fotelu). Chroni cię właśnie w tej chwili.",
+      "uk": "Завжди використовуй пасок або систему утримання (скобу чи дверцята, що тримають тебе в сидінні). Вона захищає тебе саме в цю мить."
+     }
+    }
+   }
+  },
+  "s2lz_03": {
+   "lesson": "ls_2_lz",
+   "karte": 3,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "lead": {
+     "vorher": "Der Gabelstapler ist nur eine von vielen Bauarten. Die DGUV Vorschrift 68 beschreibt, was sie alle gemeinsam haben.",
+     "neu": {
+      "de": "Flurförderzeug ist der Fachbegriff für alle Fahrzeuge, die im Betrieb Lasten bewegen. Der Gabelstapler ist nur eine von vielen Bauarten. Die DGUV Vorschrift 68 beschreibt, was sie alle gemeinsam haben.",
+      "en": "Industrial truck (Flurförderzeug) is the technical term for all vehicles that move loads within a company. The forklift is just one of many designs. DGUV Vorschrift 68 describes what they all have in common.",
+      "pl": "Wózek jezdniowy (Flurförderzeug) to fachowa nazwa wszystkich pojazdów, które przewożą ładunki w zakładzie. Wózek widłowy to tylko jeden z wielu rodzajów. DGUV Vorschrift 68 opisuje, co mają wspólnego.",
+      "uk": "Складська техніка (Flurförderzeug) є фаховою назвою всіх машин, що переміщують вантажі на підприємстві. Вилковий навантажувач лише один із багатьох типів. DGUV Vorschrift 68 описує, що в них спільного."
+     }
+    },
+    "points.0.v": {
+     "vorher": "Es fährt auf Rädern auf Flur und ist frei lenkbar, also nicht an Schienen gebunden.",
+     "neu": {
+      "de": "Es fährt auf Rädern auf Flur, das heißt auf dem Boden der Halle oder des Hofs. Es ist frei lenkbar, also nicht an Schienen gebunden.",
+      "en": "it runs on wheels on the floor of the hall or yard and can be steered freely, so it is not bound to rails.",
+      "pl": "jeździ na kołach po posadzce hali albo po placu i można nim swobodnie kierować, więc nie porusza się po szynach.",
+      "uk": "їздить на колесах по підлозі цеху чи по подвір’ю й вільно кермується, тобто не прив’язаний до рейок."
+     }
+    }
+   }
+  },
+  "s21_07": {
+   "lesson": "ls_2_1",
+   "karte": 7,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.0.v": {
+     "vorher": "Pflicht bei Staplern, die höher als 1,80 m heben. Es fängt herabfallende Lasten ab.",
+     "neu": {
+      "de": "das Dach über dem Fahrersitz. Es ist Pflicht bei Staplern, die höher als 1,80 m heben, und fängt herabfallende Lasten ab.",
+      "en": "the roof above the driver’s seat. It is mandatory on forklifts that lift higher than 1.80 m and catches falling loads.",
+      "pl": "osłona nad fotelem operatora. Jest obowiązkowy w wózkach podnoszących wyżej niż 1,80 m i zatrzymuje spadający ładunek.",
+      "uk": "дах над сидінням водія. Він обов’язковий на навантажувачах, що піднімають вище 1,80 м, і затримує падаючий вантаж."
+     }
+    },
+    "points.1.v": {
+     "vorher": "Wer Kleinteile transportiert, die auf den Fahrer fallen können, braucht es.",
+     "neu": {
+      "de": "das Gitter am Gabelträger, zwischen Last und Fahrer. Wer Kleinteile transportiert, die auf den Fahrer fallen können, braucht es.",
+      "en": "the guard on the fork carriage, between load and driver. It is required if you transport small parts that could fall onto the driver.",
+      "pl": "krata na karetce wideł, między ładunkiem a operatorem. Jest potrzebna, gdy przewozisz drobnicę, która może spaść na operatora.",
+      "uk": "решітка на каретці вил, між вантажем і водієм. Вона потрібна, якщо перевозиш дрібні вантажі, що можуть упасти на водія."
+     }
+    },
+    "points.2.v": {
+     "vorher": "Seit Dezember 1998 haben alle neuen Gabelstapler eins. Ist es vorhanden, musst du es benutzen: Tür zu, Bügel in Schutzstellung oder Gurt an.",
+     "neu": {
+      "de": "Es hält dich im Sitz, wenn der Stapler kippt: eine Tür, ein Bügel oder ein Gurt. Seit Dezember 1998 haben alle neuen Gabelstapler eins. Ist es vorhanden, musst du es benutzen: Tür zu, Bügel in Schutzstellung oder Gurt an.",
+      "en": "it keeps you in the seat if the forklift tips over: a door, a bar or a belt. All new forklifts have had one since December 1998. If it is fitted you must use it: door closed, bar in protective position or belt fastened.",
+      "pl": "trzyma cię w fotelu, gdy wózek się przewraca: drzwi, pałąk albo pas. Od grudnia 1998 mają go wszystkie nowe wózki. Jeśli jest, musisz go używać: drzwi zamknięte, pałąk w pozycji ochronnej albo zapięty pas.",
+      "uk": "тримає тебе в сидінні, коли навантажувач перекидається: дверцята, скоба або пасок. З грудня 1998 вона є на всіх нових навантажувачах. Якщо є, нею треба користуватися: дверцята зачинені, скоба в захисному положенні або пасок застебнутий."
+     }
+    }
+   }
+  },
+  "s21_09": {
+   "lesson": "ls_2_1",
+   "karte": 9,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.0.v": {
+     "vorher": "Hersteller, Typ, Baujahr, Fabriknummer, Nenn-Tragfähigkeit und Leergewicht.",
+     "neu": {
+      "de": "Hersteller, Typ, Baujahr, Fabriknummer, Nenn-Tragfähigkeit (so viel darf der Stapler höchstens heben) und Leergewicht (so viel wiegt er selbst).",
+      "en": "manufacturer, type, year of manufacture, serial number, rated capacity (the most the forklift may lift) and unladen weight (what it weighs itself).",
+      "pl": "producent, typ, rok produkcji, numer fabryczny, udźwig nominalny (największy ciężar, jaki wózek może podnieść) i masa własna (tyle waży sam wózek).",
+      "uk": "виробник, тип, рік випуску, заводський номер, номінальна вантажопідйомність (найбільша вага, яку навантажувач може підняти) і власна маса (стільки важить він сам)."
+     }
+    },
+    "points.1.v": {
+     "vorher": "das Lastschwerpunkt-Diagramm. Die Nenn-Tragfähigkeit gilt meist für 500 mm Lastschwerpunktabstand bis 3.300 mm Hubhöhe.",
+     "neu": {
+      "de": "zeigt das Lastschwerpunkt-Diagramm, also wie viel der Stapler bei welchem Abstand und welcher Höhe heben darf. Die Nenn-Tragfähigkeit gilt meist für 500 mm Lastschwerpunktabstand (Strecke vom Gabelrücken bis zur Mitte der Last) bis 3.300 mm Hubhöhe.",
+      "en": "shows the load chart, that is how much the forklift may lift at which distance and height. The rated capacity usually applies to a 500 mm load centre distance (from the fork back to the middle of the load) and a lift height of up to 3,300 mm.",
+      "pl": "pokazuje wykres udźwigu, czyli ile wózek może podnieść przy jakiej odległości i wysokości. Udźwig nominalny dotyczy zwykle odległości środka ciężkości 500 mm (odcinek od grzbietu wideł do środka ładunku) i wysokości podnoszenia do 3300 mm.",
+      "uk": "показує діаграму вантажопідйомності, тобто скільки навантажувач може підняти на якій відстані й висоті. Номінальна вантажопідйомність зазвичай діє для відстані центру ваги 500 мм (відрізок від спинки вил до середини вантажу) і висоти підйому до 3300 мм."
+     }
+    }
+   }
+  },
+  "s22_02": {
+   "lesson": "ls_2_2",
+   "karte": 2,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.0.v": {
+     "vorher": "Beim Schubmaststapler und Hochhubwagen stehen Räder vorn unter der Last. Das macht sie kurz und wendig.",
+     "neu": {
+      "de": "Das sind zwei flache Träger mit Rädern, die vorn unter der Last stehen. Schubmaststapler und Hochhubwagen stützen sich darauf ab. Das macht sie kurz und wendig.",
+      "en": "these are two flat legs with wheels that stand at the front under the load. Reach trucks and stackers rest on them. That makes them short and agile.",
+      "pl": "to dwie płaskie belki z kołami, które stoją z przodu pod ładunkiem. Opierają się na nich wózki z wysuwanym masztem i wózki podnośnikowe. Dzięki temu są krótkie i zwrotne.",
+      "uk": "це дві пласкі балки з колесами, що стоять спереду під вантажем. На них спираються річтрак і штабелер. Тому вони короткі й маневрені."
+     }
+    },
+    "points.1.v": {
+     "vorher": "Mit Deichsel zu Fuß gesteuert. Du brauchst eine Unterweisung und einen Auftrag des Unternehmers.",
+     "neu": {
+      "de": "Du gehst zu Fuß neben dem Gerät und steuerst es an der Deichsel, dem langen Griff mit den Bedienknöpfen. Du brauchst eine Unterweisung und einen Auftrag des Unternehmers.",
+      "en": "you walk beside the truck and steer it by the tiller, the long handle with the controls. You need instruction and an authorisation from the employer.",
+      "pl": "idziesz pieszo obok wózka i sterujesz nim za dyszel, czyli długi uchwyt z przyciskami sterowania. Potrzebujesz instruktażu i upoważnienia pracodawcy.",
+      "uk": "ти йдеш пішки поруч і керуєш за дишло, тобто довгу ручку з кнопками керування. Потрібні інструктаж і доручення роботодавця."
+     }
+    }
+   }
+  },
+  "s23_02": {
+   "lesson": "ls_2_3",
+   "karte": 2,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "lead": {
+     "vorher": "Anbaugeräte machen aus dem Stapler ein Spezialgerät. Sie werden am Gabelträger oder auf den Gabeln befestigt und oft hydraulisch angetrieben.",
+     "neu": {
+      "de": "Anbaugeräte machen aus dem Stapler ein Spezialgerät. Sie werden am Gabelträger (der Platte, an der die Gabeln hängen) oder auf den Gabeln befestigt und oft hydraulisch, also mit Öldruck, angetrieben.",
+      "en": "Attachments turn the forklift into a special machine. They are fixed to the fork carriage (the plate the forks hang on) or onto the forks and are often powered hydraulically, that is by oil pressure.",
+      "pl": "Osprzęt zmienia wózek w maszynę specjalną. Mocuje się go na karetce (płycie, na której wiszą widły) lub na widłach i często napędza hydraulicznie, czyli ciśnieniem oleju.",
+      "uk": "Навісне обладнання перетворює навантажувач на спеціальну машину. Його кріплять на каретці (плиті, на якій висять вила) або на вилах, часто з гідравлічним приводом, тобто від тиску оливи."
+     }
+    }
+   }
+  },
+  "s41_02": {
+   "lesson": "ls_4_1",
+   "karte": 2,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.2.v": {
+     "vorher": "die Vorderachse. Im Gleichgewicht ist Last mal Lastarm auf beiden Seiten gleich groß.",
+     "neu": {
+      "de": "die Vorderachse. Der Lastarm ist der Abstand von der Vorderachse bis zum Schwerpunkt der Last. Im Gleichgewicht ist Gewicht mal Abstand auf beiden Seiten gleich groß.",
+      "en": "the front axle. The lever arm is the distance from the front axle to the load’s centre of gravity. In balance, weight times distance is equal on both sides.",
+      "pl": "oś przednia. Ramię to odległość od osi przedniej do środka ciężkości ładunku. W równowadze ciężar razy odległość jest po obu stronach równy.",
+      "uk": "передня вісь. Плече є відстанню від передньої осі до центру ваги вантажу. У рівновазі добуток ваги на відстань з обох боків однаковий."
+     }
+    }
+   }
+  },
+  "s41_03": {
+   "lesson": "ls_4_1",
+   "karte": 3,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "lead": {
+     "vorher": "Am Stapler zeigt das Diagramm, wie viel er bei welchem Lastschwerpunktabstand tragen darf. Du brauchst immer zwei Werte: Gewicht und Abstand.",
+     "neu": {
+      "de": "Das Lastschwerpunktdiagramm ist ein Schaubild am Stapler. Es zeigt, wie viel er bei welchem Lastschwerpunktabstand tragen darf. Du brauchst immer zwei Werte: das Gewicht der Last und den Abstand ihres Schwerpunkts vom Gabelrücken.",
+      "en": "The load chart is a diagram on the forklift. It shows how much it may carry at which load centre distance. You always need two values: the weight of the load and the distance of its centre of gravity from the fork back.",
+      "pl": "Wykres udźwigu to rysunek na wózku. Pokazuje, ile wózek może unieść przy jakiej odległości środka ciężkości. Zawsze potrzebujesz dwóch wartości: masy ładunku i odległości jego środka ciężkości od grzbietu wideł.",
+      "uk": "Діаграма вантажопідйомності є схемою на навантажувачі. Вона показує, скільки він може нести при якій відстані центру ваги. Завжди потрібні два значення: маса вантажу й відстань його центру ваги від спинки вил."
+     }
+    },
+    "points.1.v": {
+     "vorher": "Gewicht und Abstand ergeben einen Punkt. Unter der Linie ist sicher, darüber überlastet.",
+     "neu": {
+      "de": "Gewicht und Abstand ergeben einen Punkt im Diagramm. Liegt er unter der Linie, darfst du heben. Liegt er darüber, ist der Stapler überlastet.",
+      "en": "weight and distance give a point on the chart. If it is below the line, you may lift. If it is above, the forklift is overloaded.",
+      "pl": "masa i odległość dają punkt na wykresie. Jeśli leży pod linią, możesz podnosić. Jeśli nad nią, wózek jest przeciążony.",
+      "uk": "маса й відстань дають точку на діаграмі. Якщо вона під лінією, піднімати можна. Якщо над нею, навантажувач перевантажений."
+     }
+    }
+   }
+  },
+  "s41_05": {
+   "lesson": "ls_4_1",
+   "karte": 5,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "lead": {
+     "vorher": "Mit Last bilden Stapler und Last einen Gesamtschwerpunkt. Er liegt näher an der Vorderachse als beim leeren Stapler.",
+     "neu": {
+      "de": "Stapler und Last haben zusammen einen gemeinsamen Schwerpunkt, den Gesamtschwerpunkt. Er liegt näher an der Vorderachse als beim leeren Stapler.",
+      "en": "Truck and load together have one shared centre of gravity, the overall centre of gravity. It is closer to the front axle than on the empty truck.",
+      "pl": "Wózek i ładunek mają razem jeden wspólny środek ciężkości. Leży on bliżej osi przedniej niż w pustym wózku.",
+      "uk": "Навантажувач і вантаж разом мають один спільний центр ваги, загальний центр ваги. Він ближче до передньої осі, ніж у порожнього навантажувача."
+     }
+    },
+    "points.1.v": {
+     "vorher": "Er wandert zusätzlich nach vorn, zur Kippkante.",
+     "neu": {
+      "de": "Er wandert zusätzlich nach vorn, zur Kippkante. Das ist die Vorderachse: Über sie kippt der Stapler nach vorn.",
+      "en": "it also moves forwards, towards the tipping edge. That is the front axle: the forklift tips forwards over it.",
+      "pl": "dodatkowo przesuwa się do przodu, w stronę krawędzi wywrotu. To oś przednia: przez nią wózek przewraca się do przodu.",
+      "uk": "він додатково зміщується вперед, до лінії перекидання. Це передня вісь: через неї навантажувач перекидається вперед."
+     }
+    }
+   }
+  },
+  "s42_02": {
+   "lesson": "ls_4_2",
+   "karte": 2,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "lead": {
+     "vorher": "Ein Gabelstapler steht nicht auf vier Punkten, sondern auf drei. Die Hinterachse ist als Pendelachse mittig gelagert.",
+     "neu": {
+      "de": "Ein Gabelstapler steht nicht auf vier Punkten, sondern auf drei. Die Hinterachse ist eine Pendelachse: Sie ist nur in der Mitte gelagert und kann um diesen Punkt pendeln. Darum stützt sie den Stapler nur an einer Stelle.",
+      "en": "A forklift does not stand on four points, but on three. The rear axle is a pendulum axle: it is mounted only in the middle and can swing around that point. So it supports the forklift at just one spot.",
+      "pl": "Wózek nie stoi na czterech punktach, tylko na trzech. Tylna oś jest osią wahliwą: jest zamocowana tylko pośrodku i może się wokół tego punktu wahać. Dlatego podpiera wózek tylko w jednym miejscu.",
+      "uk": "Навантажувач стоїть не на чотирьох точках, а на трьох. Задня вісь маятникова: вона закріплена лише посередині й може гойдатися навколо цієї точки. Тому вона підпирає навантажувач лише в одному місці."
+     }
+    },
+    "merke": {
+     "vorher": "Gewicht mal Abstand zur Kippkante ergibt das Sicherheitsmoment. Die Fliehkraft in der Kurve arbeitet dagegen.",
+     "neu": {
+      "de": "Gewicht mal Abstand zur Kippkante ergibt das Sicherheitsmoment. Es hält den Stapler auf den Rädern. Die Fliehkraft, die dich in der Kurve nach außen drückt, arbeitet dagegen.",
+      "en": "Weight times distance to the tipping edge gives the stability moment. It keeps the forklift on its wheels. Centrifugal force, which pushes you outwards in a curve, works against it.",
+      "pl": "Masa razy odległość do krawędzi wywrotu daje moment stateczności. Trzyma on wózek na kołach. Siła odśrodkowa, która na zakręcie wypycha cię na zewnątrz, działa przeciw niemu.",
+      "uk": "Маса на відстань до лінії перекидання дає момент стійкості. Він тримає навантажувач на колесах. Відцентрова сила, яка в повороті тисне тебе назовні, діє проти нього."
+     }
+    }
+   }
+  },
+  "s43_02": {
+   "lesson": "ls_4_3",
+   "karte": 2,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.0.v": {
+     "vorher": "Mit Last hinauf vorwärts, hinunter rückwärts. Die Last ist immer auf der Bergseite.",
+     "neu": {
+      "de": "Bergseitig heißt: Die Last zeigt nach oben zum Berg. Mit Last fährst du hinauf vorwärts und hinunter rückwärts.",
+      "en": "the load always points up the slope. With a load, you drive up forwards and down in reverse.",
+      "pl": "ładunek jest zawsze skierowany w górę, w stronę wzniesienia. Z ładunkiem jedziesz pod górę przodem, a w dół tyłem.",
+      "uk": "вантаж завжди спрямований угору, у бік підйому. З вантажем їдеш угору передом, а вниз заднім ходом."
+     }
+    },
+    "points.1.v": {
+     "vorher": "vor guter Sicht. Ist die Sicht versperrt, hilft ein Einweiser.",
+     "neu": {
+      "de": "vor guter Sicht. Ist die Sicht versperrt, hilft ein Einweiser. Das ist eine zweite Person, die für dich sieht und dir Zeichen gibt.",
+      "en": "over good visibility. If the view is blocked, a banksman helps. That is a second person who watches for you and gives you signals.",
+      "pl": "niż dobra widoczność. Gdy widok jest zasłonięty, pomaga sygnalista, czyli druga osoba, która patrzy za ciebie i daje ci znaki.",
+      "uk": "за добрий огляд. Якщо огляд закритий, допоможе сигнальник, тобто друга людина, яка дивиться за тебе і подає тобі знаки."
+     }
+    }
+   }
+  },
+  "s44_05": {
+   "lesson": "ls_4_4",
+   "karte": 5,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.0.v": {
+     "vorher": "Das Leergewicht eines Gabelstaplers beträgt etwa das Doppelte seiner Nenn-Tragfähigkeit. Ein 2-t-Stapler wiegt also rund 4 t.",
+     "neu": {
+      "de": "Das Leergewicht (so viel wiegt der Stapler ohne Last) beträgt etwa das Doppelte seiner Nenn-Tragfähigkeit (so viel darf er höchstens heben). Ein 2-t-Stapler wiegt also rund 4 t.",
+      "en": "a forklift’s unladen weight (what it weighs without a load) is about twice its rated capacity (the most it may lift). So a 2 t forklift weighs about 4 t.",
+      "pl": "masa własna wózka czołowego (tyle waży bez ładunku) to ok. dwukrotność jego udźwigu nominalnego (największego ciężaru, jaki może podnieść). Wózek 2 t waży więc ok. 4 t.",
+      "uk": "власна маса навантажувача (стільки він важить без вантажу) приблизно вдвічі більша за номінальну вантажопідйомність (найбільшу вагу, яку він може підняти). Тож 2-тонний важить близько 4 т."
+     }
+    }
+   }
+  },
+  "s71_01": {
+   "lesson": "ls_7_1",
+   "karte": 1,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.1.v": {
+     "vorher": "Fabrikschild und Lastschwerpunktdiagramm sagen es dir. Nie überlasten, nie Zusatzgewichte anbringen.",
+     "neu": {
+      "de": "Das sagen dir das Fabrikschild (die Tafel mit den Daten des Staplers) und das Lastschwerpunktdiagramm (das Schaubild: wie viel bei welchem Abstand). Nie überlasten, nie Zusatzgewichte anbringen.",
+      "en": "The rating plate (the plate with the forklift’s data) and the load chart (the diagram: how much at which distance) tell you. Never overload, never add extra counterweights.",
+      "pl": "Powie ci to tabliczka znamionowa (tabliczka z danymi wózka) i wykres udźwigu (rysunek: ile przy jakiej odległości). Nigdy nie przeciążaj i nie dokładaj dodatkowych przeciwwag.",
+      "uk": "Це підкажуть заводська табличка (табличка з даними навантажувача) й діаграма вантажопідйомності (схема: скільки на якій відстані). Ніколи не перевантажуй і не встановлюй додаткових противаг."
+     }
+    }
+   }
+  },
+  "s71_02": {
+   "lesson": "ls_7_1",
+   "karte": 2,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.3.v": {
+     "vorher": "Kleinteile, die herabfallen können, nur mit Lastschutzgitter. Über 1,80 m nur mit Fahrerschutzdach.",
+     "neu": {
+      "de": "Kleinteile, die herabfallen können, nur mit Lastschutzgitter (dem Gitter zwischen Last und Fahrer). Hebst du höher als 1,80 m, nur mit Fahrerschutzdach (dem Dach über deinem Sitz).",
+      "en": "small parts that can fall only with a load backrest (the guard between load and driver). Above 1.80 m lift height only with an overhead guard (the roof above your seat).",
+      "pl": "drobne elementy, które mogą spaść, przewoź tylko z kratą ochronną ładunku (kratą między ładunkiem a operatorem). Przy wysokości podnoszenia powyżej 1,80 m tylko z daszkiem ochronnym (osłoną nad twoim fotelem).",
+      "uk": "дрібні предмети, що можуть упасти, перевозь лише із захисною решіткою вантажу (решіткою між вантажем і водієм). При висоті підйому понад 1,80 м лише із захисним дахом (дахом над твоїм сидінням)."
+     }
+    }
+   }
+  },
+  "s73_02": {
+   "lesson": "ls_7_3",
+   "karte": 2,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.0.v": {
+     "vorher": "Feststellbremse angezogen und Unterlegkeile vor den nicht gelenkten Rädern. Abgestellte Wechselbrücken und Auflieger zusätzlich gegen Kippen.",
+     "neu": {
+      "de": "Feststellbremse angezogen und Unterlegkeile (Keile, die das Rad blockieren) vor den nicht gelenkten Rädern. Abgestellte Wechselbrücken (Ladeflächen auf eigenen Stützen, ohne Lkw) und Auflieger zusätzlich gegen Kippen.",
+      "en": "parking brake applied and wheel chocks (wedges that block the wheel) in front of the non-steered wheels. Parked swap bodies (load units standing on their own legs, without a lorry) and semi-trailers also against tipping.",
+      "pl": "hamulec postojowy zaciągnięty i kliny (blokują koło) pod kołami nieskrętnymi. Odstawione nadwozia wymienne (skrzynie ładunkowe stojące na własnych podporach, bez ciężarówki) i naczepy dodatkowo przed przewróceniem.",
+      "uk": "стоянкове гальмо й противідкотні упори (клини, що блокують колесо) під некерованими колесами. Відчеплені змінні кузови (стоять на власних опорах, без вантажівки) й напівпричепи ще й від перекидання."
+     }
+    },
+    "points.1.v": {
+     "vorher": "breit genug, tragfähig, rutschhemmend und gegen Verschieben gesichert. Die Ladefläche muss Stapler und Ladung tragen.",
+     "neu": {
+      "de": "die Platte, die den Spalt zwischen Rampe und Lkw überbrückt. Sie muss breit genug, tragfähig, rutschhemmend und gegen Verschieben gesichert sein. Die Ladefläche muss Stapler und Ladung tragen.",
+      "en": "the plate that bridges the gap between dock and lorry. It must be wide enough, load-bearing, slip-resistant and secured against shifting. The loading area must carry forklift and load.",
+      "pl": "płyta, która łączy rampę z ciężarówką. Musi być wystarczająco szeroki, nośny, antypoślizgowy i zabezpieczony przed przesunięciem. Skrzynia musi utrzymać wózek i ładunek.",
+      "uk": "плита, що з’єднує рампу з вантажівкою. Він має бути достатньо широким, міцним, протиковзким і закріпленим. Кузов має витримати навантажувач і вантаж."
+     }
+    }
+   }
+  },
+  "s73_04": {
+   "lesson": "ls_7_3",
+   "karte": 4,
+   "type": "learn",
+   "typ": "tresc",
+   "prioritaet": 3,
+   "felder": {
+    "points.0.v": {
+     "vorher": "wenn der Hersteller es vorsieht oder ein Gutachten die Standsicherheit nachweist. Das Anschlagmittel darf sich nicht verschieben oder lösen.",
+     "neu": {
+      "de": "wenn der Hersteller es vorsieht oder ein Gutachten die Standsicherheit nachweist. Das Anschlagmittel (Kette, Seil oder Gurt, an dem die Last hängt) darf sich nicht verschieben oder lösen.",
+      "en": "if the manufacturer provides for it or an expert report proves stability. The sling (the chain, rope or strap the load hangs on) must not shift or come loose.",
+      "pl": "gdy przewiduje to producent albo ekspertyza potwierdza stateczność. Zawiesie (łańcuch, lina albo pas, na którym wisi ładunek) nie może się przesunąć ani poluzować.",
+      "uk": "якщо це передбачає виробник або експертиза підтверджує стійкість. Стропи (ланцюг, канат чи ремінь, на якому висить вантаж) не повинні зсуватися чи послаблюватися."
+     }
+    },
+    "points.2.v": {
+     "vorher": "mit dem passenden Lastaufnahmemittel, zum Beispiel Klammer oder Dorn, so wie es die Betriebsanweisung festlegt.",
+     "neu": {
+      "de": "mit dem passenden Lastaufnahmemittel. Das ist das Teil, das die Last trägt, zum Beispiel Klammer oder Dorn statt Gabel. Welches du nimmst, legt die Betriebsanweisung fest.",
+      "en": "with the suitable load handling device. That is the part that carries the load, for example a clamp or spike instead of forks. The operating instructions specify which one to use.",
+      "pl": "odpowiednim osprzętem do podejmowania ładunku, np. chwytakiem lub trzpieniem zamiast wideł. Który wybrać, określa instrukcja stanowiskowa.",
+      "uk": "відповідним вантажозахоплювачем. Це частина, яка тримає вантаж, наприклад захват чи штир замість вил. Який саме взяти, визначає робоча інструкція."
+     }
+    }
+   }
+  },
+  "s1ck_01": {
+   "lesson": "ls_1_check",
+   "karte": 1,
+   "type": "choice",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "items.18.options.1": {
+     "vorher": "In erster Linie der Arbeitgeber, da er die Pflicht zur Sicherstellung einer ordnungsgemäßen Beauftragung und Ausbildung hat — der Mitarbeiter kann jedoch bei Eigenverschulden ebenfalls haftbar gemacht werden.",
+     "neu": {
+      "de": "In erster Linie der Arbeitgeber, da er die Pflicht zur Sicherstellung einer ordnungsgemäßen Beauftragung und Ausbildung hat. Der Mitarbeiter kann jedoch bei Eigenverschulden ebenfalls haftbar gemacht werden.",
+      "en": "Primarily the employer, who has the duty to ensure proper authorisation and training; however, the employee can also be held liable if at fault.",
+      "pl": "Przede wszystkim pracodawca, który ma obowiązek zapewnić prawidłowe upoważnienie i szkolenie; pracownik może jednak również odpowiadać, jeśli zawinił.",
+      "uk": "Насамперед роботодавець, який зобов'язаний забезпечити належне доручення й навчання; проте працівник теж може нести відповідальність, якщо є його вина."
+     }
+    },
+    "items.19.options.0": {
+     "vorher": "Ja — die DGUV Vorschrift 68 „Flurförderzeuge&quot;.",
+     "neu": {
+      "de": "Ja, die DGUV Vorschrift 68 „Flurförderzeuge“.",
+      "en": "Yes: DGUV Regulation 68 “Industrial trucks”.",
+      "pl": "Tak: DGUV Vorschrift 68 „Wózki jezdniowe”.",
+      "uk": "Так: DGUV Vorschrift 68 «Складська техніка»."
+     }
+    },
+    "items.19.options.1": {
+     "vorher": "Ja — die Arbeitsstättenverordnung.",
+     "neu": {
+      "de": "Ja, die Arbeitsstättenverordnung.",
+      "en": "Yes: the Workplaces Ordinance (Arbeitsstättenverordnung).",
+      "pl": "Tak: rozporządzenie o miejscach pracy (Arbeitsstättenverordnung).",
+      "uk": "Так: Постанова про робочі місця (Arbeitsstättenverordnung)."
+     }
+    },
+    "items.19.options.3": {
+     "vorher": "Ja — die DGUV Vorschrift 1 „Grundsätze der Prävention&quot;.",
+     "neu": {
+      "de": "Ja, die DGUV Vorschrift 1 „Grundsätze der Prävention“.",
+      "en": "Yes: DGUV Regulation 1 “Principles of prevention”.",
+      "pl": "Tak: DGUV Vorschrift 1 „Zasady prewencji”.",
+      "uk": "Так: DGUV Vorschrift 1 «Принципи запобігання»."
+     }
+    },
+    "items.20.options.2": {
+     "vorher": "Nein, unter keinen Umständen — Unternehmer und Fahrer tragen dafür die Verantwortung.",
+     "neu": {
+      "de": "Nein, unter keinen Umständen. Unternehmer und Fahrer tragen dafür die Verantwortung.",
+      "en": "No, under no circumstances. The employer and the driver are responsible for this.",
+      "pl": "Nie, w żadnym wypadku. Odpowiadają za to przedsiębiorca i operator.",
+      "uk": "Ні, за жодних обставин. Відповідальність за це несуть підприємець і водій."
+     }
+    },
+    "items.31.options.0": {
+     "vorher": "Nein, erst eine eigenständige Ausbildung zum Flurförderzeugführer macht dies zulässig — die Kranführer-Qualifikation genügt allein nicht.",
+     "neu": {
+      "de": "Nein, erst eine eigenständige Ausbildung zum Flurförderzeugführer macht dies zulässig. Die Kranführer-Qualifikation genügt allein nicht.",
+      "en": "No, only separate training as an industrial truck driver makes this permissible; the crane operator qualification alone is not enough.",
+      "pl": "Nie, dopiero osobne szkolenie na operatora wózków jezdniowych na to pozwala; same uprawnienia operatora żurawia nie wystarczą.",
+      "uk": "Ні, лише окреме навчання на водія навантажувача робить це допустимим; самої кваліфікації кранівника недостатньо."
+     }
+    }
+   }
+  },
+  "s2ck_03": {
+   "lesson": "ls_2_check",
+   "karte": 3,
+   "type": "choice",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "items.11.q": {
+     "vorher": "Eines der folgenden Arbeitsmittel zählt NICHT zu den Anbaugeräten — welches?",
+     "neu": {
+      "de": "Eines der folgenden Arbeitsmittel zählt NICHT zu den Anbaugeräten. Welches?",
+      "en": "One of the following items is NOT an attachment. Which one?",
+      "pl": "Jedno z poniższych urządzeń NIE należy do osprzętu. Które?",
+      "uk": "Один із наведених пристроїв НЕ належить до навісного обладнання. Який?"
+     }
+    }
+   }
+  },
+  "s32_06": {
+   "lesson": "ls_3_2",
+   "karte": 6,
+   "type": "question",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "text": {
+     "vorher": "Dein Kollege will eine Batterie aus einem anderen Stapler einbauen. Sie ist etwas leichter, passt aber in den Batterieraum. „Hauptsache sie ist voll“, sagt er.",
+     "neu": {
+      "de": "Dein Kollege will eine Batterie aus einem anderen Stapler einbauen. Sie ist etwas leichter, passt aber in den Batterieraum. „Hauptsache sie ist voll“, sagt er.",
+      "en": "Your colleague wants to fit a battery from another forklift. It is slightly lighter but fits into the battery compartment. “The main thing is it’s full,” he says.",
+      "pl": "Kolega chce zamontować akumulator z innego wózka. Jest trochę lżejszy, ale mieści się w komorze. „Grunt, że jest naładowany”, mówi.",
+      "uk": "Колега хоче поставити батарею з іншого навантажувача. Вона трохи легша, але влазить у відсік. «Головне, що заряджена», — каже він."
+     }
+    }
+   }
+  },
+  "s4ck_01": {
+   "lesson": "ls_4_check",
+   "karte": 1,
+   "type": "choice",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "items.22.options.1": {
+     "vorher": "Jedes Fahrzeug — unabhängig vom Typ — hat einen Anhalteweg.",
+     "neu": {
+      "de": "Jedes Fahrzeug hat einen Anhalteweg, unabhängig vom Typ.",
+      "en": "Every vehicle, regardless of type, has a stopping distance.",
+      "pl": "Każdy pojazd, niezależnie od typu, ma drogę zatrzymania.",
+      "uk": "Кожна машина, незалежно від типу, має шлях зупинки."
+     }
+    },
+    "items.23.q": {
+     "vorher": "Weshalb dürfen keine Zusatzgewichte — schon gar keine Personen — zur Erhöhung der Tragfähigkeit verwendet werden?",
+     "neu": {
+      "de": "Weshalb dürfen keine Zusatzgewichte, schon gar keine Personen, zur Erhöhung der Tragfähigkeit verwendet werden?",
+      "en": "Why must no additional weights, and certainly no people, be used to increase the capacity?",
+      "pl": "Dlaczego nie wolno używać dodatkowych obciążników, a już na pewno ludzi, do zwiększania udźwigu?",
+      "uk": "Чому не можна використовувати додаткові противаги, а тим паче людей, для збільшення вантажопідйомності?"
+     }
+    },
+    "items.32.options.0": {
+     "vorher": "Durch Testen — heben sich die Hinterräder ab, war die Last zu schwer.",
+     "neu": {
+      "de": "Durch Testen: Heben sich die Hinterräder ab, war die Last zu schwer.",
+      "en": "By testing: if the rear wheels lift off, the load was too heavy.",
+      "pl": "Próbując: jeśli tylne koła się uniosą, ładunek był za ciężki.",
+      "uk": "Випробуванням: якщо задні колеса відриваються, вантаж був надто важким."
+     }
+    }
+   }
+  },
+  "s5lz_01": {
+   "lesson": "ls_5_lz",
+   "karte": 1,
+   "type": "intro",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "meta.2": {
+     "vorher": "DGUV V68 §5–7, §12, §15, §16, §25",
+     "neu": {
+      "de": "DGUV V68 §5 bis 7, §12, §15, §16, §25"
+     }
+    }
+   }
+  },
+  "s5ck_01": {
+   "lesson": "ls_5_check",
+   "karte": 1,
+   "type": "choice",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "items.13.q": {
+     "vorher": "Die Fahrerkabine ist geschlossen — ist das Anlegen des Sicherheitsgurtes trotzdem notwendig?",
+     "neu": {
+      "de": "Die Fahrerkabine ist geschlossen. Ist das Anlegen des Sicherheitsgurtes trotzdem notwendig?",
+      "en": "The driver's cab is closed. Is it still necessary to fasten the seat belt?",
+      "pl": "Kabina operatora jest zamknięta. Czy mimo to trzeba zapiąć pas bezpieczeństwa?",
+      "uk": "Кабіна водія закрита. Чи все одно треба пристібати пасок безпеки?"
+     }
+    },
+    "items.13.options.0": {
+     "vorher": "Ja — er verhindert z. B., dass der Fahrer bei einem Umkippen innen gegen die Kabine geschleudert wird.",
+     "neu": {
+      "de": "Ja, er verhindert z. B., dass der Fahrer bei einem Umkippen innen gegen die Kabine geschleudert wird.",
+      "en": "Yes. It prevents, for example, the driver from being thrown against the inside of the cab if the truck tips over.",
+      "pl": "Tak. Zapobiega np. temu, żeby przy przewróceniu się wózka operator został rzucony na ścianę kabiny.",
+      "uk": "Так. Він не дає, наприклад, водієві вдаритися об кабіну зсередини, якщо навантажувач перекинеться."
+     }
+    }
+   }
+  },
+  "s6lz_01": {
+   "lesson": "ls_6_lz",
+   "karte": 1,
+   "type": "intro",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "meta.2": {
+     "vorher": "DGUV V68 §9, §10, §37–39",
+     "neu": {
+      "de": "DGUV V68 §9, §10, §37 bis 39"
+     }
+    }
+   }
+  },
+  "s7lz_01": {
+   "lesson": "ls_7_lz",
+   "karte": 1,
+   "type": "intro",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "meta.2": {
+     "vorher": "DGUV V68 §11–13, §17, §27",
+     "neu": {
+      "de": "DGUV V68 §11 bis 13, §17, §27"
+     }
+    }
+   }
+  },
+  "s71_03": {
+   "lesson": "ls_7_1",
+   "karte": 3,
+   "type": "learn",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "points.0.k": {
+     "vorher": "Bodenfreiheit 10 bis 30 cm:",
+     "neu": {
+      "de": "Bodenfreiheit 10 bis 30 cm:",
+      "en": "Ground clearance 10 to 30 cm:",
+      "pl": "Ładunek 10-30 cm nad podłogą:",
+      "uk": "Висота над підлогою 10–30 см:"
+     }
+    }
+   }
+  },
+  "s71_04": {
+   "lesson": "ls_7_1",
+   "karte": 4,
+   "type": "sim",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "outcomes.ok.text": {
+     "vorher": "Last am Gabelrücken, 10 bis 30 cm über dem Boden, Mast nach hinten geneigt. Beim Bremsen bleibt alles, wo es ist.",
+     "neu": {
+      "de": "Last am Gabelrücken, 10 bis 30 cm über dem Boden, Mast nach hinten geneigt. Beim Bremsen bleibt alles, wo es ist.",
+      "en": "Load at the fork back, 10 to 30 cm above the floor, mast tilted back. When braking, everything stays in place.",
+      "pl": "Ładunek przy grzbiecie wideł, 10-30 cm nad podłogą, maszt odchylony do tyłu. Przy hamowaniu wszystko zostaje na miejscu.",
+      "uk": "Вантаж біля спинки вил, 10–30 см над підлогою, щогла нахилена назад. При гальмуванні все лишається на місці."
+     }
+    }
+   }
+  },
+  "s71_07": {
+   "lesson": "ls_7_1",
+   "karte": 7,
+   "type": "summary",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "points.2.v": {
+     "vorher": "10 bis 30 cm Bodenfreiheit, Mast zurück, vorausschauend.",
+     "neu": {
+      "de": "10 bis 30 cm Bodenfreiheit, Mast zurück, vorausschauend.",
+      "en": "10 to 30 cm clearance, mast back, with foresight.",
+      "pl": "10-30 cm nad podłogą, maszt do tyłu, przewidująco.",
+      "uk": "10–30 см над підлогою, щогла назад, передбачливо."
+     }
+    }
+   }
+  },
+  "s73_05": {
+   "lesson": "ls_7_3",
+   "karte": 5,
+   "type": "question",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "quote": {
+     "vorher": "„Versicherte, die hängende Lasten während der Fahrbewegung führen, dürfen sich nicht innerhalb der Fahrspur des Flurförderzeuges und – in Fahrtrichtung gesehen – nicht vor der Last aufhalten.“",
+     "neu": {
+      "de": "„Versicherte, die hängende Lasten während der Fahrbewegung führen, dürfen sich nicht innerhalb der Fahrspur des Flurförderzeuges und, in Fahrtrichtung gesehen, nicht vor der Last aufhalten.“",
+      "en": "“Insured persons guiding suspended loads during travel must not be within the track of the industrial truck nor, seen in the direction of travel, in front of the load.”",
+      "pl": "„Ubezpieczeni prowadzący ładunki podwieszone podczas jazdy nie mogą przebywać w torze jazdy wózka ani, patrząc w kierunku jazdy, przed ładunkiem.”",
+      "uk": "«Застраховані, що ведуть підвішені вантажі під час руху, не повинні перебувати в колії навантажувача і – у напрямку руху – перед вантажем.»"
+     }
+    }
+   }
+  },
+  "s7ck_01": {
+   "lesson": "ls_7_check",
+   "karte": 1,
+   "type": "choice",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "items.1.options.0": {
+     "vorher": "Bodenfrei, etwa 10 bis 30 cm",
+     "neu": {
+      "de": "Bodenfrei, etwa 10 bis 30 cm",
+      "en": "Just clear of the floor, about 10 to 30 cm",
+      "pl": "Tuż nad podłogą, ok. 10-30 cm",
+      "uk": "Трохи над підлогою, приблизно 10–30 см"
+     }
+    },
+    "items.1.options.2": {
+     "vorher": "Etwa 50 bis 80 cm über dem Boden",
+     "neu": {
+      "de": "Etwa 50 bis 80 cm über dem Boden",
+      "en": "About 50 to 80 cm above the floor",
+      "pl": "Ok. 50-80 cm nad podłogą",
+      "uk": "Приблизно 50–80 см над підлогою"
+     }
+    }
+   }
+  },
+  "s8lz_01": {
+   "lesson": "ls_8_lz",
+   "karte": 1,
+   "type": "intro",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "meta.2": {
+     "vorher": "DGUV V68 §19, §20, §24–26",
+     "neu": {
+      "de": "DGUV V68 §19, §20, §24 bis 26"
+     }
+    }
+   }
+  },
+  "s81_03": {
+   "lesson": "ls_8_1",
+   "karte": 3,
+   "type": "learn",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "src": {
+     "vorher": "DGUV Vorschrift 68 §26 Abs. 3, 5–9",
+     "neu": {
+      "de": "DGUV Vorschrift 68 §26 Abs. 3, 5 bis 9"
+     }
+    }
+   }
+  },
+  "s83_03": {
+   "lesson": "ls_8_3",
+   "karte": 3,
+   "type": "learn",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "points.2.v": {
+     "vorher": "Gefüllte Pfannen nur in Schrittgeschwindigkeit, empfohlen höchstens 4 bis 7 km/h. Gabeln 10 bis 30 cm über dem Boden, alle Bewegungen sanft. Auch eine Notbremsung darf nichts überschwappen lassen.",
+     "neu": {
+      "de": "Gefüllte Pfannen nur in Schrittgeschwindigkeit, empfohlen höchstens 4 bis 7 km/h. Gabeln 10 bis 30 cm über dem Boden, alle Bewegungen sanft. Auch eine Notbremsung darf nichts überschwappen lassen.",
+      "en": "full ladles only at walking pace, recommended max. 4 to 7 km/h. Forks 10 to 30 cm above the floor, all movements gentle. Even emergency braking must not make anything slosh over.",
+      "pl": "pełne kadzie tylko w tempie pieszego, zalecane maks. 4-7 km/h. Widły 10-30 cm nad podłogą, wszystkie ruchy łagodne. Nawet hamowanie awaryjne nie może spowodować wychlapania.",
+      "uk": "повні ковші лише зі швидкістю пішохода, рекомендовано макс. 4–7 км/год. Вила 10–30 см над підлогою, усі рухи плавні. Навіть аварійне гальмування не повинне спричинити виплеск."
+     }
+    }
+   }
+  },
+  "s8ck_01": {
+   "lesson": "ls_8_check",
+   "karte": 1,
+   "type": "choice",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "items.5.why": {
+     "vorher": "DGUV FBHM-144, Abschnitt 2.5: Empfehlung höchstens 4 bis 7 km/h.",
+     "neu": {
+      "de": "DGUV FBHM-144, Abschnitt 2.5: Empfehlung höchstens 4 bis 7 km/h.",
+      "en": "DGUV FBHM-144, section 2.5: recommended max. 4 to 7 km/h.",
+      "pl": "DGUV FBHM-144, rozdz. 2.5: zalecane maks. 4-7 km/h.",
+      "uk": "DGUV FBHM-144, розд. 2.5: рекомендовано макс. 4–7 км/год."
+     }
+    },
+    "items.13.q": {
+     "vorher": "Warum ist für Sondereinsätze — etwa mit einer Arbeitsbühne — eine zusätzliche Erlaubnis des Unternehmers erforderlich?",
+     "neu": {
+      "de": "Warum ist für Sondereinsätze, etwa mit einer Arbeitsbühne, eine zusätzliche Erlaubnis des Unternehmers erforderlich?",
+      "en": "Why is additional permission from the employer required for special operations, such as with a work platform?",
+      "pl": "Dlaczego do zastosowań specjalnych, np. z podestem roboczym, potrzebna jest dodatkowa zgoda przedsiębiorcy?",
+      "uk": "Чому для особливих видів робіт, наприклад з робочою платформою, потрібен додатковий дозвіл підприємця?"
+     }
+    }
+   }
+  },
+  "s9lz_01": {
+   "lesson": "ls_9_lz",
+   "karte": 1,
+   "type": "intro",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "meta.2": {
+     "vorher": "DGUV V68 §12, §14, §28–33",
+     "neu": {
+      "de": "DGUV V68 §12, §14, §28 bis 33"
+     }
+    }
+   }
+  },
+  "s9ck_01": {
+   "lesson": "ls_9_check",
+   "karte": 1,
+   "type": "choice",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "items.6.options.1": {
+     "vorher": "Nein — Lasten dürfen nicht in Verkehrswegen abgestellt werden.",
+     "neu": {
+      "de": "Nein, Lasten dürfen nicht in Verkehrswegen abgestellt werden.",
+      "en": "No. Loads must not be set down in traffic routes.",
+      "pl": "Nie. Ładunków nie wolno odstawiać na drogach komunikacyjnych.",
+      "uk": "Ні. Вантажі не можна ставити на транспортних шляхах."
+     }
+    }
+   }
+  },
+  "sex_02": {
+   "lesson": "ls_exam",
+   "karte": 2,
+   "type": "sim",
+   "typ": "interpunkcja",
+   "prioritaet": 5,
+   "felder": {
+    "items.17.options.1": {
+     "vorher": "In erster Linie der Arbeitgeber, da er die Pflicht zur Sicherstellung einer ordnungsgemäßen Beauftragung und Ausbildung hat — der Mitarbeiter kann jedoch bei Eigenverschulden ebenfalls haftbar gemacht werden.",
+     "neu": {
+      "de": "In erster Linie der Arbeitgeber, da er die Pflicht zur Sicherstellung einer ordnungsgemäßen Beauftragung und Ausbildung hat. Der Mitarbeiter kann jedoch bei Eigenverschulden ebenfalls haftbar gemacht werden.",
+      "en": "Primarily the employer, who has the duty to ensure proper authorisation and training; however, the employee can also be held liable if at fault.",
+      "pl": "Przede wszystkim pracodawca, który ma obowiązek zapewnić prawidłowe upoważnienie i szkolenie; pracownik może jednak również odpowiadać, jeśli zawinił.",
+      "uk": "Насамперед роботодавець, який зобов'язаний забезпечити належне доручення й навчання; проте працівник теж може нести відповідальність, якщо є його вина."
+     }
+    },
+    "items.18.options.0": {
+     "vorher": "Ja — die DGUV Vorschrift 68 „Flurförderzeuge&quot;.",
+     "neu": {
+      "de": "Ja, die DGUV Vorschrift 68 „Flurförderzeuge“.",
+      "en": "Yes: DGUV Regulation 68 “Industrial trucks”.",
+      "pl": "Tak: DGUV Vorschrift 68 „Wózki jezdniowe”.",
+      "uk": "Так: DGUV Vorschrift 68 «Складська техніка»."
+     }
+    },
+    "items.18.options.1": {
+     "vorher": "Ja — die Arbeitsstättenverordnung.",
+     "neu": {
+      "de": "Ja, die Arbeitsstättenverordnung.",
+      "en": "Yes: the Workplaces Ordinance (Arbeitsstättenverordnung).",
+      "pl": "Tak: rozporządzenie o miejscach pracy (Arbeitsstättenverordnung).",
+      "uk": "Так: Постанова про робочі місця (Arbeitsstättenverordnung)."
+     }
+    },
+    "items.18.options.3": {
+     "vorher": "Ja — die DGUV Vorschrift 1 „Grundsätze der Prävention&quot;.",
+     "neu": {
+      "de": "Ja, die DGUV Vorschrift 1 „Grundsätze der Prävention“.",
+      "en": "Yes: DGUV Regulation 1 “Principles of prevention”.",
+      "pl": "Tak: DGUV Vorschrift 1 „Zasady prewencji”.",
+      "uk": "Так: DGUV Vorschrift 1 «Принципи запобігання»."
+     }
+    },
+    "items.19.options.2": {
+     "vorher": "Nein, unter keinen Umständen — Unternehmer und Fahrer tragen dafür die Verantwortung.",
+     "neu": {
+      "de": "Nein, unter keinen Umständen. Unternehmer und Fahrer tragen dafür die Verantwortung.",
+      "en": "No, under no circumstances. The employer and the driver are responsible for this.",
+      "pl": "Nie, w żadnym wypadku. Odpowiadają za to przedsiębiorca i operator.",
+      "uk": "Ні, за жодних обставин. Відповідальність за це несуть підприємець і водій."
+     }
+    },
+    "items.30.options.0": {
+     "vorher": "Nein, erst eine eigenständige Ausbildung zum Flurförderzeugführer macht dies zulässig — die Kranführer-Qualifikation genügt allein nicht.",
+     "neu": {
+      "de": "Nein, erst eine eigenständige Ausbildung zum Flurförderzeugführer macht dies zulässig. Die Kranführer-Qualifikation genügt allein nicht.",
+      "en": "No, only separate training as an industrial truck driver makes this permissible; the crane operator qualification alone is not enough.",
+      "pl": "Nie, dopiero osobne szkolenie na operatora wózków jezdniowych na to pozwala; same uprawnienia operatora żurawia nie wystarczą.",
+      "uk": "Ні, лише окреме навчання на водія навантажувача робить це допустимим; самої кваліфікації кранівника недостатньо."
+     }
+    },
+    "items.43.q": {
+     "vorher": "Eines der folgenden Arbeitsmittel zählt NICHT zu den Anbaugeräten — welches?",
+     "neu": {
+      "de": "Eines der folgenden Arbeitsmittel zählt NICHT zu den Anbaugeräten. Welches?",
+      "en": "One of the following items is NOT an attachment. Which one?",
+      "pl": "Jedno z poniższych urządzeń NIE należy do osprzętu. Które?",
+      "uk": "Один із наведених пристроїв НЕ належить до навісного обладнання. Який?"
+     }
+    },
+    "items.84.options.1": {
+     "vorher": "Jedes Fahrzeug — unabhängig vom Typ — hat einen Anhalteweg.",
+     "neu": {
+      "de": "Jedes Fahrzeug hat einen Anhalteweg, unabhängig vom Typ.",
+      "en": "Every vehicle, regardless of type, has a stopping distance.",
+      "pl": "Każdy pojazd, niezależnie od typu, ma drogę zatrzymania.",
+      "uk": "Кожна машина, незалежно від типу, має шлях зупинки."
+     }
+    },
+    "items.85.q": {
+     "vorher": "Weshalb dürfen keine Zusatzgewichte — schon gar keine Personen — zur Erhöhung der Tragfähigkeit verwendet werden?",
+     "neu": {
+      "de": "Weshalb dürfen keine Zusatzgewichte, schon gar keine Personen, zur Erhöhung der Tragfähigkeit verwendet werden?",
+      "en": "Why must no additional weights, and certainly no people, be used to increase the capacity?",
+      "pl": "Dlaczego nie wolno używać dodatkowych obciążników, a już na pewno ludzi, do zwiększania udźwigu?",
+      "uk": "Чому не можна використовувати додаткові противаги, а тим паче людей, для збільшення вантажопідйомності?"
+     }
+    },
+    "items.94.options.0": {
+     "vorher": "Durch Testen — heben sich die Hinterräder ab, war die Last zu schwer.",
+     "neu": {
+      "de": "Durch Testen: Heben sich die Hinterräder ab, war die Last zu schwer.",
+      "en": "By testing: if the rear wheels lift off, the load was too heavy.",
+      "pl": "Próbując: jeśli tylne koła się uniosą, ładunek był za ciężki.",
+      "uk": "Випробуванням: якщо задні колеса відриваються, вантаж був надто важким."
+     }
+    },
+    "items.106.q": {
+     "vorher": "Die Fahrerkabine ist geschlossen — ist das Anlegen des Sicherheitsgurtes trotzdem notwendig?",
+     "neu": {
+      "de": "Die Fahrerkabine ist geschlossen. Ist das Anlegen des Sicherheitsgurtes trotzdem notwendig?",
+      "en": "The driver's cab is closed. Is it still necessary to fasten the seat belt?",
+      "pl": "Kabina operatora jest zamknięta. Czy mimo to trzeba zapiąć pas bezpieczeństwa?",
+      "uk": "Кабіна водія закрита. Чи все одно треба пристібати пасок безпеки?"
+     }
+    },
+    "items.106.options.0": {
+     "vorher": "Ja — er verhindert z. B., dass der Fahrer bei einem Umkippen innen gegen die Kabine geschleudert wird.",
+     "neu": {
+      "de": "Ja, er verhindert z. B., dass der Fahrer bei einem Umkippen innen gegen die Kabine geschleudert wird.",
+      "en": "Yes. It prevents, for example, the driver from being thrown against the inside of the cab if the truck tips over.",
+      "pl": "Tak. Zapobiega np. temu, żeby przy przewróceniu się wózka operator został rzucony na ścianę kabiny.",
+      "uk": "Так. Він не дає, наприклад, водієві вдаритися об кабіну зсередини, якщо навантажувач перекинеться."
+     }
+    },
+    "items.137.options.0": {
+     "vorher": "Bodenfrei, etwa 10 bis 30 cm",
+     "neu": {
+      "de": "Bodenfrei, etwa 10 bis 30 cm",
+      "en": "Just clear of the floor, about 10 to 30 cm",
+      "pl": "Tuż nad podłogą, ok. 10-30 cm",
+      "uk": "Трохи над підлогою, приблизно 10–30 см"
+     }
+    },
+    "items.137.options.2": {
+     "vorher": "Etwa 50 bis 80 cm über dem Boden",
+     "neu": {
+      "de": "Etwa 50 bis 80 cm über dem Boden",
+      "en": "About 50 to 80 cm above the floor",
+      "pl": "Ok. 50-80 cm nad podłogą",
+      "uk": "Приблизно 50–80 см над підлогою"
+     }
+    },
+    "items.157.why": {
+     "vorher": "DGUV FBHM-144, Abschnitt 2.5: Empfehlung höchstens 4 bis 7 km/h.",
+     "neu": {
+      "de": "DGUV FBHM-144, Abschnitt 2.5: Empfehlung höchstens 4 bis 7 km/h.",
+      "en": "DGUV FBHM-144, section 2.5: recommended max. 4 to 7 km/h.",
+      "pl": "DGUV FBHM-144, rozdz. 2.5: zalecane maks. 4-7 km/h.",
+      "uk": "DGUV FBHM-144, розд. 2.5: рекомендовано макс. 4–7 км/год."
+     }
+    },
+    "items.163.q": {
+     "vorher": "Warum ist für Sondereinsätze — etwa mit einer Arbeitsbühne — eine zusätzliche Erlaubnis des Unternehmers erforderlich?",
+     "neu": {
+      "de": "Warum ist für Sondereinsätze, etwa mit einer Arbeitsbühne, eine zusätzliche Erlaubnis des Unternehmers erforderlich?",
+      "en": "Why is additional permission from the employer required for special operations, such as with a work platform?",
+      "pl": "Dlaczego do zastosowań specjalnych, np. z podestem roboczym, potrzebna jest dodatkowa zgoda przedsiębiorcy?",
+      "uk": "Чому для особливих видів робіт, наприклад з робочою платформою, потрібен додатковий дозвіл підприємця?"
+     }
+    },
+    "items.170.options.1": {
+     "vorher": "Nein — Lasten dürfen nicht in Verkehrswegen abgestellt werden.",
+     "neu": {
+      "de": "Nein, Lasten dürfen nicht in Verkehrswegen abgestellt werden.",
+      "en": "No. Loads must not be set down in traffic routes.",
+      "pl": "Nie. Ładunków nie wolno odstawiać na drogach komunikacyjnych.",
+      "uk": "Ні. Вантажі не можна ставити на транспортних шляхах."
+     }
+    }
+   }
+  }
+ }
+}
