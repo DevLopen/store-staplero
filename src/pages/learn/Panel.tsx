@@ -441,9 +441,21 @@ function CertCard({ cert, p, language }: { cert: PanelCertificate; p: PFn; langu
     const copy = () => navigator.clipboard?.writeText(cert.verificationCode).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600); }).catch(() => {});
     const place = cert.trainingLocation?.split("–")[0].trim();
     const url = verifyUrl(cert.verificationCode);
+    // Zdjęcie na karcie: obrazek z sesją (nagłówek Authorization), więc pobieramy go jako blob, bez zapisu w cache
+    const [foto, setFoto] = useState("");
+    useEffect(() => {
+        if (!practical || !cert.hasPhoto) return;
+        let adres = "";
+        let aus = false;
+        fetch(`${API}/certificates/${cert._id}/photo`, { headers: authHeaders(), cache: "no-store" })
+            .then((r) => (r.ok ? r.blob() : null))
+            .then((b) => { if (b && !aus) { adres = URL.createObjectURL(b); setFoto(adres); } })
+            .catch(() => {});
+        return () => { aus = true; if (adres) URL.revokeObjectURL(adres); };
+    }, [cert._id, cert.hasPhoto, practical]);
     return (
         <div className="blatt b-schein">
-            <WalletCard cert={cert} holder={cert.userName} />
+            <WalletCard cert={cert} holder={cert.userName} fotoUrl={foto || undefined} />
             <div>
                 <h2>{p(practical ? "certPract" : "certTheory")} <em data-stand="fertig">{p("valid")}</em></h2>
                 <p className="k-hilfe">{practical ? p("eyePract") : p("eyeTheory")}</p>

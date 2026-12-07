@@ -178,3 +178,14 @@ export const companyPanelRateLimiter = rateLimit({
     legacyHeaders: false,
     validate: { xForwardedForHeader: false },
 });
+
+// Zdjęcie na /verify/<numer>: max 60 / 15 min z jednego IP (numery są losowe, limit utrudnia zgadywanie)
+export const verifyPhotoRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 60,
+    message: { code: "RATE_LIMITED", message: "Zu viele Anfragen. Bitte versuchen Sie es später erneut." },
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
+    skip: skipLocalAuth,
+});

@@ -59,3 +59,6 @@
 .stp .verify-bereich .v-inhalte summary::after{display:none}
 /* Bez skoku stopki przy wczytywaniu danych (CLS): treść konta i weryfikacji zajmuje co najmniej ekran */
 .stp.konto-bereich>main,.stp.verify-bereich>main{min-height:calc(100vh - 76px);min-height:calc(100svh - 76px);align-content:start}
+/* Zdjęcie kursanta na karcie (7.12): wypełnia ramkę „Lichtbild”, bez podpisu */
+.stp .karte .k-foto.k-foto-bild{background:#DDE1E4}
+.stp .karte .k-foto.k-foto-bild img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}

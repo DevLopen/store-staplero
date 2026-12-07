@@ -66,6 +66,8 @@ export interface PanelCertificate {
     score?: number;
     instructorName?: string;
     stufen?: string[];
+    /** Staplerschein ma zdjęcie kursanta (adres obrazka: konto /certificates/:id/photo, /verify /certificates/verify/:nr/photo) */
+    hasPhoto?: boolean;
 }
 
 export interface Booking {

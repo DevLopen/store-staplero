@@ -32,6 +32,7 @@ interface VerifyResult {
     score?: number;
     instructorName?: string;
     stufen?: string[];
+    hasPhoto?: boolean;
     message?: string;
     networkError?: boolean;
 }
@@ -201,7 +202,8 @@ const VerifyCertificate = () => {
                                     </details>
                                 </div>
                                 <div className="v-karte">
-                                    <WalletCard cert={card} holder={card.userName} />
+                                    <WalletCard cert={card} holder={card.userName}
+                                        fotoUrl={isP && result.hasPhoto ? `${API_URL}/certificates/verify/${encodeURIComponent(result.verificationCode || "")}/photo` : undefined} />
                                     <p className="k-hilfe">{isP ? "Digitaler Staplerschein mit Foto des Inhabers. Bitte mit dem Ausweis der Person abgleichen." : "Digitaler Theorienachweis. Kein Fahrausweis."}</p>
                                     {/* Angaben, die bisher in der alten Karte standen (Nummer, Ort, „nur Theorie”): bleiben als Text unter der Karte */}
                                     <p className="k-hilfe">{isP

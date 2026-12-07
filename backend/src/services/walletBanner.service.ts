@@ -29,13 +29,19 @@ export const readAsset = (...parts: string[]): Buffer | null => {
     return p ? fs.readFileSync(p) : null;
 };
 
-/** Zdjęcie kursanta z katalogu uploads (tylko pliki wewnątrz katalogu) */
-export const loadCertificatePhoto = (cert: { photoFile?: string }): Buffer | null => {
+/** Ścieżka zdjęcia kursanta w katalogu uploads (tylko pliki wewnątrz katalogu) albo null */
+export const certificatePhotoPath = (cert: { photoFile?: string }): string | null => {
     if (!cert.photoFile || typeof cert.photoFile !== "string") return null;
     const uploadsDir = path.resolve(process.env.UPLOADS_DIR || path.join(process.cwd(), "uploads"));
     const photoPath = path.resolve(uploadsDir, cert.photoFile);
     if (!photoPath.startsWith(uploadsDir + path.sep) || !fs.existsSync(photoPath)) return null;
-    return fs.readFileSync(photoPath);
+    return photoPath;
+};
+
+/** Zdjęcie kursanta z katalogu uploads: to samo źródło dla PDF, Wallet, konta i /verify */
+export const loadCertificatePhoto = (cert: { photoFile?: string }): Buffer | null => {
+    const photoPath = certificatePhotoPath(cert);
+    return photoPath ? fs.readFileSync(photoPath) : null;
 };
 
 // Geometria ramki na zdjęcie w tle 1125×369 (patrz banner-bg-*.png)

@@ -8,7 +8,7 @@ import QuizResult from "../models/QuizResult";
 import PracticalCourseParticipant from "../models/PracticalCourseParticipant";
 import { AuthRequest } from "../types";
 import { Jimp } from "jimp";
-import { assetPath, readAsset, loadCertificatePhoto, buildWalletBanner } from "../services/walletBanner.service";
+import { assetPath, readAsset, loadCertificatePhoto, certificatePhotoPath, buildWalletBanner } from "../services/walletBanner.service";
 
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:8080";
 
@@ -134,7 +134,8 @@ export const getMyCertificates = async (req: AuthRequest, res: Response) => {
             .sort({ issuedAt: -1 })
             .lean();
 
-        res.json(certs);
+        // Ścieżki pliku ze zdjęciem nie podajemy; strona wie tylko, czy zdjęcie jest (GET /:certId/photo)
+        res.json(certs.map(({ photoFile, ...c }: any) => ({ ...c, hasPhoto: c.type === "practical" && !!certificatePhotoPath({ photoFile }) })));
     } catch (err) {
         res.status(500).json({ message: "Serverfehler", error: err });
     }
@@ -189,6 +190,46 @@ const shrinkPhoto = async (buf: Buffer | null): Promise<Buffer | null> => {
         return await img.getBuffer("image/jpeg", { quality: 85 });
     } catch {
         return buf;
+    }
+};
+
+// ─── ZDJĘCIE KURSANTA (konto i /verify) ──────────────────────────────────────
+// To samo źródło co PDF i Wallet (photoFile w uploads, zmniejszone shrinkPhoto). Dane osobowe:
+// bez cache publicznego, bez indeksowania obrazka, bez logowania danych osoby.
+const sendCertificatePhoto = async (res: Response, cert: any) => {
+    if (cert.type !== "practical") return res.status(404).json({ message: "Kein Foto" });
+    const buf = await shrinkPhoto(loadCertificatePhoto(cert));
+    if (!buf) return res.status(404).json({ message: "Kein Foto" });
+    const png = buf.length > 8 && buf[0] === 0x89 && buf[1] === 0x50;
+    res.setHeader("Content-Type", png ? "image/png" : "image/jpeg");
+    res.setHeader("Cache-Control", "private, no-store, max-age=0");
+    res.setHeader("X-Robots-Tag", "noindex, nofollow, noimageindex");
+    res.setHeader("Referrer-Policy", "no-referrer");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.send(buf);
+};
+
+// GET /api/certificates/:certId/photo  – tylko właściciel certyfikatu (sesja)
+export const getMyCertificatePhoto = async (req: AuthRequest, res: Response) => {
+    try {
+        const userId = req.user?._id;
+        if (!userId) return res.status(401).json({ message: "Nicht autorisiert" });
+        const cert = await Certificate.findOne({ _id: req.params.certId, userId }).lean();
+        if (!cert || cert.revokedAt) return res.status(404).json({ message: "Kein Foto" });
+        await sendCertificatePhoto(res, cert);
+    } catch {
+        res.status(500).json({ message: "Serverfehler" });
+    }
+};
+
+// GET /api/certificates/verify/:code/photo  – publicznie po numerze, tylko ważny Staplerschein (nie odwołany)
+export const getVerifyCertificatePhoto = async (req: Request, res: Response) => {
+    try {
+        const cert = await Certificate.findOne({ verificationCode: String(req.params.code || "").toUpperCase() }).lean();
+        if (!cert || cert.revokedAt) return res.status(404).json({ message: "Kein Foto" });
+        await sendCertificatePhoto(res, cert);
+    } catch {
+        res.status(500).json({ message: "Serverfehler" });
     }
 };
 
@@ -672,6 +713,8 @@ export const verifyCertificate = async (req: Request, res: Response) => {
             verificationCode: cert.verificationCode,
             ...(cert.score !== undefined && { score: cert.score }),
             ...(cert.stufen?.length && { stufen: cert.stufen }),
+            // Zdjęcie do porównania z dowodem (strona pobiera je z /verify/:code/photo); data urodzenia nigdy tutaj
+            hasPhoto: cert.type === "practical" && !!certificatePhotoPath(cert),
         });
     } catch (err) {
         res.status(500).json({ message: "Serverfehler", error: err });

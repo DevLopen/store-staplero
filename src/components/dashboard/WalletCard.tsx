@@ -14,7 +14,8 @@ import "@/styles/staplero/konto-uklad.css";
  * Przód i tył, przełączane przyciskiem (konto, weryfikacja). Na karcie tylko dane, które system ma:
  * imię i nazwisko, data wydania, Ausbildungsstelle (stała, jak w PDF), Ausbilder (gdy wpisany), numer, stopnie (stufen), data kursu.
  * Bez daty urodzenia i bez wózka szkoleniowego z udźwigiem (pól nie ma w systemie, decyzja właściciela).
- * Zdjęcie kursanta jest dziś tylko w PDF i w Wallet (brak adresu w API), więc w karcie stoi zarys z podpisem „Lichtbild”.
+ * Zdjęcie kursanta (7.12): adres obrazka podaje strona (konto: GET /certificates/:id/photo z sesją, /verify: /certificates/verify/:nr/photo).
+ * Bez zdjęcia albo gdy obrazek się nie wczyta: zarys z podpisem „Lichtbild” jak w makiecie.
  * Teoria (online) i Staplerschein przed egzaminem: mała karta z makiety rundy 23 (schein-karte), bez wyglądu dowodu.
  * Tekst na karcie jest po niemiecku jak na dokumencie; przyciski i opisy w języku strony.
  */
@@ -25,6 +26,7 @@ const T = {
     vornAria: { de: "Fahrausweis für Flurförderzeuge, Vorderseite", en: "Forklift licence card, front", pl: "Karta Staplerschein, przód", uk: "Посвідчення Staplerschein, лицьовий бік" },
     rueckAria: { de: "Fahrausweis für Flurförderzeuge, Rückseite", en: "Forklift licence card, back", pl: "Karta Staplerschein, tył", uk: "Посвідчення Staplerschein, зворот" },
     vergeben: { de: "wird vergeben", en: "will be issued", pl: "zostanie wydany", uk: "буде видано" },
+    foto: { de: "Lichtbild des Inhabers", en: "Photo of the holder", pl: "Zdjęcie posiadacza", uk: "Фото власника" },
     qr: { de: "QR-Code zur Echtheitsprüfung", en: "QR code to verify authenticity", pl: "Kod QR do sprawdzenia autentyczności", uk: "QR-код для перевірки справжності" },
 } as const;
 
@@ -74,10 +76,13 @@ const QrBild = ({ value, label }: { value: string; label: string }) => {
 };
 
 /** Karta w formacie dowodu: przód i tył (jedna strona naraz, jak w koncie makiety) */
-export const Fahrausweis = ({ cert }: { cert: PanelCertificate }) => {
+export const Fahrausweis = ({ cert, fotoUrl }: { cert: PanelCertificate; fotoUrl?: string }) => {
     const { language } = useLanguage();
     const tr = (o: Record<string, string>) => o[language] ?? o.de;
     const [hinten, setHinten] = useState(false);
+    const [fotoFehler, setFotoFehler] = useState(false);
+    useEffect(() => setFotoFehler(false), [fotoUrl]);
+    const foto = fotoUrl && !fotoFehler ? fotoUrl : "";
     const stufen = cert.stufen?.length ? cert.stufen : ["stufe1"];
     const hatStufe2 = stufen.some((s) => s.startsWith("stufe2"));
     const datum = fmt(cert.trainingDate || cert.issuedAt);
@@ -106,7 +111,9 @@ export const Fahrausweis = ({ cert }: { cert: PanelCertificate }) => {
                         <div className="k-titel"><strong>Fahrausweis für Flurförderzeuge</strong><span>Staplerschein · Ausbildung nach DGUV Grundsatz 308-001</span></div>
                         <img className="k-logo" src={logo} alt="STAPLERO" />
                     </header>
-                    <div className="k-foto"><Silhouette /><span>Lichtbild</span></div>
+                    {foto
+                        ? <div className="k-foto k-foto-bild"><img src={foto} alt={tr(T.foto)} width={220} height={280} referrerPolicy="no-referrer" onError={() => setFotoFehler(true)} /></div>
+                        : <div className="k-foto"><Silhouette /><span>Lichtbild</span></div>}
                     <div className="k-felder">
                         {vorn.map((f, i) => (
                             <div key={f.name} className={`k-feld ${f.klasse || ""}`}>
@@ -156,6 +163,8 @@ export const Fahrausweis = ({ cert }: { cert: PanelCertificate }) => {
 
 interface Props {
     cert?: PanelCertificate | null;
+    /** Adres zdjęcia kursanta (tylko Staplerschein); bez niego zarys „Lichtbild” */
+    fotoUrl?: string;
     holder: string;
     pendingDate?: Date;
     pendingCity?: string;
@@ -166,11 +175,11 @@ interface Props {
  * Teoria i stan przed egzaminem: mała ciemna karta (makieta, runda 23). pendingDate/pendingCity zostają w API komponentu
  * dla starych wywołań; termin praktyki stoi w tekście obok karty.
  */
-const WalletCard = ({ cert, holder }: Props) => {
+const WalletCard = ({ cert, holder, fotoUrl }: Props) => {
     const { language } = useLanguage();
     const tr = (o: Record<string, string>) => o[language] ?? o.de;
     // Opakowanie .stp: style makiety działają także na starszych stronach bez nowego układu
-    if (cert?.type === "practical") return <div className="stp stp-karte"><Fahrausweis cert={cert} /></div>;
+    if (cert?.type === "practical") return <div className="stp stp-karte"><Fahrausweis cert={cert} fotoUrl={fotoUrl} /></div>;
     const offen = !cert;
     return (
         <div className="stp stp-karte"><div className={`schein-karte${offen ? " offen" : ""}`} aria-hidden="true">

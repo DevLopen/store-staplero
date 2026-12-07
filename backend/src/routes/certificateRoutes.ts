@@ -1,5 +1,6 @@
 import express from "express";
 import { protect, admin } from "../middleware/authMiddleware";
+import { verifyPhotoRateLimiter } from "../middleware/rateLimiter";
 import {
     getCertificate,
     getMyCertificates,
@@ -14,6 +15,8 @@ import {
     adminRestoreCertificate,
     adminDownloadCertificate,
     adminGetCertificateStats,
+    getMyCertificatePhoto,
+    getVerifyCertificatePhoto,
 } from "../controllers/certificateController";
 
 const router = express.Router();
@@ -21,6 +24,9 @@ const router = express.Router();
 // ── PUBLIC ────────────────────────────────────────────────────────────────────
 // GET /api/certificates/verify/:code
 router.get("/verify/:code", verifyCertificate);
+
+// GET /api/certificates/verify/:code/photo  – zdjęcie do porównania z dowodem (tylko ważny Staplerschein, bez cache, noindex)
+router.get("/verify/:code/photo", verifyPhotoRateLimiter, getVerifyCertificatePhoto);
 
 // GET /api/certificates/wallet-banner/:code.png  – wspólny baner kart Wallet (Google pobiera go publicznie)
 router.get("/wallet-banner/:code", getWalletBanner);
@@ -34,6 +40,9 @@ router.get("/online/:courseId", protect, getCertificate);
 
 // GET /api/certificates/practical/:participantId
 router.get("/practical/:participantId", protect, getPracticalCertificate);
+
+// GET /api/certificates/:certId/photo  – zdjęcie na karcie w koncie (tylko właściciel)
+router.get("/:certId/photo", protect, getMyCertificatePhoto);
 
 // GET /api/certificates/:certId/download  – PDF
 router.get("/:certId/download", protect, downloadCertificate);
