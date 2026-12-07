@@ -8,6 +8,7 @@ import { FAQ } from "@/i18n/startseite.i18n";
 import Hero from "./Hero";
 import Kurse from "./Kurse";
 import Kontakt from "./Kontakt";
+import Bewertungen from "./Bewertungen";
 import { Ablauf, Firmen, Fragen, Inhalte, Test, Theorie } from "./Sektionen";
 import { ohneLinks } from "./text";
 import { useLeitlinie, useSprungZiel, useTelefonZu } from "./bewegung";
@@ -21,7 +22,7 @@ const SEO = {
 
 /**
  * Strona główna w nowym wyglądzie (makieta design/makieta-2026-12-04, zaakceptowana).
- * Kolejność: hero, teoria online, pytania z testu, przebieg z filmem, usługi i program, kursy, firmy, FAQ, kontakt.
+ * Kolejność: hero, teoria online, pytania z testu, przebieg z filmem, usługi i program, kursy, firmy, opinie Google, FAQ, kontakt.
  */
 const Startseite = () => {
   const { kurssprache, waehle } = useKurssprache();
@@ -53,6 +54,7 @@ const Startseite = () => {
         <Inhalte />
         <Kurse />
         <Firmen />
+        <Bewertungen kurssprache={kurssprache} />
         <Fragen />
         <Kontakt kurssprache={kurssprache} ref={ziel} />
       </main>

@@ -332,7 +332,7 @@ export const Firmen = () => {
   );
 };
 
-// ═════════ Häufige Fragen und Bewertung ═════════
+// ═════════ Häufige Fragen (ocena Google przeniesiona do sekcji Bewertungen) ═════════
 export const Fragen = () => {
   const { tr } = useTr();
   const erste = FAQ.slice(0, 5), weitere = FAQ.slice(5);
@@ -360,16 +360,6 @@ export const Fragen = () => {
       </div>
       <div className="fragen-kopf">
         <h2>{tr(FRAGEN.titel)}</h2>
-        <p className="google">
-          <span className="sterne" role="img" aria-label={tr(FRAGEN.sterne)}>
-            <svg viewBox="0 0 120 24" aria-hidden="true">
-              <path id="stern" d="M12 2.5l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6L2.5 9.5l6.6-.8z" />
-              <use href="#stern" x="24" /><use href="#stern" x="48" /><use href="#stern" x="72" /><use href="#stern" x="96" />
-            </svg>
-          </span>
-          <strong>5,0</strong> {tr(FRAGEN.beiGoogle)}
-        </p>
-        <p><a className="textlink" href="https://share.google/jEXeXAffDcGwnq8Qj" target="_blank" rel="noopener noreferrer">{tr(FRAGEN.bewertungen)}</a></p>
       </div>
     </section>
   );
