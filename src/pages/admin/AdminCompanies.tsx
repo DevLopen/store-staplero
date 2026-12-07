@@ -414,7 +414,7 @@ function CompanySheet({ id, onClose, onSaved }: { id: string; onClose: () => voi
                         <span className="afz-sst"><SeatMark s={s.status} /></span>
                         <span className="adm-sh-li-t">{s.status === "free"
                             ? <><b className="ao-mute afz-nb">Noch nicht eingelöst</b>{s.released > 0 && <small>Platz {s.released === 1 ? "einmal" : `${s.released}×`} freigegeben</small>}</>
-                            : <><b>{`${s.firstName} ${s.lastName}`}</b><small>Eingelöst am {d(s.startedAt)}{!s.pinSet ? " · PIN zurückgesetzt" : ""}{s.locked ? " · PIN gesperrt (zu viele Fehlversuche)" : ""}</small></>}</span>
+                            : <><b>{`${s.firstName} ${s.lastName}`}</b><small><span className="afz-nw">Eingelöst am {d(s.startedAt)}</span>{!s.pinSet && <> · <span className="afz-nw">PIN zurückgesetzt</span></>}{s.locked ? " · PIN gesperrt (zu viele Fehlversuche)" : ""}</small></>}</span>
                         <span className="afz-sa">
                             {s.status === "free" && <>
                                 <button type="button" className="adm-btn q s ico" onClick={() => { navigator.clipboard?.writeText(s.code); toast({ title: `${s.code} kopiert` }); }} aria-label={`Code ${s.code} kopieren`} title="Kopieren"><Copy /></button>

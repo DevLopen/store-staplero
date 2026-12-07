@@ -3,7 +3,11 @@ import * as React from "react";
 import type { ToastActionElement, ToastProps } from "@/components/ui/toast";
 
 const TOAST_LIMIT = 1;
-const TOAST_REMOVE_DELAY = 1000000;
+// Po zamknięciu toast znika z pamięci po animacji (wcześniej 1000000 ms, czyli ok. 16 minut).
+const TOAST_REMOVE_DELAY = 1000;
+// Domyślny czas wyświetlania. Błędy stoją dłużej, toasty z akcją lub duration: Infinity zostają do zamknięcia.
+export const TOAST_DURATION = 4000;
+const TOAST_ERROR_DURATION = 6000;
 
 type ToasterToast = ToastProps & {
   id: string;
@@ -149,12 +153,20 @@ function toast({ ...props }: Toast) {
     toast: {
       ...props,
       id,
+      duration: props.duration ?? (props.variant === "destructive" ? TOAST_ERROR_DURATION : TOAST_DURATION),
       open: true,
       onOpenChange: (open) => {
         if (!open) dismiss();
       },
     },
   });
+
+  // Radix wstrzymuje własny licznik, gdy okno traci fokus albo kursor stoi nad toastem,
+  // więc bez tego zapasowego licznika toast potrafił wisieć bez końca.
+  const duration = props.duration ?? (props.variant === "destructive" ? TOAST_ERROR_DURATION : TOAST_DURATION);
+  if (!props.action && Number.isFinite(duration)) {
+    setTimeout(dismiss, duration);
+  }
 
   return {
     id: id,

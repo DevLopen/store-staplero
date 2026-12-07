@@ -29,6 +29,15 @@
 .adm-sh-list.afz-seats-list > li { display: grid; grid-template-columns: 104px 128px minmax(0, 1fr) auto; gap: var(--s3); min-height: 56px; }
 .afz-code { font-family: "JetBrains Mono", "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 600; font-size: 14.5px; letter-spacing: .04em; color: var(--ink); white-space: nowrap; }
 .afz-seats-list li.used .afz-code { color: var(--mute); }
+/* podpis kodu (data, PIN zurückgesetzt, gesperrt) zawsze w całości: zawija się zamiast wielokropka */
+.afz-seats-list .adm-sh-li-t b, .afz-seats-list .adm-sh-li-t small { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; text-wrap: pretty; }
+.afz-seats-list .afz-nw { white-space: nowrap; }
+/* zajęty kod z przyciskami: przy węższej liście przyciski schodzą pod podpis, żeby tekst miał całą szerokość */
+.afz-seats-list { container-type: inline-size; }
+@container (min-width: 600px) and (max-width: 900px) {
+  .adm-sh-list.afz-seats-list > li.used:has(.afz-sa .adm-btn) { grid-template-columns: 104px 128px minmax(0, 1fr); row-gap: 8px; padding-top: 10px; padding-bottom: 12px; }
+  .afz-seats-list > li.used:has(.afz-sa .adm-btn) .afz-sa { grid-column: 3; justify-content: flex-start; }
+}
 .afz-nb { font-weight: 500 !important; }
 .afz-sa { display: flex; gap: 6px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
 .afz-lock { font-size: 12.5px; color: var(--mute); }
