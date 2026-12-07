@@ -1,0 +1,856 @@
+{
+ "kurs": "staplerschein-theorie",
+ "beschreibung": "Etap 1 poprawy kursu (7.12.2026): 16 kart, przepisane pola w 4 językach i 3 obrazy z warstwą miarową. 'vorher' = tekst DE z repo (scripts/importDemoCourse.ts), 'neu' = nowa treść. Źródło: research/kurs-verbesserung/tresc-etap1.json.",
+ "karten": {
+  "s23_01": {
+   "lesson": "ls_2_3",
+   "karte": 1,
+   "type": "question",
+   "felder": {
+    "title": {
+     "vorher": "Du baust eine Klammer an. Was passiert mit der Tragfähigkeit?",
+     "neu": {
+      "de": "Statt der Gabel ist eine Klammer montiert. Wie viel darf der Stapler jetzt heben?",
+      "en": "A clamp is fitted instead of the forks. How much may the forklift lift now?",
+      "pl": "Zamiast wideł zamontowany jest chwytak. Ile wózek może teraz podnieść?",
+      "uk": "Замість вил встановлено захват. Скільки тепер може підняти навантажувач?"
+     }
+    },
+    "text": {
+     "vorher": "Bevor wir starten: Was meinst du?",
+     "neu": {
+      "de": "Eine Klammer ist ein Anbaugerät mit zwei Armen. Sie greift die Last von beiden Seiten, zum Beispiel einen Ballen Altpapier ohne Palette. Was meinst du?",
+      "en": "A clamp is an attachment with two arms. It grips the load from both sides, for example a bale of waste paper without a pallet. What do you think?",
+      "pl": "Chwytak to osprzęt z dwoma ramionami. Ściska ładunek z obu stron, na przykład belę makulatury bez palety. Jak myślisz?",
+      "uk": "Захват є навісним обладнанням із двома лапами. Він стискає вантаж з обох боків, наприклад тюк макулатури без піддона. Як ти думаєш?"
+     }
+    },
+    "options.0": {
+     "vorher": "Sie sinkt durch Gewicht und Lage des Geräts",
+     "neu": {
+      "de": "Weniger: Die Klammer wiegt selbst etwas und hält die Last weiter vorn",
+      "en": "Less: the clamp has its own weight and holds the load further forward",
+      "pl": "Mniej: chwytak sam waży i trzyma ładunek dalej z przodu",
+      "uk": "Менше: захват сам має вагу і тримає вантаж далі спереду"
+     }
+    },
+    "options.1": {
+     "vorher": "Sie bleibt gleich",
+     "neu": {
+      "de": "Gleich viel wie mit der Gabel",
+      "en": "The same as with the forks",
+      "pl": "Tyle samo co z widłami",
+      "uk": "Стільки ж, як із вилами"
+     }
+    },
+    "options.2": {
+     "vorher": "Sie steigt, die Klammer hält ja fest",
+     "neu": {
+      "de": "Mehr, weil die Klammer die Last festhält",
+      "en": "More, because the clamp holds the load tight",
+      "pl": "Więcej, bo chwytak mocno trzyma ładunek",
+      "uk": "Більше, бо захват міцно тримає вантаж"
+     }
+    },
+    "options.3": {
+     "vorher": "Sie sinkt nur beim Fahren, nicht beim Heben",
+     "neu": {
+      "de": "Weniger nur beim Fahren, beim Heben gleich viel",
+      "en": "Less only when driving, the same when lifting",
+      "pl": "Mniej tylko w czasie jazdy, przy podnoszeniu tyle samo",
+      "uk": "Менше лише під час руху, під час підйому стільки ж"
+     }
+    },
+    "body": {
+     "vorher": "Das Anbaugerät wiegt selbst etwas und schiebt die Last weiter nach vorn. Beides frisst Tragfähigkeit.",
+     "neu": {
+      "de": "Tragfähigkeit heißt: so viel darf der Stapler höchstens heben. Die Klammer nimmt davon zweimal etwas weg. Ihr eigenes Gewicht zählt mit, und die Last sitzt weiter vorn als auf der Gabel. Wie viel du mit der Klammer heben darfst, zeigt das eigene Lastschwerpunktdiagramm für den Stapler mit Anbaugerät.",
+      "en": "Capacity means the most the forklift may lift. The clamp reduces it twice. Its own weight counts, and the load sits further forward than on the forks. How much you may lift with the clamp is shown on the separate load centre diagram for the forklift with this attachment.",
+      "pl": "Udźwig to największy ciężar, jaki wózek może podnieść. Chwytak zmniejsza go dwa razy. Liczy się jego własna masa, a ładunek jest dalej z przodu niż na widłach. Ile możesz podnieść z chwytakiem, pokazuje osobny wykres udźwigu dla wózka z osprzętem.",
+      "uk": "Вантажопідйомність означає найбільшу вагу, яку навантажувач може підняти. Захват зменшує її двічі. Його власна вага теж рахується, а вантаж розташований далі спереду, ніж на вилах. Скільки можна підняти із захватом, показує окрема діаграма вантажопідйомності для навантажувача з навісним обладнанням."
+     }
+    }
+   },
+   "visual": {
+    "typ": "klammer"
+   }
+  },
+  "s74_01": {
+   "lesson": "ls_7_4",
+   "karte": 1,
+   "type": "learn",
+   "felder": {
+    "lead": {
+     "vorher": "Ein Stapel ohne Regal hält nur, wenn er gerade, nicht zu schlank und richtig belastet ist.",
+     "neu": {
+      "de": "Im Blocklager stehen Paletten und Gitterboxen ohne Regal übereinander. So ein Stapel bleibt nur stehen, wenn er gerade ist, nicht zu hoch und unten schwerer als oben.",
+      "en": "In a block store, pallets and mesh boxes stand on top of each other without a rack. Such a stack only stays up if it is straight, not too high and heavier at the bottom than at the top.",
+      "pl": "W składowaniu blokowym palety i palety siatkowe stoją jedna na drugiej bez regału. Taki stos stoi tylko wtedy, gdy jest prosty, nie za wysoki i cięższy na dole niż u góry.",
+      "uk": "У блоковому складі піддони й сітчасті бокси стоять один на одному без стелажа. Такий штабель стоїть лише тоді, коли він рівний, не надто високий і знизу важчий, ніж угорі."
+     }
+    },
+    "points.0.k": {
+     "vorher": "Lotrecht errichten.",
+     "neu": {
+      "de": "Lotrecht errichten (genau senkrecht):",
+      "en": "Build plumb (exactly vertical):",
+      "pl": "Buduj pionowo (dokładnie w pionie):",
+      "uk": "Будуй вертикально (точно прямовисно):"
+     }
+    },
+    "points.0.v": {
+     "vorher": "Neigt sich ein Stapel um mehr als 2 %, muss er gefahrlos abgebaut werden, sofort.",
+     "neu": {
+      "de": "Ein Lot ist eine Schnur mit einem Gewicht. Sie hängt immer genau senkrecht. So gerade muss der Stapel stehen. Neigt er sich um mehr als 2 %, also mehr als 2 cm auf 1 m Höhe, wird er sofort und gefahrlos abgebaut.",
+      "en": "A plumb line is a string with a weight. It always hangs exactly vertical. The stack must stand that straight. If it leans by more than 2 %, that is more than 2 cm per 1 m of height, it is dismantled safely, at once.",
+      "pl": "Pion murarski to sznurek z ciężarkiem. Zawsze wisi dokładnie pionowo. Tak prosto ma stać stos. Gdy przechyla się o więcej niż 2 %, czyli ponad 2 cm na 1 m wysokości, trzeba go natychmiast bezpiecznie rozebrać.",
+      "uk": "Висок є шнурком із тягарцем. Він завжди висить точно прямовисно. Так рівно має стояти штабель. Якщо він нахилився понад 2 %, тобто понад 2 см на 1 м висоти, його треба одразу безпечно розібрати."
+     }
+    },
+    "points.1.v": {
+     "vorher": "Die Höhe darf höchstens das Sechsfache der schmalsten Seite der Grundfläche betragen.",
+     "neu": {
+      "de": "Der Stapel darf höchstens sechsmal so hoch sein, wie seine schmalste Seite breit ist. Beispiel: Die schmalste Seite misst 0,8 m, dann sind höchstens 4,8 m erlaubt.",
+      "en": "The stack may be at most six times as high as its narrowest side is wide. Example: the narrowest side is 0.8 m, so at most 4.8 m is allowed.",
+      "pl": "Stos może być najwyżej sześć razy wyższy, niż wynosi jego najkrótszy bok. Przykład: najkrótszy bok ma 0,8 m, więc wolno najwyżej 4,8 m.",
+      "uk": "Штабель може бути щонайбільше вшестеро вищим за свою найвужчу сторону. Приклад: найвужча сторона має 0,8 м, отже дозволено щонайбільше 4,8 м."
+     }
+    },
+    "points.2.v": {
+     "vorher": "Bei unterschiedlichen Lasten nimmt das Gewicht nach oben ab.",
+     "neu": {
+      "de": "Die schwerste Last steht unten. Nach oben wird es leichter.",
+      "en": "The heaviest load stands at the bottom. It gets lighter towards the top.",
+      "pl": "Najcięższy ładunek stoi na dole. Im wyżej, tym lżej.",
+      "uk": "Найважчий вантаж стоїть унизу. Що вище, то легше."
+     }
+    },
+    "points.4.v": {
+     "vorher": "zulässige Stapelhöhen, Nutzlasten und Bodenbelastung nie überschreiten. Verkehrswege bleiben frei.",
+     "neu": {
+      "de": "Dein Betrieb legt fest, wie hoch gestapelt wird und wie viel der Boden trägt. Diese Werte überschreitest du nie. Verkehrswege bleiben frei.",
+      "en": "Your company sets how high you may stack and how much the floor can carry. Never exceed these values. Traffic routes stay clear.",
+      "pl": "Zakład ustala, jak wysoko wolno układać i ile wytrzyma podłoga. Tych wartości nigdy nie przekraczasz. Drogi transportowe zostają wolne.",
+      "uk": "Підприємство визначає, як високо можна штабелювати і скільки витримує підлога. Ці значення ніколи не перевищуй. Шляхи руху лишаються вільними."
+     }
+    }
+   },
+   "visual": {
+    "typ": "stapel61"
+   }
+  },
+  "s74_02": {
+   "lesson": "ls_7_4",
+   "karte": 2,
+   "type": "gap",
+   "felder": {
+    "lead": {
+     "vorher": null,
+     "neu": {
+      "de": "6 : 1 heißt: Der Stapel darf höchstens sechsmal so hoch sein, wie seine schmalste Seite breit ist. Rechne es für diesen Stapel aus.",
+      "en": "6 : 1 means: the stack may be at most six times as high as its narrowest side is wide. Work it out for this stack.",
+      "pl": "6 : 1 znaczy: stos może być najwyżej sześć razy wyższy, niż wynosi jego najkrótszy bok. Policz to dla tego stosu.",
+      "uk": "6 : 1 означає: штабель може бути щонайбільше вшестеро вищим за свою найвужчу сторону. Порахуй це для цього штабеля."
+     }
+    },
+    "sentence": {
+     "vorher": "Gitterboxen mit 0,8 m × 1,2 m Grundfläche: Die schmalste Seite ist {1} m. Bei einer Schlankheit von 6 : 1 darf der Stapel höchstens {2} m hoch sein. Neigt er sich um mehr als {3} %, wird er abgebaut.",
+     "neu": {
+      "de": "Du stapelst Gitterboxen mit 0,8 m × 1,2 m Grundfläche. Die schmalste Seite misst {1} m. Der Stapel darf also höchstens {2} m hoch sein. Steht er schief und neigt sich um mehr als {3} %, wird er abgebaut.",
+      "en": "You stack mesh boxes with a 0.8 m × 1.2 m base. The narrowest side is {1} m. So the stack may be at most {2} m high. If it stands crooked and leans by more than {3} %, it is dismantled.",
+      "pl": "Układasz palety siatkowe o podstawie 0,8 m × 1,2 m. Najkrótszy bok ma {1} m. Stos może więc mieć najwyżej {2} m. Gdy stoi krzywo i przechyla się o więcej niż {3} %, rozbiera się go.",
+      "uk": "Ти штабелюєш сітчасті бокси з основою 0,8 м × 1,2 м. Найвужча сторона має {1} м. Отже, штабель може бути щонайбільше {2} м заввишки. Якщо він стоїть криво й нахилився понад {3} %, його розбирають."
+     }
+    },
+    "success.body": {
+     "vorher": "6 × 0,8 m = 4,8 m. Gibt dein Betrieb eine niedrigere Stapelhöhe vor, gilt die niedrigere.",
+     "neu": {
+      "de": "6 × 0,8 m = 4,8 m. 2 % Neigung heißt: 2 cm auf 1 m Höhe. Gibt dein Betrieb eine niedrigere Stapelhöhe vor, gilt die niedrigere.",
+      "en": "6 × 0.8 m = 4.8 m. A lean of 2 % means 2 cm per 1 m of height. If your company sets a lower stack height, the lower one applies.",
+      "pl": "6 × 0,8 m = 4,8 m. Przechył 2 % to 2 cm na 1 m wysokości. Jeśli zakład ustala niższą wysokość, obowiązuje niższa.",
+      "uk": "6 × 0,8 м = 4,8 м. Нахил 2 % означає 2 см на 1 м висоти. Якщо на підприємстві встановлено нижчу висоту, діє нижча."
+     }
+    }
+   }
+  },
+  "s3lz_03": {
+   "lesson": "ls_3_lz",
+   "karte": 3,
+   "type": "sort",
+   "felder": {
+    "lead": {
+     "vorher": "Zu welchem Antrieb gehört das?",
+     "neu": {
+      "de": "Ein Verbrenner hat einen Motor, der Diesel oder Gas verbrennt. Ein Elektrostapler fährt mit Strom aus der Batterie. Zu welchem Antrieb gehört das?",
+      "en": "A combustion truck has an engine that burns diesel or gas. An electric forklift runs on power from the battery. Which drive does this belong to?",
+      "pl": "Wózek spalinowy ma silnik, który spala olej napędowy albo gaz. Wózek elektryczny jeździ na prądzie z baterii. Do którego napędu to pasuje?",
+      "uk": "Навантажувач із двигуном внутрішнього згоряння спалює дизель або газ. Електричний їздить на струмі з батареї. До якого приводу це належить?"
+     }
+    },
+    "items.1.t": {
+     "vorher": "Treibgasflasche wechseln",
+     "neu": {
+      "de": "Gasflasche am Stapler wechseln (Treibgas)",
+      "en": "Changing the gas cylinder on the forklift (LPG)",
+      "pl": "Wymiana butli z gazem na wózku (LPG)",
+      "uk": "Заміна газового балона на навантажувачі (LPG)"
+     }
+    },
+    "items.1.why": {
+     "vorher": "Treibgas (Flüssiggas) treibt einen Verbrennungsmotor an.",
+     "neu": {
+      "de": "Treibgas ist Flüssiggas aus der Flasche. Es treibt einen Verbrennungsmotor an.",
+      "en": "LPG is liquefied gas from the cylinder. It drives a combustion engine.",
+      "pl": "Gaz napędowy to gaz płynny z butli. Napędza silnik spalinowy.",
+      "uk": "Паливний газ є зрідженим газом із балона. Він приводить у рух двигун внутрішнього згоряння."
+     }
+    },
+    "items.2.t": {
+     "vorher": "Rußpartikel im Abgas",
+     "neu": {
+      "de": "Ruß im Abgas (feine schwarze Partikel)",
+      "en": "Soot in the exhaust (fine black particles)",
+      "pl": "Sadza w spalinach (drobne czarne cząstki)",
+      "uk": "Сажа у вихлопі (дрібні чорні частинки)"
+     }
+    },
+    "items.2.why": {
+     "vorher": "Ruß entsteht vor allem beim Dieselmotor.",
+     "neu": {
+      "de": "Ruß entsteht beim Verbrennen, vor allem im Dieselmotor. Ein Elektrostapler hat kein Abgas.",
+      "en": "Soot forms during combustion, mainly in diesel engines. An electric forklift has no exhaust.",
+      "pl": "Sadza powstaje przy spalaniu, głównie w silniku Diesla. Wózek elektryczny nie ma spalin.",
+      "uk": "Сажа утворюється під час згоряння, передусім у дизельному двигуні. Електричний навантажувач не має вихлопу."
+     }
+    },
+    "items.3.t": {
+     "vorher": "Wasserstoff entsteht beim Laden",
+     "neu": {
+      "de": "Beim Laden entsteht Wasserstoff (ein brennbares Gas)",
+      "en": "Hydrogen (a flammable gas) forms during charging",
+      "pl": "Przy ładowaniu powstaje wodór (palny gaz)",
+      "uk": "Під час заряджання утворюється водень (горючий газ)"
+     }
+    },
+    "items.3.why": {
+     "vorher": "Blei-Säure-Batterien gasen beim Laden.",
+     "neu": {
+      "de": "Blei-Säure-Batterien geben beim Laden Gas ab. Das nennt man „gasen“.",
+      "en": "Lead-acid batteries give off gas while charging. This is called gassing.",
+      "pl": "Baterie kwasowo-ołowiowe wydzielają gaz podczas ładowania. Mówi się, że bateria „gazuje”.",
+      "uk": "Свинцево-кислотні батареї під час заряджання виділяють газ. Кажуть, що батарея «газує»."
+     }
+    },
+    "items.4.t": {
+     "vorher": "Nicht unter Erdgleiche abstellen",
+     "neu": {
+      "de": "Nicht unter Erdgleiche abstellen (tiefer als der Boden draußen, zum Beispiel im Keller oder in einer Grube)",
+      "en": "Do not park below ground level (lower than the ground outside, for example in a basement or a pit)",
+      "pl": "Nie odstawiać poniżej poziomu terenu (niżej niż grunt na zewnątrz, na przykład w piwnicy albo w kanale)",
+      "uk": "Не залишати нижче рівня землі (нижче, ніж ґрунт надворі, наприклад у підвалі чи ямі)"
+     }
+    },
+    "items.4.why": {
+     "vorher": "Das gilt für Stapler mit Flüssiggasantrieb: Das Gas ist schwerer als Luft.",
+     "neu": {
+      "de": "Das gilt für Stapler mit Flüssiggas. Das Gas ist schwerer als Luft. Es sinkt nach unten und sammelt sich dort.",
+      "en": "This applies to LPG forklifts. The gas is heavier than air. It sinks and collects at the lowest point.",
+      "pl": "To dotyczy wózków na gaz płynny. Gaz jest cięższy od powietrza. Opada i zbiera się w najniższym miejscu.",
+      "uk": "Це стосується навантажувачів на зрідженому газі. Газ важчий за повітря. Він опускається і збирається в найнижчому місці."
+     }
+    }
+   }
+  },
+  "s4lz_03": {
+   "lesson": "ls_4_lz",
+   "karte": 3,
+   "type": "sort",
+   "felder": {
+    "lead": {
+     "vorher": "Entscheide aus dem Bauch heraus.",
+     "neu": {
+      "de": "Entscheide nach Gefühl. Nach jeder Antwort siehst du die Erklärung.",
+      "en": "Go with your gut. After each answer you see the explanation.",
+      "pl": "Zdecyduj na wyczucie. Po każdej odpowiedzi zobaczysz wyjaśnienie.",
+      "uk": "Вирішуй інтуїтивно. Після кожної відповіді побачиш пояснення."
+     }
+    },
+    "items.0.why": {
+     "vorher": "Die Fliehkraft drückt den Stapler nach außen.",
+     "neu": {
+      "de": "In der Kurve drückt die Fliehkraft den Stapler nach außen. Je schneller du fährst, desto stärker.",
+      "en": "In a bend, centrifugal force pushes the forklift outwards. The faster you drive, the stronger it is.",
+      "pl": "Na zakręcie siła odśrodkowa wypycha wózek na zewnątrz. Im szybciej jedziesz, tym mocniej.",
+      "uk": "На повороті відцентрова сила штовхає навантажувач назовні. Що швидше їдеш, то сильніше."
+     }
+    },
+    "items.1.why": {
+     "vorher": "Der Schwerpunkt liegt hoch, schon kleine Stöße oder Bremsen reichen.",
+     "neu": {
+      "de": "Ist die Last oben, liegt der Schwerpunkt hoch. Dann reicht schon ein kleiner Stoß oder Bremsen.",
+      "en": "With the load up, the centre of gravity is high. Then a small bump or braking is enough.",
+      "pl": "Gdy ładunek jest w górze, środek ciężkości leży wysoko. Wtedy wystarczy mały wstrząs albo hamowanie.",
+      "uk": "Коли вантаж угорі, центр ваги високо. Тоді досить малого поштовху чи гальмування."
+     }
+    },
+    "items.2.t": {
+     "vorher": "Last bergseitig auf der Rampe",
+     "neu": {
+      "de": "Auf der Rampe zeigt die Last nach oben, zum Berg (bergseitig)",
+      "en": "On the ramp the load points uphill",
+      "pl": "Na rampie ładunek jest skierowany w górę, w stronę wzniesienia",
+      "uk": "На рампі вантаж спрямований угору, у бік підйому"
+     }
+    },
+    "items.2.why": {
+     "vorher": "Richtig so. Talseitig wäre gefährlich.",
+     "neu": {
+      "de": "Richtig so. Zeigt die Last nach unten zum Tal (talseitig), wird es gefährlich.",
+      "en": "That is correct. If the load points downhill, it becomes dangerous.",
+      "pl": "Tak jest dobrze. Gdy ładunek jest skierowany w dół, robi się niebezpiecznie.",
+      "uk": "Так правильно. Якщо вантаж спрямований униз, стає небезпечно."
+     }
+    },
+    "items.3.why": {
+     "vorher": "Wenden auf geneigter Fahrbahn lässt den Stapler seitlich kippen.",
+     "neu": {
+      "de": "Auf einer schrägen Fahrbahn wendest du nie. Beim Wenden kann der Stapler zur Seite kippen.",
+      "en": "Never turn round on a slope. While turning, the forklift can tip sideways.",
+      "pl": "Na pochyłej drodze nigdy nie zawracasz. Przy zawracaniu wózek może przewrócić się na bok.",
+      "uk": "На похилій дорозі ніколи не розвертайся. Під час розвороту навантажувач може перекинутися на бік."
+     }
+    }
+   }
+  },
+  "s12_0k": {
+   "lesson": "ls_1_2",
+   "karte": 20,
+   "type": "choice",
+   "felder": {
+    "items.0.q": {
+     "vorher": "Wer erstellt die Betriebsanweisung?",
+     "neu": {
+      "de": "Wer schreibt die Betriebsanweisung, also die Regeln deines Betriebs für den Stapler?",
+      "en": "Who writes the operating instructions (Betriebsanweisung), the rules of your company for the forklift?",
+      "pl": "Kto pisze instrukcję stanowiskową (Betriebsanweisung), czyli zasady twojego zakładu dla wózka?",
+      "uk": "Хто складає робочу інструкцію (Betriebsanweisung), тобто правила твого підприємства для навантажувача?"
+     }
+    },
+    "items.0.options.0": {
+     "vorher": "Der Unternehmer",
+     "neu": {
+      "de": "Der Unternehmer (dein Arbeitgeber)",
+      "en": "The employer",
+      "pl": "Pracodawca",
+      "uk": "Роботодавець"
+     }
+    },
+    "items.0.why": {
+     "vorher": "Der Unternehmer schreibt sie für seinen Betrieb (§5 Abs. 1).",
+     "neu": {
+      "de": "Der Unternehmer schreibt die Betriebsanweisung für seinen Betrieb (§5 Abs. 1). Du als Fahrer hältst dich daran. Vom Hersteller kommt ein anderes Papier: die Betriebsanleitung für das Gerät.",
+      "en": "The employer writes the operating instructions for the company (§5 para. 1). You as the driver follow them. The manufacturer supplies a different document: the operating manual (Betriebsanleitung) for the truck.",
+      "pl": "Pracodawca pisze instrukcję stanowiskową dla swojego zakładu (§5 ust. 1). Ty jako operator się do niej stosujesz. Od producenta pochodzi inny dokument: instrukcja obsługi (Betriebsanleitung) wózka.",
+      "uk": "Роботодавець складає робочу інструкцію для свого підприємства (§5 абз. 1). Ти як водій її дотримуєшся. Від виробника надходить інший документ: інструкція з експлуатації (Betriebsanleitung) навантажувача."
+     }
+    },
+    "items.1.q": {
+     "vorher": "Wie oft muss ein Sachkundiger den Stapler prüfen?",
+     "neu": {
+      "de": "Wie oft muss eine fachkundige Person (Sachkundiger) den Stapler prüfen?",
+      "en": "How often must a competent person (Sachkundiger) inspect the forklift?",
+      "pl": "Jak często osoba uprawniona (Sachkundiger) musi sprawdzać wózek?",
+      "uk": "Як часто компетентна особа (Sachkundiger) має перевіряти навантажувач?"
+     }
+    },
+    "items.2.options.0": {
+     "vorher": "Rückwärts, die Last bergseitig",
+     "neu": {
+      "de": "Rückwärts, die Last zeigt nach oben zum Berg (bergseitig)",
+      "en": "In reverse, the load points uphill",
+      "pl": "Tyłem, ładunek skierowany w górę, w stronę wzniesienia",
+      "uk": "Заднім ходом, вантаж спрямований угору, у бік підйому"
+     }
+    },
+    "items.2.options.1": {
+     "vorher": "Vorwärts, die Last talseitig",
+     "neu": {
+      "de": "Vorwärts, die Last zeigt nach unten zum Tal (talseitig)",
+      "en": "Forwards, the load points downhill",
+      "pl": "Przodem, ładunek skierowany w dół",
+      "uk": "Передом, вантаж спрямований униз"
+     }
+    },
+    "items.2.why": {
+     "vorher": "Die Last wird auf Steigungen und Gefällen immer bergseitig geführt (§12 Abs. 7).",
+     "neu": {
+      "de": "Auf Steigungen und Gefällen zeigt die Last immer zum Berg (§12 Abs. 7). Bergab fährst du darum rückwärts.",
+      "en": "On gradients the load always points uphill (§12 para. 7). That is why you drive downhill in reverse.",
+      "pl": "Na wzniesieniach i spadkach ładunek zawsze jest skierowany w stronę wzniesienia (§12 ust. 7). Dlatego w dół jedziesz tyłem.",
+      "uk": "На підйомах і спусках вантаж завжди спрямований у бік підйому (§12 абз. 7). Тому вниз ти їдеш заднім ходом."
+     }
+    }
+   }
+  },
+  "su2_01": {
+   "lesson": "ls_u_2",
+   "karte": 1,
+   "type": "learn",
+   "felder": {
+    "lead": {
+     "vorher": "Ein echter Fall, den die Berufsgenossenschaft ausgewertet hat.",
+     "neu": {
+      "de": "Dieser Unfall ist wirklich passiert. Die Berufsgenossenschaft BG ETEM hat ihn untersucht.",
+      "en": "This accident really happened. The accident insurer BG ETEM investigated it.",
+      "pl": "Ten wypadek zdarzył się naprawdę. Zbadało go towarzystwo ubezpieczeń wypadkowych BG ETEM.",
+      "uk": "Цей нещасний випадок стався насправді. Його розслідувала страхова спілка BG ETEM."
+     }
+    },
+    "points.0.v": {
+     "vorher": "Ein Mitarbeiter bringt Behälter mit Spänen von den Werkzeugmaschinen zu einer zentralen Sammelstelle.",
+     "neu": {
+      "de": "Ein Mitarbeiter fährt mit dem Stapler Behälter voller Späne (Metallreste von den Maschinen) zur Sammelstelle des Betriebs.",
+      "en": "An employee uses the forklift to take containers full of chips (metal scraps from the machines) to the company’s collection point.",
+      "pl": "Pracownik wozi wózkiem pojemniki pełne wiórów (resztek metalu z maszyn) do zakładowego punktu zbiórki.",
+      "uk": "Працівник возить навантажувачем контейнери зі стружкою (рештками металу від верстатів) до пункту збору підприємства."
+     }
+    },
+    "points.1.v": {
+     "vorher": "Er fährt über eine geneigte Hoffläche und biegt in eine Kurve ab. Der Stapler kippt um.",
+     "neu": {
+      "de": "Der Hof ist an dieser Stelle schräg. Der Mitarbeiter fährt über die Schräge und biegt dabei in eine Kurve ab. Der Stapler kippt um.",
+      "en": "The yard slopes at this point. The employee drives across the slope and turns into a bend. The forklift tips over.",
+      "pl": "Plac jest w tym miejscu pochyły. Pracownik jedzie po pochyłości i przy tym skręca. Wózek się przewraca.",
+      "uk": "Подвір’я в цьому місці похиле. Працівник їде по схилу і при цьому повертає. Навантажувач перекидається."
+     }
+    },
+    "points.2.v": {
+     "vorher": "Sein rechtes Bein und sein rechter Arm werden eingeklemmt. Er wird schwer verletzt.",
+     "neu": {
+      "de": "Der Stapler klemmt sein rechtes Bein und seinen rechten Arm ein. Er wird schwer verletzt.",
+      "en": "The forklift traps his right leg and right arm. He is seriously injured.",
+      "pl": "Wózek przygniata mu prawą nogę i prawą rękę. Pracownik jest ciężko ranny.",
+      "uk": "Навантажувач затискає йому праву ногу і праву руку. Він зазнає тяжких травм."
+     }
+    }
+   }
+  },
+  "s11_03": {
+   "lesson": "ls_1_1",
+   "karte": 3,
+   "type": "learn",
+   "felder": {
+    "lead": {
+     "vorher": "Beim Auto lenkst du mit den Vorderrädern und das Heck folgt brav der Kurve. Beim Gabelstapler ist es umgekehrt.",
+     "neu": {
+      "de": "Beim Auto lenken die Vorderräder, und das Heck (der hintere Teil) läuft hinterher. Beim Gabelstapler lenken die Hinterräder.",
+      "en": "In a car the front wheels steer and the rear end follows. On a forklift the rear wheels steer.",
+      "pl": "W samochodzie skręcają koła przednie, a tył jedzie za nimi. W wózku widłowym skręcają koła tylne.",
+      "uk": "В автомобілі повертають передні колеса, а задня частина йде за ними. У навантажувача повертають задні колеса."
+     }
+    },
+    "points.0.v": {
+     "vorher": "Die gelenkten Räder sitzen hinten unter dem Gegengewicht.",
+     "neu": {
+      "de": "Die gelenkten Räder sitzen hinten, unter dem Gegengewicht. Das ist der schwere Block am Heck.",
+      "en": "The steered wheels sit at the back, under the counterweight. That is the heavy block at the rear.",
+      "pl": "Koła skrętne są z tyłu, pod przeciwwagą. To ciężki blok z tyłu wózka.",
+      "uk": "Кермові колеса розташовані ззаду, під противагою. Це важкий блок у задній частині."
+     }
+    },
+    "points.1.v": {
+     "vorher": "Der Stapler dreht sich um einen Punkt auf Höhe der Vorderachse. Er wendet deshalb auf sehr engem Raum.",
+     "neu": {
+      "de": "Der Drehpunkt ist die Stelle, um die sich der Stapler beim Lenken dreht. Er liegt vorn, auf Höhe der Vorderachse. Vorn bewegt sich der Stapler kaum, hinten weit. Darum wendet er auf sehr engem Raum.",
+      "en": "The pivot point is the spot the forklift turns around when you steer. It is at the front, level with the front axle. The front hardly moves, the rear moves a lot. That is why it turns in a very tight space.",
+      "pl": "Punkt obrotu to miejsce, wokół którego wózek obraca się przy skręcie. Leży z przodu, na wysokości przedniej osi. Przód prawie się nie przesuwa, tył przesuwa się daleko. Dlatego wózek zawraca na bardzo małej przestrzeni.",
+      "uk": "Точка повороту є місцем, навколо якого навантажувач обертається під час кермування. Вона спереду, на рівні передньої осі. Передня частина майже не зміщується, задня зміщується далеко. Тому він розвертається на дуже малому місці."
+     }
+    },
+    "points.2.v": {
+     "vorher": "Beim Abbiegen beschreibt das Heck einen großen Bogen nach außen und kann Personen, Regale oder Fahrzeuge neben dir treffen.",
+     "neu": {
+      "de": "Lenkst du nach links, schwenkt das Heck nach rechts außen. Beispiel: Du biegst aus einem Regalgang ab. Deine Gabel ist schon um die Ecke, dein Heck schwenkt noch zum Regal oder zu einem Kollegen, der neben dir steht.",
+      "en": "If you steer left, the rear swings out to the right. Example: you turn out of a rack aisle. Your forks are already round the corner, your rear still swings towards the rack or a colleague standing next to you.",
+      "pl": "Gdy skręcasz w lewo, tył zarzuca w prawo na zewnątrz. Przykład: wyjeżdżasz z alejki regałowej. Widły są już za rogiem, a tył jeszcze zarzuca w stronę regału albo kolegi, który stoi obok.",
+      "uk": "Якщо повертаєш ліворуч, задню частину виносить праворуч назовні. Приклад: ти виїжджаєш зі стелажного проходу. Вила вже за рогом, а задню частину ще виносить до стелажа чи до колеги, який стоїть поруч."
+     }
+    }
+   }
+  },
+  "s11_0i": {
+   "lesson": "ls_1_1",
+   "karte": 18,
+   "type": "sort",
+   "felder": {
+    "lead": {
+     "vorher": "Was brauchst du für dieses Gerät?",
+     "neu": {
+      "de": "Auf manchen Geräten fährst du mit: im Fahrersitz oder auf dem Fahrerstand (einer Plattform zum Stehen). Andere führst du zu Fuß an der Deichsel. Das ist der lange Griff mit den Bedienknöpfen. Was brauchst du für dieses Gerät?",
+      "en": "On some trucks you ride: on the driver’s seat or on the driver’s platform (a place to stand). Others you lead on foot by the tiller. That is the long handle with the controls. What do you need for this truck?",
+      "pl": "Na niektórych wózkach jedziesz: na fotelu albo na stanowisku operatora (platformie do stania). Inne prowadzisz pieszo za dyszel. To długi uchwyt z przyciskami sterowania. Czego potrzebujesz do tego urządzenia?",
+      "uk": "На одних машинах ти їдеш: на сидінні або на платформі водія (місці для стояння). Інші ведеш пішки за дишло. Це довга ручка з кнопками керування. Що тобі потрібно для цієї машини?"
+     }
+    },
+    "items.0.t": {
+     "vorher": "Gegengewichtsstapler mit Fahrersitz",
+     "neu": {
+      "de": "Gegengewichtsstapler mit Fahrersitz (der klassische Gabelstapler)",
+      "en": "Counterbalance forklift with driver’s seat (the classic forklift)",
+      "pl": "Wózek czołowy z przeciwwagą i fotelem (klasyczny wózek widłowy)",
+      "uk": "Навантажувач із противагою та сидінням (класичний вилковий навантажувач)"
+     }
+    },
+    "items.1.t": {
+     "vorher": "Elektro-Deichselhubwagen, der Fahrer geht nebenher",
+     "neu": {
+      "de": "Elektro-Deichselhubwagen (Hubwagen mit Motor), du gehst nebenher",
+      "en": "Electric pallet truck with tiller, you walk alongside",
+      "pl": "Elektryczny wózek paletowy z dyszlem, idziesz obok",
+      "uk": "Електричний палетний візок із дишлом, ти йдеш поруч"
+     }
+    },
+    "items.2.t": {
+     "vorher": "Schubmaststapler mit Fahrerstand",
+     "neu": {
+      "de": "Schubmaststapler mit Fahrerstand (Stapler für hohe Regale, sein Mast lässt sich nach vorn schieben)",
+      "en": "Reach truck with driver’s platform (a truck for high racks, its mast can be pushed forward)",
+      "pl": "Wózek z wysuwanym masztem (reach truck) ze stanowiskiem operatora (do wysokich regałów, maszt wysuwa się do przodu)",
+      "uk": "Річтрак із платформою водія (для високих стелажів, його щогла висувається вперед)"
+     }
+    },
+    "items.3.t": {
+     "vorher": "Mitgänger-Hochhubwagen mit Deichsel",
+     "neu": {
+      "de": "Mitgänger-Hochhubwagen mit Deichsel (du gehst zu Fuß, das Gerät hebt Paletten an einem Mast hoch)",
+      "en": "Pedestrian-controlled high-lift truck with tiller (you walk, the truck lifts pallets up on a mast)",
+      "pl": "Prowadzony wózek podnośnikowy z dyszlem (idziesz pieszo, wózek podnosi palety na maszcie)",
+      "uk": "Штабелер із дишлом (ти йдеш пішки, машина піднімає піддони на щоглі)"
+     }
+    },
+    "items.4.t": {
+     "vorher": "Elektroschlepper mit Fahrersitz",
+     "neu": {
+      "de": "Elektroschlepper mit Fahrersitz (zieht Anhänger)",
+      "en": "Electric tow tractor with driver’s seat (pulls trailers)",
+      "pl": "Ciągnik elektryczny z fotelem (ciągnie przyczepy)",
+      "uk": "Електричний тягач із сидінням (тягне причепи)"
+     }
+    }
+   }
+  },
+  "s11_0c": {
+   "lesson": "ls_1_1",
+   "karte": 12,
+   "type": "sort",
+   "felder": {
+    "lead": {
+     "vorher": "Ordne jede Aussage zu.",
+     "neu": {
+      "de": "Passt die Aussage zum Auto oder zum Stapler? Mit Auto ist hier auch der LKW gemeint.",
+      "en": "Does the statement fit the car or the forklift? Here, car also means lorry.",
+      "pl": "Czy zdanie pasuje do samochodu, czy do wózka? Samochód to tutaj także ciężarówka.",
+      "uk": "Твердження стосується автомобіля чи навантажувача? Автомобіль тут означає і вантажівку."
+     }
+    },
+    "items.2.t": {
+     "vorher": "Die Ladung liegt zwischen den Achsen auf einer Ladefläche.",
+     "neu": {
+      "de": "Die Ladung liegt auf einer Ladefläche zwischen den Vorderrädern und den Hinterrädern.",
+      "en": "The cargo lies on a load bed between the front wheels and the rear wheels.",
+      "pl": "Ładunek leży na skrzyni ładunkowej między kołami przednimi a tylnymi.",
+      "uk": "Вантаж лежить на платформі між передніми й задніми колесами."
+     }
+    },
+    "items.2.why": {
+     "vorher": "Beim LKW liegt die Last zwischen den Achsen. Beim Stapler liegt sie vor der Vorderachse.",
+     "neu": {
+      "de": "So ist es beim LKW: Die Ladung liegt zwischen den Achsen und wird von beiden getragen. Beim Stapler hängt sie vor der Vorderachse.",
+      "en": "That is the lorry: the cargo lies between the axles and both carry it. On a forklift it hangs in front of the front axle.",
+      "pl": "Tak jest w ciężarówce: ładunek leży między osiami i niosą go obie. W wózku wisi przed przednią osią.",
+      "uk": "Так у вантажівці: вантаж лежить між осями, і його несуть обидві. У навантажувача він висить перед передньою віссю."
+     }
+    },
+    "items.3.t": {
+     "vorher": "Die Last liegt frei vor dem Fahrer und kann gehoben und geneigt werden.",
+     "neu": {
+      "de": "Die Last liegt frei vor dem Fahrer auf der Gabel. Sie kann gehoben und geneigt werden.",
+      "en": "The load lies freely in front of the driver on the forks. It can be lifted and tilted.",
+      "pl": "Ładunek leży swobodnie przed operatorem na widłach. Można go podnosić i pochylać.",
+      "uk": "Вантаж вільно лежить перед водієм на вилах. Його можна піднімати й нахиляти."
+     }
+    },
+    "items.5.why": {
+     "vorher": "Last vorne, Gegengewicht hinten: Die Vorderachse ist die Kippkante.",
+     "neu": {
+      "de": "Wie auf dem Spielplatz: Auf der einen Seite der Wippe sitzt die Last, auf der anderen das Gegengewicht. Die Vorderachse ist die Mitte der Wippe. Über sie kippt der Stapler.",
+      "en": "Like in a playground: the load sits on one side of the seesaw, the counterweight on the other. The front axle is the middle of the seesaw. The forklift tips over it.",
+      "pl": "Jak na placu zabaw: po jednej stronie huśtawki siedzi ładunek, po drugiej przeciwwaga. Przednia oś to środek huśtawki. Przez nią wózek się przewraca.",
+      "uk": "Як на дитячому майданчику: з одного боку гойдалки вантаж, з другого противага. Передня вісь є серединою гойдалки. Через неї навантажувач перекидається."
+     }
+    }
+   }
+  },
+  "s21_02": {
+   "lesson": "ls_2_1",
+   "karte": 2,
+   "type": "learn",
+   "felder": {
+    "lead": {
+     "vorher": "Beim Frontstapler liegt die Last frei vor den Vorderrädern. Im Gleichgewicht hält ihn seine eigene Masse, vor allem das Gegengewicht am Heck.",
+     "neu": {
+      "de": "Beim Frontstapler liegt die Last vorn auf der Gabel, vor den Vorderrädern. Damit er nicht nach vorn kippt, sitzt hinten ein schwerer Block: das Gegengewicht.",
+      "en": "On a counterbalance forklift the load lies on the forks, in front of the front wheels. A heavy block at the rear keeps it from tipping forwards: the counterweight.",
+      "pl": "W wózku czołowym ładunek leży z przodu na widłach, przed przednimi kołami. Żeby wózek nie przewrócił się do przodu, z tyłu ma ciężki blok: przeciwwagę.",
+      "uk": "У фронтального навантажувача вантаж лежить спереду на вилах, перед передніми колесами. Щоб він не перекинувся вперед, ззаду є важкий блок: противага."
+     }
+    },
+    "points.0.v": {
+     "vorher": "Sie trägt die Last und ist die Kippkante nach vorn.",
+     "neu": {
+      "de": "Sie trägt die Last. Über sie würde der Stapler nach vorn kippen. Darum heißt sie Kippkante.",
+      "en": "It carries the load. The forklift would tip forwards over it. That is why it is called the tipping edge.",
+      "pl": "Niesie ładunek. Przez nią wózek przewróciłby się do przodu. Dlatego nazywa się ją krawędzią wywrotu.",
+      "uk": "Несе вантаж. Через неї навантажувач перекинувся б уперед. Тому її називають кромкою перекидання."
+     }
+    },
+    "points.2.k": {
+     "vorher": "Hubgerüst:",
+     "neu": {
+      "de": "Hubgerüst (Mast):",
+      "en": "Mast:",
+      "pl": "Maszt:",
+      "uk": "Щогла:"
+     }
+    },
+    "points.2.v": {
+     "vorher": "Es hebt die Last senkrecht und lässt sich neigen.",
+     "neu": {
+      "de": "Es hebt die Last senkrecht nach oben und lässt sich nach vorn und hinten neigen.",
+      "en": "It lifts the load straight up and can be tilted forwards and backwards.",
+      "pl": "Podnosi ładunek pionowo w górę i daje się pochylać do przodu i do tyłu.",
+      "uk": "Піднімає вантаж прямо вгору і нахиляється вперед і назад."
+     }
+    },
+    "points.3.v": {
+     "vorher": "Beim Heben und Neigen verschiebt sich der Schwerpunkt des ganzen Staplers.",
+     "neu": {
+      "de": "Der Schwerpunkt ist der Punkt, in dem man sich das ganze Gewicht vereint denkt. Hebst du die Last, wandert er nach oben. Neigst du den Mast nach vorn, wandert er nach vorn zur Kippkante. Der Stapler steht dann weniger sicher.",
+      "en": "The centre of gravity is the point where you can imagine all the weight combined. When you lift the load, it moves up. When you tilt the mast forwards, it moves forwards to the tipping edge. The forklift then stands less safely.",
+      "pl": "Środek ciężkości to punkt, w którym można sobie wyobrazić cały ciężar razem. Gdy podnosisz ładunek, przesuwa się w górę. Gdy pochylasz maszt do przodu, przesuwa się do przodu, w stronę krawędzi wywrotu. Wózek stoi wtedy mniej pewnie.",
+      "uk": "Центр ваги є точкою, у якій можна уявити всю вагу разом. Коли піднімаєш вантаж, він зміщується вгору. Коли нахиляєш щоглу вперед, він зміщується вперед, до кромки перекидання. Тоді навантажувач стоїть менш надійно."
+     }
+    },
+    "points.4.k": {
+     "vorher": null,
+     "neu": {
+      "de": "Beispiel aus dem Lager:",
+      "en": "Example from the warehouse:",
+      "pl": "Przykład z magazynu:",
+      "uk": "Приклад зі складу:"
+     }
+    },
+    "points.4.v": {
+     "vorher": null,
+     "neu": {
+      "de": "Eine Palette tief unten und nah am Mast: Der Stapler steht ruhig. Dieselbe Palette ganz oben und nach vorn geneigt: Der Schwerpunkt liegt hoch und nah an der Kippkante. Darum neigst du den Mast erst über dem Stapelplatz nach vorn.",
+      "en": "A pallet low down and close to the mast: the forklift stands steady. The same pallet right at the top and tilted forwards: the centre of gravity is high and close to the tipping edge. That is why you only tilt the mast forwards above the stacking place.",
+      "pl": "Paleta nisko i blisko masztu: wózek stoi spokojnie. Ta sama paleta na samej górze i pochylona do przodu: środek ciężkości jest wysoko i blisko krawędzi wywrotu. Dlatego maszt pochylasz do przodu dopiero nad miejscem odkładania.",
+      "uk": "Піддон низько і близько до щогли: навантажувач стоїть спокійно. Той самий піддон на самій горі й нахилений уперед: центр ваги високо і близько до кромки перекидання. Тому щоглу нахиляєш уперед лише над місцем укладання."
+     }
+    },
+    "merke": {
+     "vorher": "Last vorne, Gegengewicht hinten, dazwischen die Vorderachse als Drehpunkt. Wie bei einer Wippe.",
+     "neu": {
+      "de": "Last vorn, Gegengewicht hinten, die Vorderachse in der Mitte. Wie bei einer Wippe.",
+      "en": "Load at the front, counterweight at the rear, the front axle in the middle. Like a seesaw.",
+      "pl": "Ładunek z przodu, przeciwwaga z tyłu, przednia oś pośrodku. Jak huśtawka.",
+      "uk": "Вантаж спереду, противага ззаду, передня вісь посередині. Як гойдалка."
+     }
+    }
+   },
+   "visual": {
+    "typ": "wippe"
+   }
+  },
+  "s41_01": {
+   "lesson": "ls_4_1",
+   "karte": 1,
+   "type": "question",
+   "felder": {
+    "text": {
+     "vorher": "Bevor wir starten: Was meinst du?",
+     "neu": {
+      "de": "Tragfähigkeit heißt: so viel darf der Stapler höchstens heben. Die 1.500 kg gelten aber nur bis zu einem bestimmten Lastschwerpunktabstand. Das ist die Strecke vom Gabelrücken (dem senkrechten Teil der Gabel) bis zur Mitte der Last. Was meinst du?",
+      "en": "Capacity means the most the forklift may lift. But the 1,500 kg only apply up to a certain load centre distance. That is the distance from the fork back (the upright part of the forks) to the middle of the load. What do you think?",
+      "pl": "Udźwig to największy ciężar, jaki wózek może podnieść. Ale 1500 kg obowiązuje tylko do określonej odległości środka ciężkości. To odcinek od grzbietu wideł (ich pionowej części) do środka ładunku. Jak myślisz?",
+      "uk": "Вантажопідйомність означає найбільшу вагу, яку навантажувач може підняти. Але 1500 кг діють лише до певної відстані центру ваги. Це відрізок від спинки вил (їхньої вертикальної частини) до середини вантажу. Як ти думаєш?"
+     }
+    },
+    "options.0": {
+     "vorher": "Kommt auf den Lastschwerpunkt an, also wie du sie aufnimmst",
+     "neu": {
+      "de": "Es kommt darauf an, wie weit die Mitte der Kiste vom Gabelrücken entfernt ist",
+      "en": "It depends on how far the middle of the crate is from the fork back",
+      "pl": "Zależy od tego, jak daleko środek skrzyni jest od grzbietu wideł",
+      "uk": "Залежить від того, як далеко середина ящика від спинки вил"
+     }
+    },
+    "body": {
+     "vorher": "Das Beispiel stammt aus der DGUV Information 208-004. Gleich rechnest du es selbst nach.",
+     "neu": {
+      "de": "So misst du den Abstand: vom Gabelrücken bis zur Mitte der Last. Bei einer gleichmäßig gepackten Kiste ist das die halbe Tiefe. Beispiel: Die Kiste ist 1.600 mm lang und 1.000 mm breit. Nimmst du sie von der langen Seite auf, liegt die Mitte bei 500 mm. Von der kurzen Seite sind es 800 mm, und der Stapler darf weniger heben. Das Beispiel stammt aus der DGUV Information 208-004. Gleich rechnest du es selbst nach.",
+      "en": "This is how you measure the distance: from the fork back to the middle of the load. For an evenly packed crate that is half its depth. Example: the crate is 1,600 mm long and 1,000 mm wide. If you pick it up from the long side, the middle is at 500 mm. From the short side it is 800 mm, and the forklift may lift less. The example comes from DGUV Information 208-004. You will work it out yourself in a moment.",
+      "pl": "Odległość mierzysz tak: od grzbietu wideł do środka ładunku. Przy równo zapakowanej skrzyni to połowa jej głębokości. Przykład: skrzynia ma 1600 mm długości i 1000 mm szerokości. Gdy bierzesz ją od dłuższego boku, środek jest na 500 mm. Od krótszego boku to 800 mm i wózek może podnieść mniej. Przykład pochodzi z DGUV Information 208-004. Za chwilę policzysz to samodzielnie.",
+      "uk": "Відстань вимірюєш так: від спинки вил до середини вантажу. Для рівномірно запакованого ящика це половина глибини. Приклад: ящик має 1600 мм завдовжки і 1000 мм завширшки. Якщо береш його з довгого боку, середина на 500 мм. З короткого боку це 800 мм, і навантажувач може підняти менше. Приклад узято з DGUV Information 208-004. За мить порахуєш це самостійно."
+     }
+    }
+   }
+  },
+  "s21_04": {
+   "lesson": "ls_2_1",
+   "karte": 4,
+   "type": "learn",
+   "felder": {
+    "lead": {
+     "vorher": "Das Hubgerüst arbeitet hydraulisch. Ein Hubzylinder drückt den Mast nach oben, die Hubketten ziehen den Gabelträger mit.",
+     "neu": {
+      "de": "Das Hubgerüst (der Mast) hebt die Gabel mit Öldruck, also hydraulisch. Ein Hubzylinder schiebt den Mast nach oben, die Hubketten ziehen den Gabelträger mit.",
+      "en": "The mast lifts the forks with oil pressure, that is hydraulically. A lift cylinder pushes the mast up, and the lift chains pull the fork carriage along.",
+      "pl": "Maszt podnosi widły ciśnieniem oleju, czyli hydraulicznie. Siłownik wypycha maszt w górę, a łańcuchy ciągną za nim karetkę wideł.",
+      "uk": "Щогла піднімає вила тиском оливи, тобто гідравлічно. Циліндр штовхає щоглу вгору, а ланцюги тягнуть за нею каретку вил."
+     }
+    },
+    "points.0.v": {
+     "vorher": "ein, zwei oder drei Mastprofile, die ineinander laufen. Mehr Profile, mehr Hubhöhe bei gleicher Bauhöhe.",
+     "neu": {
+      "de": "Der Mast besteht aus einem, zwei oder drei Teilen. Sie stecken ineinander und fahren nacheinander aus. Mehr Teile heißt: Der Stapler hebt höher und bleibt eingefahren gleich niedrig.",
+      "en": "The mast consists of one, two or three sections. They sit inside each other and extend one after another. More sections mean the forklift lifts higher and is still just as low when retracted.",
+      "pl": "Maszt składa się z jednej, dwóch albo trzech części. Są wsunięte jedna w drugą i wysuwają się po kolei. Więcej części znaczy, że wózek podnosi wyżej, a złożony jest tak samo niski.",
+      "uk": "Щогла складається з однієї, двох або трьох секцій. Вони вставлені одна в одну й висуваються по черзі. Більше секцій означає, що навантажувач піднімає вище, а у складеному стані такий самий низький."
+     }
+    },
+    "points.1.v": {
+     "vorher": "die Hubhöhe, die der Gabelträger erreicht, bevor der Mast ausfährt. Wichtig in Containern, LKW und unter niedrigen Toren.",
+     "neu": {
+      "de": "So hoch hebt die Gabel, ohne dass der Mast oben herausfährt. Der Stapler wird dabei nicht höher. Beispiel: Im LKW oder Container ist die Decke niedrig. Mit Freihub hebst du dort eine Palette an, ohne mit dem Mast an die Decke zu stoßen.",
+      "en": "This is how high the forks rise without the mast extending at the top. The forklift does not get taller. Example: in a lorry or container the ceiling is low. With free lift you can raise a pallet there without the mast hitting the ceiling.",
+      "pl": "Na taką wysokość widły podnoszą się, zanim maszt zacznie wysuwać się w górę. Wózek nie robi się przy tym wyższy. Przykład: w ciężarówce albo kontenerze sufit jest nisko. Dzięki wolnemu skokowi podniesiesz tam paletę i nie uderzysz masztem w sufit.",
+      "uk": "На таку висоту вила піднімаються, поки щогла не почне висуватися вгору. Навантажувач при цьому не стає вищим. Приклад: у вантажівці чи контейнері стеля низька. Завдяки вільному ходу ти піднімеш там піддон і не вдариш щоглою в стелю."
+     }
+    },
+    "points.3.v": {
+     "vorher": "Er trägt die Gabelzinken. Hier werden auch Anbaugeräte befestigt.",
+     "neu": {
+      "de": "Die Platte am Mast, an der die Gabelzinken hängen. Hier werden auch Anbaugeräte befestigt.",
+      "en": "The plate on the mast that the forks hang on. Attachments are also fixed here.",
+      "pl": "Płyta na maszcie, na której wiszą widły. Tu mocuje się też osprzęt.",
+      "uk": "Плита на щоглі, на якій висять вила. Тут кріпиться і навісне обладнання."
+     }
+    },
+    "merke": {
+     "vorher": "Den Freihub und die Bauhöhe deines Staplers findest du im Typenblatt des Herstellers.",
+     "neu": {
+      "de": "Wie groß der Freihub ist und wie hoch dein Stapler mit eingefahrenem Mast ist (Bauhöhe), steht im Typenblatt des Herstellers.",
+      "en": "How large the free lift is and how tall your forklift is with the mast retracted (overall height) is stated in the manufacturer’s data sheet.",
+      "pl": "Jak duży jest wolny skok i jak wysoki jest twój wózek ze złożonym masztem (wysokość konstrukcyjna), podaje karta danych producenta.",
+      "uk": "Який вільний хід і яка висота твого навантажувача зі складеною щоглою (будівельна висота), зазначено в технічному листі виробника."
+     }
+    }
+   }
+  },
+  "s21_0a": {
+   "lesson": "ls_2_1",
+   "karte": 10,
+   "type": "gap",
+   "felder": {
+    "lead": {
+     "vorher": null,
+     "neu": {
+      "de": "Das Tragfähigkeitsschild (auch Fabrikschild oder Typenschild) sagt dir, wie viel dein Stapler heben darf. Die Zahl gilt nur für einen bestimmten Abstand und eine bestimmte Höhe.",
+      "en": "The capacity plate (also called the nameplate) tells you how much your forklift may lift. The figure only applies for a certain distance and a certain height.",
+      "pl": "Tabliczka udźwigu (tabliczka znamionowa) mówi, ile twój wózek może podnieść. Liczba obowiązuje tylko dla określonej odległości i określonej wysokości.",
+      "uk": "Табличка вантажопідйомності (заводська табличка) каже, скільки твій навантажувач може підняти. Число діє лише для певної відстані й певної висоти."
+     }
+    },
+    "sentence": {
+     "vorher": "Die Nenn-Tragfähigkeit auf dem Fabrikschild bezieht sich bei den meisten Staplern auf einen Lastschwerpunktabstand von {1} mm, und zwar bis zu einer Hubhöhe von {2} mm. Ab {3} mm Hubhöhe ist der Hinweis „Aufenthalt unter der Last verboten“ Pflicht.",
+     "neu": {
+      "de": "Auf dem Schild steht die Nenn-Tragfähigkeit, zum Beispiel 2.500 kg. Bei den meisten Staplern gilt sie, wenn die Mitte der Last höchstens {1} mm vom Gabelrücken entfernt ist (Lastschwerpunktabstand) und du nicht höher als {2} mm hebst. Ab {3} mm Hubhöhe ist am Stapler der Hinweis „Aufenthalt unter der Last verboten“ Pflicht.",
+      "en": "The plate shows the rated capacity, for example 2,500 kg. On most forklifts it applies when the middle of the load is at most {1} mm from the fork back (load centre distance) and you lift no higher than {2} mm. From {3} mm lift height the sign “No standing under the load” is mandatory on the forklift.",
+      "pl": "Na tabliczce jest udźwig nominalny, na przykład 2500 kg. W większości wózków obowiązuje on, gdy środek ładunku jest najwyżej {1} mm od grzbietu wideł (odległość środka ciężkości) i nie podnosisz wyżej niż na {2} mm. Od {3} mm wysokości podnoszenia na wózku obowiązkowe jest ostrzeżenie „Zakaz przebywania pod ładunkiem”.",
+      "uk": "На табличці вказано номінальну вантажопідйомність, наприклад 2500 кг. У більшості навантажувачів вона діє, коли середина вантажу щонайбільше за {1} мм від спинки вил (відстань центру ваги) і ти не піднімаєш вище ніж на {2} мм. Від {3} мм висоти підйому на навантажувачі обов’язковий напис «Перебування під вантажем заборонено»."
+     }
+    },
+    "success.body": {
+     "vorher": "500 mm und 3.300 mm stehen für die Nenn-Tragfähigkeit. Wird die Last größer, länger oder höher gehoben, sinkt die zulässige Last. Das schaust du im Diagramm nach.",
+     "neu": {
+      "de": "500 mm Abstand und 3.300 mm Hubhöhe gehören zur Nenn-Tragfähigkeit. Ist die Last länger, liegt ihre Mitte weiter vorn. Dann darfst du weniger heben. Das gilt auch, wenn du höher hebst. Wie viel dann erlaubt ist, liest du im Lastschwerpunktdiagramm ab.",
+      "en": "A distance of 500 mm and a lift height of 3,300 mm belong to the rated capacity. If the load is longer, its middle is further forward. Then you may lift less. The same applies when you lift higher. How much is allowed then, you read from the load centre diagram.",
+      "pl": "Odległość 500 mm i wysokość 3300 mm to warunki udźwigu nominalnego. Gdy ładunek jest dłuższy, jego środek leży dalej z przodu. Wtedy możesz podnieść mniej. Tak samo, gdy podnosisz wyżej. Ile wtedy wolno, odczytasz z wykresu udźwigu.",
+      "uk": "Відстань 500 мм і висота 3300 мм є умовами номінальної вантажопідйомності. Якщо вантаж довший, його середина далі спереду. Тоді можна підняти менше. Так само, коли піднімаєш вище. Скільки тоді дозволено, читаєш на діаграмі вантажопідйомності."
+     }
+    }
+   }
+  },
+  "su2_03": {
+   "lesson": "ls_u_2",
+   "karte": 3,
+   "type": "learn",
+   "felder": {
+    "lead": {
+     "vorher": "Die Auswertung sagt: Mit Rückhalteeinrichtung wären die Folgen weniger schwer gewesen.",
+     "neu": {
+      "de": "Die Berufsgenossenschaft schreibt zu Fall 1: Mit Rückhalteeinrichtung wären die Folgen weniger schwer gewesen.",
+      "en": "The accident insurer writes about case 1: with a restraint the consequences would have been less severe.",
+      "pl": "Towarzystwo ubezpieczeń wypadkowych pisze o przypadku 1: z systemem przytrzymującym skutki byłyby lżejsze.",
+      "uk": "Страхова спілка пише про випадок 1: із системою утримання наслідки були б менш тяжкими."
+     }
+    },
+    "points.0.v": {
+     "vorher": "Gurt, Bügel oder Kabinentür halten dich im Schutzraum unter dem Fahrerschutzdach.",
+     "neu": {
+      "de": "Ein Rückhaltesystem hält dich beim Kippen auf dem Sitz: der Gurt, ein Bügel neben dem Sitz oder eine geschlossene Kabinentür. So bleibst du im Schutzraum unter dem Fahrerschutzdach.",
+      "en": "A restraint keeps you on the seat when the truck tips: the belt, a bar next to the seat or a closed cab door. This keeps you in the protected space under the overhead guard.",
+      "pl": "System przytrzymujący trzyma cię na fotelu, gdy wózek się przewraca: pas, pałąk obok fotela albo zamknięte drzwi kabiny. Dzięki temu zostajesz w bezpiecznej przestrzeni pod daszkiem ochronnym.",
+      "uk": "Система утримання тримає тебе на сидінні під час перекидання: пас, скоба біля сидіння або зачинені двері кабіни. Так ти лишаєшся в захищеному просторі під захисним дахом."
+     }
+    },
+    "points.1.v": {
+     "vorher": "Der Stapler kippt schneller, als du rauskommst. Wer abspringt, landet meist genau dort, wo der Stapler aufschlägt, und wird vom Fahrerschutzdach oder Hubmast eingeklemmt.",
+     "neu": {
+      "de": "Der Stapler kippt schneller, als du herauskommst. Wer abspringt, landet meist dort, wo der Stapler aufschlägt. Dann klemmt ihn das Fahrerschutzdach oder der Hubmast ein.",
+      "en": "The forklift tips faster than you can get out. Anyone who jumps usually lands where the forklift hits the ground. Then the overhead guard or the mast traps them.",
+      "pl": "Wózek przewraca się szybciej, niż zdążysz wysiąść. Kto wyskakuje, zwykle ląduje tam, gdzie upada wózek. Wtedy przygniata go daszek ochronny albo maszt.",
+      "uk": "Навантажувач перекидається швидше, ніж ти встигнеш вийти. Хто вистрибує, зазвичай опиняється там, куди падає навантажувач. Тоді його затискає захисний дах або щогла."
+     }
+    },
+    "points.2.v": {
+     "vorher": "am Lenkrad oder Fahrerschutzdach und den Fahrersitz nicht verlassen.",
+     "neu": {
+      "de": "Halte dich am Lenkrad oder am Fahrerschutzdach fest und bleib auf dem Sitz.",
+      "en": "Hold on to the steering wheel or the overhead guard and stay on the seat.",
+      "pl": "Trzymaj się kierownicy albo daszka ochronnego i zostań na fotelu.",
+      "uk": "Тримайся за кермо або захисний дах і лишайся на сидінні."
+     }
+    }
+   }
+  },
+  "s82_03": {
+   "lesson": "ls_8_2",
+   "karte": 3,
+   "type": "sim",
+   "felder": {
+    "lead": {
+     "vorher": "Wähle den Kupplungspunkt und die Ladung. Achte auf das Schild an der Kupplung.",
+     "neu": {
+      "de": "Ankuppeln heißt: den Anhänger an der Kupplung des Staplers einhängen und sichern. Wähle, wo du ankuppelst und was du lädst. Das Schild an der Kupplung nennt die erlaubte Anhängelast.",
+      "en": "Coupling means hooking the trailer onto the forklift’s coupling and securing it. Choose where you couple and what you load. The sign on the coupling states the permitted towing load.",
+      "pl": "Podczepić znaczy: zaczepić przyczepę o sprzęg wózka i ją zabezpieczyć. Wybierz, gdzie podczepiasz i co ładujesz. Tabliczka przy sprzęgu podaje dopuszczalną masę przyczepy z ładunkiem.",
+      "uk": "Зчепити означає: причепити причіп до зчіпного пристрою навантажувача і зафіксувати його. Обери, де зчіплюєш і що вантажиш. Табличка біля зчеплення вказує дозволену масу причепа з вантажем."
+     }
+    }
+   }
+  }
+ }
+}
