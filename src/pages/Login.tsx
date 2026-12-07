@@ -57,7 +57,8 @@ const Login = () => {
 
       login(data.user, data.token);
       toast({ title: t("login.successTitle"), description: t("login.successDesc") });
-      navigate("/dashboard");
+      // konto admina trafia od razu do panelu admina; /dashboard dalej działa po wejściu wprost
+      navigate(data.user?.isAdmin ? "/admin" : "/dashboard");
     } catch (err) {
       console.error(err);
       setError(ERRORS.NETWORK);
