@@ -295,4 +295,9 @@
     background:var(--karte);color:var(--text);box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.55);cursor:pointer}
   .stp .kopf[data-menue-oben] .login-kopf{margin-left:6px}
 }
-@media (max-width:430px){.stp .kopf[data-menue-oben] .sw-kopf .sw-knopf{gap:6px;padding:0 9px}}
+/* Pływający przycisk czatu zasłaniał tekst w liście terminów (miejsca, języki). Na telefonie chowa się,
+   dopóki lista terminów jest na ekranie (klasa z ProductDetail); otwarty czat (.rotate-90) zostaje. Logika czatu bez zmian. */
+@media (max-width:860px){
+  .chat-knopf{transition-property:transform,opacity,visibility,box-shadow!important}
+  html.stp-termine-sichtbar .chat-knopf:not(.rotate-90){opacity:0;visibility:hidden;pointer-events:none}
+}

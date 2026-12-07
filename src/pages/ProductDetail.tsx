@@ -310,6 +310,16 @@ const ProductDetail = () => {
 
   // Filtr języka terminów startuje od „Alle”: język kursu z flag w hero (sessionStorage) niczego tu sam nie zaznacza (właściciel, 7.12.2026)
 
+  // Telefon: przycisk czatu chowa się, gdy lista terminów jest na ekranie (zasłaniał miejsca i języki); klasa na <html>, wygląd w kurse-uklad.css
+  useEffect(() => {
+    const html = document.documentElement;
+    const liste = document.getElementById("booking-dates");
+    if (!liste || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver((e) => html.classList.toggle("stp-termine-sichtbar", e[0].isIntersecting), { rootMargin: "0px 0px -80px 0px" });
+    io.observe(liste);
+    return () => { io.disconnect(); html.classList.remove("stp-termine-sichtbar"); };
+  }, [isLoading, product?._id]);
+
   const filteredDates = allDates.filter(
     ({ date, location }) =>
       (locationFilter === "all" || placeKey(location) === locationFilter) &&

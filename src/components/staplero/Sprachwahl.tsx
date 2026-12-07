@@ -45,6 +45,7 @@ const Sprachwahl = ({ ort, sprache, offen, setOffen, onWahl }: Props) => {
         aria-expanded={offen}
         aria-controls={id}
         aria-label={fill(KOPF.spracheAria[sprache], { name: ENDONYM[sprache] })}
+        title={ENDONYM[sprache]}
         onClick={() => setOffen(!offen)}
         onKeyDown={(e) => { if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !offen) { e.preventDefault(); setOffen(true); } }}
       >
