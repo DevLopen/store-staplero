@@ -295,8 +295,8 @@
   .stp .kopf[data-menue-oben] .login-kopf{margin-left:6px}
 }
 /* Pływający przycisk czatu zasłaniał tekst w liście terminów (miejsca, języki). Na telefonie chowa się,
-   dopóki lista terminów jest na ekranie (klasa z ProductDetail); otwarty czat (.rotate-90) zostaje. Logika czatu bez zmian. */
+   dopóki lista terminów jest na ekranie (klasa z ProductDetail); otwarty czat (aria-expanded="true") zostaje. Logika czatu bez zmian. */
 @media (max-width:860px){
   .chat-knopf{transition-property:transform,opacity,visibility,box-shadow!important}
-  html.stp-termine-sichtbar .chat-knopf:not(.rotate-90){opacity:0;visibility:hidden;pointer-events:none}
+  html.stp-termine-sichtbar .chat-knopf:not([aria-expanded="true"]){opacity:0;visibility:hidden;pointer-events:none}
 }

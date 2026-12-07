@@ -71,7 +71,7 @@ html{--leiste-h:0px}
 @media (max-width:860px){html.stp-mit-leiste{--leiste-h:74px}}
 
 /* „Nach oben” obok czatu: na komputerze nad przyciskiem czatu, na telefonie z lewej nad belką */
-html.stp-mit-chat .stp .nach-oben{bottom:calc(24px + 56px + 16px)}
+html.stp-mit-chat .stp .nach-oben{bottom:calc(24px + 52px + 16px)}
 @media (max-width:860px){
   html.stp-mit-chat .stp .nach-oben{right:auto;left:22px;bottom:calc(12px + 56px + 14px + var(--cta-bar-h,0px) + env(safe-area-inset-bottom))}
 }

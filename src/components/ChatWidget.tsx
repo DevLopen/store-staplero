@@ -1,15 +1,15 @@
-import { useState, useRef, useEffect } from "react";
-import { Headset, X, Send, Sparkles, User, AlertCircle, ShieldAlert } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { AlertCircle, ShieldAlert } from "lucide-react";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { CHAT, CHAT_TEL, CHAT_TEL_ANZEIGE, CHAT_MAIL } from "@/i18n/chat.i18n";
 import {
     sendChatMessage,
     RateLimitError,
     SpamBlockError,
     formatBlockedTime
 } from "@/services/chatApi";
+import "@/styles/staplero/makieta.css";
+import "@/styles/staplero/chat.css";
 
 interface Message {
     id: string;
@@ -36,7 +36,6 @@ const renderMessage = (text: string): React.ReactNode => {
                 href={href}
                 target={isExternal ? "_blank" : "_self"}
                 rel={isExternal ? "noopener noreferrer" : undefined}
-                className="underline font-semibold text-primary hover:opacity-80 transition-opacity"
             >
                 {label}
             </a>
@@ -47,13 +46,34 @@ const renderMessage = (text: string): React.ReactNode => {
     return nodes.length > 0 ? <>{nodes}</> : text;
 };
 
+// Proste ikony funkcjonalne (dymek rozmowy, zamknięcie, wysłanie, telefon, e-mail), bez gwiazdek i iskier
+const IconDymek = () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z" /><path d="M8 9.5h8M8 12.5h5" /></svg>
+);
+const IconZu = () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+);
+const IconSenden = () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+);
+const IconTel = () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className="sc-fill"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" /></svg>
+);
+const IconMail = () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6h17v12h-17z" /><path d="M3.5 6.5l8.5 6.5 8.5-6.5" /></svg>
+);
+
+const istTelefon = () => window.matchMedia("(max-width: 860px)").matches;
 
 const ChatWidget = () => {
+    const { language } = useLanguage();
+    const tr = (l: Record<string, string>) => l[language] || l.de;
+
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState<Message[]>([
         {
             id: "welcome",
-            content: "Hallo! Ich bin Ihr STAPLERO Assistent. Wie kann ich Ihnen heute helfen?",
+            content: "", // powitanie w języku strony (CHAT.willkommen), patrz render
             role: "assistant",
             timestamp: new Date(),
         },
@@ -66,6 +86,8 @@ const ChatWidget = () => {
     const [rateLimited, setRateLimited] = useState(false);
     const scrollRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const knopfRef = useRef<HTMLButtonElement>(null);
+    const fensterRef = useRef<HTMLDivElement>(null);
 
     // Nowa belka: „Nach oben” ustawia się obok przycisku czatu (klasa w <html>, CSS w styles/staplero/anpassungen.css)
     useEffect(() => {
@@ -73,11 +95,55 @@ const ChatWidget = () => {
         return () => document.documentElement.classList.remove("stp-mit-chat");
     }, []);
 
+    // Otwarte okno: fokus w oknie (na telefonie bez wysuwania klawiatury), na telefonie strona pod spodem stoi
     useEffect(() => {
-        if (isOpen && inputRef.current) {
-            inputRef.current.focus();
+        const html = document.documentElement;
+        html.classList.toggle("chat-offen", isOpen);
+        if (isOpen) {
+            if (istTelefon()) fensterRef.current?.focus({ preventScroll: true });
+            else inputRef.current?.focus({ preventScroll: true });
         }
+        return () => html.classList.remove("chat-offen");
     }, [isOpen]);
+
+    // Telefon: wysokość okna = widoczna część ekranu, więc klawiatura nie zasłania pola wpisywania
+    useEffect(() => {
+        const vv = window.visualViewport;
+        const el = fensterRef.current;
+        if (!isOpen || !vv || !el) return;
+        const f = () => {
+            el.style.setProperty("--sc-vh", `${vv.height}px`);
+            el.style.setProperty("--sc-top", `${vv.offsetTop}px`);
+        };
+        f();
+        vv.addEventListener("resize", f);
+        vv.addEventListener("scroll", f);
+        return () => {
+            vv.removeEventListener("resize", f);
+            vv.removeEventListener("scroll", f);
+            el.style.removeProperty("--sc-vh");
+            el.style.removeProperty("--sc-top");
+        };
+    }, [isOpen]);
+
+    const schliessen = useCallback(() => {
+        setIsOpen(false);
+        // po zamknięciu przycisk jest znów widoczny (na telefonie był schowany pod oknem), dopiero wtedy fokus
+        requestAnimationFrame(() => knopfRef.current?.focus({ preventScroll: true }));
+    }, []);
+
+    // Esc zamyka okno, fokus wraca na przycisk czatu
+    useEffect(() => {
+        if (!isOpen) return;
+        const f = (e: KeyboardEvent) => {
+            if (e.key === "Escape") {
+                e.preventDefault();
+                schliessen();
+            }
+        };
+        document.addEventListener("keydown", f);
+        return () => document.removeEventListener("keydown", f);
+    }, [isOpen, schliessen]);
 
     useEffect(() => {
         if (scrollRef.current) {
@@ -104,12 +170,14 @@ const ChatWidget = () => {
         }
     }, [blockedUntil]);
 
-    const handleSend = async () => {
-        if (!inputValue.trim() || isTyping || isBlocked) return;
+    // vorgabe: tekst szybkiego pytania (ta sama ścieżka co pytanie wpisane)
+    const handleSend = async (vorgabe?: string) => {
+        const text = vorgabe ?? inputValue;
+        if (!text.trim() || isTyping || isBlocked) return;
 
         const userMessage: Message = {
             id: Date.now().toString(),
-            content: inputValue,
+            content: text,
             role: "user",
             timestamp: new Date(),
         };
@@ -131,7 +199,7 @@ const ChatWidget = () => {
                 }));
 
             // Wywołaj AI API
-            const aiResponse = await sendChatMessage(inputValue, conversationHistory);
+            const aiResponse = await sendChatMessage(text, conversationHistory);
 
             const assistantMessage: Message = {
                 id: (Date.now() + 1).toString(),
@@ -153,7 +221,7 @@ const ChatWidget = () => {
 
                 const blockMessage: Message = {
                     id: (Date.now() + 1).toString(),
-                    content: `⚠️ ${error.message}\n\n${error.blockedUntil ? formatBlockedTime(error.blockedUntil) : ''}`,
+                    content: `${error.message}\n\n${error.blockedUntil ? formatBlockedTime(error.blockedUntil) : ''}`,
                     role: "assistant",
                     timestamp: new Date(),
                 };
@@ -165,7 +233,7 @@ const ChatWidget = () => {
 
                 const rateLimitMessage: Message = {
                     id: (Date.now() + 1).toString(),
-                    content: `⏱️ ${error.message}\n\nBitte warten Sie einen Moment, bevor Sie die nächste Nachricht senden.`,
+                    content: `${error.message}\n\n${tr(CHAT.warten)}`,
                     role: "assistant",
                     timestamp: new Date(),
                 };
@@ -182,7 +250,7 @@ const ChatWidget = () => {
 
                 const errorMessage: Message = {
                     id: (Date.now() + 1).toString(),
-                    content: "Entschuldigung, es gab einen Fehler bei der Verarbeitung Ihrer Nachricht. Bitte versuchen Sie es erneut.",
+                    content: tr(CHAT.fehler),
                     role: "assistant",
                     timestamp: new Date(),
                 };
@@ -193,212 +261,162 @@ const ChatWidget = () => {
         }
     };
 
-    const handleKeyPress = (e: React.KeyboardEvent) => {
+    const handleKeyDown = (e: React.KeyboardEvent) => {
         if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
             handleSend();
         }
     };
 
+    // Telefon (okno na cały ekran): Tab krąży w oknie
+    const fokusFalle = (e: React.KeyboardEvent) => {
+        if (e.key !== "Tab" || !istTelefon() || !fensterRef.current) return;
+        const el = Array.from(fensterRef.current.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),input:not([disabled])"));
+        if (!el.length) return;
+        const erst = el[0], letzt = el[el.length - 1];
+        if (e.shiftKey && (document.activeElement === erst || document.activeElement === fensterRef.current)) { e.preventDefault(); letzt.focus(); }
+        else if (!e.shiftKey && document.activeElement === letzt) { e.preventDefault(); erst.focus(); }
+    };
+
+    const ohneFrage = !messages.some((m) => m.role === "user");
+    const zeichen = inputValue.length;
+
     return (
-        <>
-            {/* Chat Toggle Button */}
+        <div className="stp stp-chat">
+            {/* Przycisk czatu: ciemny ukośny odcinek jak „Nach oben” i belka, na komputerze z napisem */}
             <button
-                onClick={() => setIsOpen(!isOpen)}
-                className={cn(
-                    "chat-knopf fixed bottom-[calc(1.5rem+var(--cta-bar-h,0px)+var(--leiste-h,0px))] right-6 z-50 w-14 h-14 rounded-full shadow-lg transition-all duration-300 flex items-center justify-center",
-                    "bg-gradient-to-r from-primary to-accent text-primary-foreground",
-                    "hover:scale-110 hover:shadow-xl",
-                    isOpen && "rotate-90",
-                    isBlocked && "opacity-50"
-                )}
-                aria-label={isOpen ? "Chat schließen" : "Chat öffnen"}
-                disabled={isBlocked}
+                ref={knopfRef}
+                type="button"
+                onClick={() => (isOpen ? schliessen() : setIsOpen(true))}
+                className="chat-knopf sc-knopf"
+                aria-label={isOpen ? tr(CHAT.schliessen) : tr(CHAT.oeffnen)}
+                aria-expanded={isOpen}
+                aria-controls="stp-chat-fenster"
+                disabled={isBlocked && !isOpen}
+                data-gesperrt={isBlocked || undefined}
             >
-                {isOpen ? (
-                    <X className="w-6 h-6" />
-                ) : isBlocked ? (
-                    <ShieldAlert className="w-6 h-6" />
-                ) : (
-                    <Headset className="w-6 h-6" />
-                )}
+                {isOpen ? <IconZu /> : isBlocked ? <ShieldAlert aria-hidden="true" /> : <IconDymek />}
+                <span className="sc-knopf-text" aria-hidden="true">{isOpen ? tr(CHAT.schliessen) : tr(CHAT.oeffnen)}</span>
             </button>
 
-            {/* Pulse indicator when closed */}
-            {!isOpen && !isBlocked && (
-                <div className="chat-knopf fixed bottom-[calc(1.5rem+var(--cta-bar-h,0px)+var(--leiste-h,0px))] right-6 z-40 w-14 h-14 rounded-full bg-primary/30 animate-ping pointer-events-none" />
-            )}
+            {/* Telefon: zaciemnienie pod oknem, dotknięcie zamyka */}
+            <div className="sc-schleier" data-offen={isOpen} onClick={schliessen} aria-hidden="true" />
 
-            {/* Chat Window */}
+            {/* Okno czatu: biały arkusz ze ściętym rogiem jak menu, nagłówek w antracycie */}
             <div
-                className={cn(
-                    "fixed bottom-[calc(6rem+var(--cta-bar-h,0px)+var(--leiste-h,0px))] right-6 z-50 w-[360px] max-w-[calc(100vw-48px)] rounded-2xl shadow-2xl transition-all duration-300 origin-bottom-right",
-                    "bg-card border border-border overflow-hidden",
-                    isOpen ? "scale-100 opacity-100" : "scale-95 opacity-0 pointer-events-none"
-                )}
+                id="stp-chat-fenster"
+                ref={fensterRef}
+                className="sc-fenster"
+                data-offen={isOpen}
+                role="dialog"
+                aria-labelledby="stp-chat-titel"
+                aria-describedby="stp-chat-hinweis"
+                tabIndex={-1}
+                onKeyDown={fokusFalle}
             >
-                {/* Header */}
-                <div className={cn(
-                    "bg-gradient-to-r p-4 text-primary-foreground",
-                    isBlocked ? "from-red-600 to-red-700" : "from-primary to-accent"
-                )}>
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-primary-foreground/20 flex items-center justify-center">
-                            {isBlocked ? (
-                                <ShieldAlert className="w-5 h-5" />
-                            ) : (
-                                <Sparkles className="w-5 h-5" />
-                            )}
+                <div className="sc-blatt">
+                    <div className="sc-kopf" data-gesperrt={isBlocked || undefined}>
+                        <div className="sc-kopf-zeile">
+                            <h2 id="stp-chat-titel" className="sc-titel">
+                                {isBlocked ? tr(CHAT.gesperrt) : tr(CHAT.titel)}
+                            </h2>
+                            <button type="button" className="sc-zu" onClick={schliessen} aria-label={tr(CHAT.schliessen)}>
+                                <IconZu />
+                            </button>
                         </div>
-                        <div className="flex-1">
-                            <h3 className="font-display font-semibold text-lg">
-                                {isBlocked ? "Chat Gesperrt" : "STAPLERO Assistent"}
-                            </h3>
-                            <p className="text-xs text-primary-foreground/80">
-                                {isBlocked
-                                    ? blockedUntil ? formatBlockedTime(blockedUntil) : "Vorübergehend gesperrt"
-                                    : isTyping
-                                        ? "Schreibt..."
-                                        : "Immer für Sie da"
-                                }
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-1">
-                            <span className={cn(
-                                "w-2 h-2 rounded-full",
-                                isBlocked ? "bg-red-400" :
-                                    error ? "bg-yellow-400" :
-                                        "bg-green-400 animate-pulse"
-                            )} />
-                            <span className="text-xs">
-                                {isBlocked ? "Gesperrt" : error ? "Warnung" : "Online"}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Error/Warning Banner */}
-                {(error || rateLimited) && !isBlocked && (
-                    <div className={cn(
-                        "border-b p-3 flex items-start gap-2",
-                        rateLimited ? "bg-yellow-50 border-yellow-200" : "bg-red-50 border-red-200"
-                    )}>
-                        <AlertCircle className={cn(
-                            "w-4 h-4 flex-shrink-0 mt-0.5",
-                            rateLimited ? "text-yellow-600" : "text-red-600"
-                        )} />
-                        <p className={cn(
-                            "text-xs",
-                            rateLimited ? "text-yellow-800" : "text-red-800"
-                        )}>
-                            {error}
+                        <p id="stp-chat-hinweis" className="sc-hinweis">
+                            {isBlocked && blockedUntil ? formatBlockedTime(blockedUntil) : tr(CHAT.hinweis)}
                         </p>
+                        <div className="sc-kontakt">
+                            <a href={`tel:${CHAT_TEL}`}><IconTel />{CHAT_TEL_ANZEIGE}</a>
+                            <a href={`mailto:${CHAT_MAIL}`}><IconMail />{CHAT_MAIL}</a>
+                        </div>
                     </div>
-                )}
 
-                {/* Messages Area */}
-                <ScrollArea className="h-[350px] p-4" ref={scrollRef}>
-                    <div className="space-y-4">
+                    {/* Ostrzeżenie: za dużo wiadomości albo błąd */}
+                    {(error || rateLimited) && !isBlocked && (
+                        <div className="sc-meldung" data-art={rateLimited ? "warten" : "fehler"}>
+                            <AlertCircle aria-hidden="true" />
+                            <p>{error}</p>
+                        </div>
+                    )}
+
+                    <div ref={scrollRef} className="sc-verlauf" role="log" aria-live="polite" aria-relevant="additions">
                         {messages.map((message) => (
-                            <div
-                                key={message.id}
-                                className={cn(
-                                    "flex gap-2 animate-fade-in",
-                                    message.role === "user" ? "flex-row-reverse" : "flex-row"
-                                )}
-                            >
-                                <div
-                                    className={cn(
-                                        "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0",
-                                        message.role === "user"
-                                            ? "bg-primary text-primary-foreground"
-                                            : "bg-muted text-muted-foreground"
-                                    )}
-                                >
-                                    {message.role === "user" ? (
-                                        <User className="w-4 h-4" />
-                                    ) : (
-                                        <Sparkles className="w-4 h-4" />
-                                    )}
-                                </div>
-                                <div
-                                    className={cn(
-                                        "max-w-[75%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-line",
-                                        message.role === "user"
-                                            ? "bg-primary text-primary-foreground rounded-br-md"
-                                            : "bg-muted text-foreground rounded-bl-md"
-                                    )}
-                                >
-                                    {message.role === "assistant"
+                            <div key={message.id} className="sc-nachricht" data-von={message.role}>
+                                <span className="nur-leser">{message.role === "user" ? tr(CHAT.du) : tr(CHAT.assistent)}: </span>
+                                {message.id === "welcome"
+                                    ? tr(CHAT.willkommen)
+                                    : message.role === "assistant"
                                         ? renderMessage(message.content)
                                         : message.content}
-                                </div>
                             </div>
                         ))}
 
-                        {/* Typing indicator */}
+                        {/* Szybkie pytania: zwykłe przyciski, znikają po pierwszym pytaniu */}
+                        {ohneFrage && !isBlocked && (
+                            <div className="sc-fragen" role="group" aria-label={tr(CHAT.fragenTitel)}>
+                                {CHAT.fragen.map((f, i) => (
+                                    <button key={i} type="button" onClick={() => handleSend(tr(f))} disabled={isTyping || rateLimited}>
+                                        {tr(f)}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+
                         {isTyping && (
-                            <div className="flex gap-2 animate-fade-in">
-                                <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
-                                    <Sparkles className="w-4 h-4 text-muted-foreground" />
-                                </div>
-                                <div className="bg-muted rounded-2xl rounded-bl-md px-4 py-3">
-                                    <div className="flex gap-1">
-                                        <span className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce" style={{ animationDelay: "0ms" }} />
-                                        <span className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce" style={{ animationDelay: "150ms" }} />
-                                        <span className="w-2 h-2 rounded-full bg-muted-foreground/50 animate-bounce" style={{ animationDelay: "300ms" }} />
-                                    </div>
-                                </div>
+                            <div className="sc-nachricht sc-tippt" data-von="assistant">
+                                <span className="nur-leser">{tr(CHAT.schreibt)}</span>
+                                <i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
                             </div>
                         )}
                     </div>
-                </ScrollArea>
 
-                {/* Input Area */}
-                <div className="p-4 border-t border-border bg-card">
-                    {isBlocked ? (
-                        <div className="text-center py-2">
-                            <ShieldAlert className="w-8 h-8 mx-auto text-red-500 mb-2" />
-                            <p className="text-sm text-red-600 font-medium">
-                                Chat vorübergehend gesperrt
-                            </p>
-                            {blockedUntil && (
-                                <p className="text-xs text-muted-foreground mt-1">
-                                    {formatBlockedTime(blockedUntil)}
-                                </p>
-                            )}
-                        </div>
-                    ) : (
-                        <>
-                            <div className="flex gap-2">
-                                <Input
-                                    ref={inputRef}
-                                    value={inputValue}
-                                    onChange={(e) => setInputValue(e.target.value)}
-                                    onKeyPress={handleKeyPress}
-                                    placeholder="Schreiben Sie eine Nachricht..."
-                                    className="flex-1 rounded-full bg-muted border-0 focus-visible:ring-primary"
-                                    disabled={isTyping || rateLimited}
-                                    maxLength={500}
-                                />
-                                <Button
-                                    onClick={handleSend}
-                                    aria-label="Senden"
-                                    disabled={!inputValue.trim() || isTyping || rateLimited}
-                                    size="icon"
-                                    className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground w-10 h-10 flex-shrink-0"
-                                >
-                                    <Send className="w-4 h-4" />
-                                </Button>
+                    <div className="sc-eingabe">
+                        {isBlocked ? (
+                            <div className="sc-gesperrt">
+                                <ShieldAlert aria-hidden="true" />
+                                <div>
+                                    <p><strong>{tr(CHAT.gesperrt)}</strong></p>
+                                    {blockedUntil && <p>{formatBlockedTime(blockedUntil)}</p>}
+                                    <p>{tr(CHAT.gesperrtTel)}</p>
+                                </div>
                             </div>
-                            <p className="text-xs text-muted-foreground text-center mt-2">
-                                Powered by STAPLERO AI • {inputValue.length}/500
-                            </p>
-                        </>
-                    )}
+                        ) : (
+                            <>
+                                <div className="sc-feld">
+                                    <label htmlFor="stp-chat-feld" className="nur-leser">{tr(CHAT.feldLabel)}</label>
+                                    <input
+                                        id="stp-chat-feld"
+                                        ref={inputRef}
+                                        value={inputValue}
+                                        onChange={(e) => setInputValue(e.target.value)}
+                                        onKeyDown={handleKeyDown}
+                                        placeholder={tr(CHAT.feld)}
+                                        readOnly={isTyping || rateLimited}
+                                        maxLength={500}
+                                        enterKeyHint="send"
+                                        autoComplete="off"
+                                    />
+                                    <button
+                                        type="button"
+                                        className="sc-senden"
+                                        onClick={() => handleSend()}
+                                        aria-label={tr(CHAT.senden)}
+                                        disabled={!inputValue.trim() || isTyping || rateLimited}
+                                    >
+                                        <IconSenden />
+                                    </button>
+                                </div>
+                                {zeichen > 400 && (
+                                    <p className="sc-zeichen">{tr(CHAT.zeichen).replace("{n}", String(zeichen))}</p>
+                                )}
+                            </>
+                        )}
+                    </div>
                 </div>
             </div>
-        </>
+        </div>
     );
 };
 
