@@ -39,7 +39,7 @@ const PR: {n:string;t:string;p:string}[] = [
     { n:"5",  t:"Gewöhnung an das Flurförderzeug",                   p:"5%"     },
     { n:"6",  t:"Verlassen des Flurförderzeugs",                     p:""       },
     { n:"7",  t:"Fahr- und Stapelübungen",                           p:"55–65%" },
-    { n:"8",  t:"Abschlussprüfung (15–20 min/Teilnehmer)",           p:"20%"    },
+    { n:"8",  t:"Abschlussprüfung (15-20 min/Teilnehmer)",           p:"20%"    },
 ];
 const GOOGLE_SERVICE_ACCOUNT = process.env.GOOGLE_WALLET_SERVICE_ACCOUNT
     ? JSON.parse(process.env.GOOGLE_WALLET_SERVICE_ACCOUNT)
