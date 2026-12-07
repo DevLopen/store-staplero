@@ -5,13 +5,14 @@ import { ChoiceStep, QuestionStep, SortStep } from "./quiz";
 import { GapStep } from "./gap";
 import { SelfStep } from "./self";
 import { CasesStep } from "./cases";
+import { HotspotStep } from "./hotspot";
 import { SimStep } from "../sims";
 
 export interface StepProps<D> { data: D; last: boolean; finishLabel?: string }
 
 function Unsupported({ last, finishLabel }: { last: boolean; finishLabel?: string }) {
     const { t } = usePlayer();
-    return <><p className="txt">{t("unsupported")}</p><Nav label={last ? finishLabel : undefined} /></>;
+    return <><p>{t("unsupported")}</p><Nav label={last ? finishLabel : undefined} /></>;
 }
 
 export function StepView({ step, last, finishLabel }: { step: Step; last: boolean; finishLabel?: string }) {
@@ -28,6 +29,7 @@ export function StepView({ step, last, finishLabel }: { step: Step; last: boolea
         case "self": return <SelfStep data={step.data} {...p} />;
         case "cases": return <CasesStep data={step.data} {...p} />;
         case "sim": return <SimStep data={step.data} {...p} />;
+        case "hotspot": return <HotspotStep data={step.data} {...p} />;
         default: return <Unsupported {...p} />;
     }
 }

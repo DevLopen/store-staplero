@@ -1,0 +1,157 @@
+/* Kurs online (/lernen/...), wdrożenie makiety z 7.12.2026. Plik pisany ręcznie, ładowany po generowanym makieta-lernen.css.
+   Wszystko wewnątrz .stp. Tu: klasy, których makieta nie rysowała (kroki sort, gap, cases, hotspot, self, intro, wideo, symulacje),
+   dolny pasek z dodatkowymi przyciskami symulacji i dopasowanie starego odtwarzacza (.lp, player.css i tech.css) do palety makiety. */
+
+/* ── Stary odtwarzacz w nowej karcie: krój, kolory i przyciski makiety ── */
+.stp.lern-seite .lp{
+  --primary:var(--signal);--primary-hover:var(--signal-dunkel);
+  --green:var(--gut);--green50:var(--gut-bg);--green500:#2E8B57;--red:var(--schlecht);--red50:var(--schlecht-bg);
+  --g900:var(--tinte);--g800:#2B3036;--g700:#2E3338;--g600:var(--text-2);--g500:var(--text-2);--g400:#5F666D;
+  --amber500:var(--signal);--amber600:var(--signal-dunkel);--amber700:var(--warn);--amber50:var(--warn-bg);--amber100:#FFE9D2;
+  --ink:var(--tinte);--lp-ease:var(--kurve);
+  font-family:var(--lauf);color:var(--tinte);font-size:inherit;line-height:inherit
+}
+.stp.lern-seite .lp h1,.stp.lern-seite .lp h2,.stp.lern-seite .lp h3{font-family:var(--kopf);color:var(--tinte);letter-spacing:var(--kl)}
+.stp.lern-seite .lp .q{font-family:var(--kopf);font-weight:700}
+/* Symulacje mają tytuł z wielkością w atrybucie style: ten sam rozmiar co tytuły pozostałych kart */
+.stp.lern-seite .l-karte.lp h2.q{font-size:calc(clamp(1.75rem,2.6vw,2.3rem)*var(--ks))!important;line-height:1.06}
+.stp.lern-seite .lp p{margin:0}
+.stp.lern-seite .lp button:focus-visible,.stp.lern-seite .lp input:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
+.stp.lern-seite .lp .btn,.stp.lern-seite .l-aktion .btn{min-height:52px;height:auto;border-radius:2px;font:600 1rem/1.2 var(--lauf);display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border:0;cursor:pointer;width:auto}
+.stp.lern-seite .lp .btn:active,.stp.lern-seite .l-aktion .btn:active{transform:none}
+.stp.lern-seite .lp .btn-p,.stp.lern-seite .l-aktion .btn-p{background:var(--signal);color:var(--auf-signal)}
+.stp.lern-seite .lp .btn-p:hover,.stp.lern-seite .l-aktion .btn-p:hover{background:var(--signal-dunkel)}
+.stp.lern-seite .lp .btn-d,.stp.lern-seite .l-aktion .btn-d{background:var(--tinte);color:var(--hell)}
+.stp.lern-seite .lp .btn-d:hover,.stp.lern-seite .l-aktion .btn-d:hover{background:#3a3a36}
+.stp.lern-seite .lp .btn-o,.stp.lern-seite .l-aktion .btn-o{background:#fff;color:var(--tinte);box-shadow:inset 0 0 0 2px var(--tinte)}
+.stp.lern-seite .lp .btn-o:hover,.stp.lern-seite .l-aktion .btn-o:hover{background:#EEF0F1}
+.stp.lern-seite .lp .btn:disabled,.stp.lern-seite .l-aktion .btn:disabled{background:var(--aus);color:#3A4046;box-shadow:none;cursor:not-allowed}
+.stp.lern-seite .lp .btn .ic,.stp.lern-seite .l-aktion .btn .ic{width:20px;height:20px}
+.stp.lern-seite .lp .opt{min-height:48px}
+/* cele dotyku co najmniej 44 px także w symulacjach (przełączniki, widok kamery) */
+.stp.lern-seite .l-karte.lp button{min-height:44px}
+
+/* ── Dolny pasek: przyciski kroku (np. „Kurve fahren”) obok „Zurück” i „Weiter” ── */
+.stp.lern-seite .l-slot{display:contents}
+.stp.lern-seite .l-aktion-innen{display:flex;align-items:center;gap:8px 14px}
+@media (min-width:861px){.stp.lern-seite .l-aktion .tipp{flex:1 1 0;min-width:0}}
+.stp.lern-seite .l-frei{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* kolejność w pasku: Zurück, przyciski kroku, podpowiedź, Weiter */
+.stp.lern-seite .l-aktion .inhalt-knopf{order:-2}.stp.lern-seite .l-aktion .l-zurueck-knopf{order:-1}.stp.lern-seite .l-aktion .tipp{order:1}.stp.lern-seite .l-aktion .knopf-signal.knopf-gross{order:2}
+.stp.lern-seite .l-aktion-innen:not(:has(.tipp)) .l-frei{flex:1 1 auto;justify-content:flex-end}
+.stp.lern-seite .l-frei .row-btn,.stp.lern-seite .l-frei .nav2{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.stp.lern-seite .l-frei .row-btn .btn,.stp.lern-seite .l-frei .nav2 .btn{flex:1 1 0}
+.stp.lern-seite .l-frei .gate-hint{flex:1 1 100%;margin:0;font-size:.88rem;font-weight:600;color:var(--text-2)}
+.stp.lern-seite .l-aktion .knopf .ic{width:20px;height:20px}
+.stp.lern-seite .l-aktion .knopf-signal.knopf-gross[disabled]::before{background:var(--aus)!important}
+.stp.lern-seite .l-zurueck-knopf svg{width:20px;height:20px}
+
+/* ── Hinweiskarten (gesperrt, abgelaufen, kein Zugriff) ── */
+.stp.lern-seite .l-hinweis{max-width:600px;width:100%;margin-inline:auto;padding:clamp(18px,3vw,30px);border-radius:6px;display:grid;gap:14px}
+.stp.lern-seite .l-hinweis .b-knoepfe{display:flex;flex-wrap:wrap;gap:10px}
+.stp.lern-seite .lern .ko-laden{margin:24px auto;max-width:760px}
+.stp.lern-seite .l-inhalt-sp{display:grid;gap:12px;min-width:0}
+.stp.lern-seite .l-stand .knopf-signal.knopf-gross svg{width:20px;height:20px}
+
+/* ── Tests und Prüfung, Fragenkatalog: Blätter wie in der Makieta (dort Inline-Stile) ── */
+.stp.lern-seite .t-modul-blatt{padding:clamp(10px,1.4vw,16px) clamp(16px,2vw,24px);border-radius:6px}
+.stp.lern-seite .t-modul-blatt h2{padding-top:10px}
+.stp.lern-seite .t-katalog{padding:clamp(16px,2vw,24px);border-radius:6px}
+.stp.lern-seite .t-pruefung .stand-wort svg{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:4px;fill:none;stroke:currentColor;stroke-width:2}
+.stp.lern-seite .f-blatt{padding:clamp(16px,2vw,24px);border-radius:6px;display:grid;gap:14px;align-content:start}
+.stp.lern-seite .f-themen button{padding-inline:6px}
+.stp.lern-seite .f-seite h3{margin-bottom:4px}
+
+/* ── Karte: Bausteine der Lektion ── */
+.stp.lern-seite .l-karte .lead{font-size:1.14rem;font-weight:500}
+.stp.lern-seite .l-karte>p,.stp.lern-seite .l-urteil p{margin:0}
+.stp.lern-seite .l-urteil-text{display:grid;gap:6px}
+.stp.lern-seite .l-urteil-text p{margin:0}
+.stp.lern-seite .l-urteil.neu:not(.gut):not(.schlecht):not(.warn){border-color:var(--tinte);background:#F1F3F4}
+.stp.lern-seite .l-meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-weight:600;color:var(--text-2)}
+.stp.lern-seite .l-einstieg-bild{display:block;width:100%;max-height:300px;object-fit:contain;border-radius:4px;background:#F1F3F4}
+.stp.lern-seite .l-einstieg-bild svg{display:block;width:100%;height:auto;max-height:300px}
+.stp.lern-seite .l-karte .s3d-cover{border-radius:4px;overflow:hidden}
+.stp.lern-seite .l-punkte.nummern li{padding-left:40px}
+.stp.lern-seite .l-punkte.nummern li::before{display:none}
+.stp.lern-seite .l-punkte .n{position:absolute;left:0;top:10px;display:grid;place-items:center;width:28px;height:28px;background:var(--tinte);color:#fff;font:700 .95rem/1 var(--lauf);transform:skewX(var(--schraeg))}
+.stp.lern-seite .l-punkte.l-reihen li{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:4px 18px}
+.stp.lern-seite .l-formel{padding:12px 16px;border-radius:4px;background:#F1F3F4;font:700 1.15rem/1.4 var(--lauf)}
+.stp.lern-seite .l-formel span{color:var(--warn)}
+.stp.lern-seite .l-vergleich{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.stp.lern-seite .l-vergleich>div{display:grid;gap:4px;padding:14px 16px;border-radius:4px;box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.18)}
+.stp.lern-seite .l-vergleich b{font:700 calc(1.2rem*var(--ks))/1.15 var(--kopf)}
+.stp.lern-seite .l-vergleich p{margin:0;font-size:.98rem}
+.stp.lern-seite .l-fakten{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+.stp.lern-seite .l-fakten div{padding-right:8px}
+.stp.lern-seite .l-video video{display:block;width:100%;border-radius:4px;background:var(--tinte)}
+.stp.lern-seite .l-karte .vs,.stp.lern-seite .l-karte .duo{border-radius:4px;background:#F1F3F4}
+/* Lückentext */
+.stp.lern-seite .l-lueckentext{font-size:1.12rem;line-height:2.4}
+.stp.lern-seite .l-luecke{display:inline-flex;align-items:center;gap:4px;min-width:96px;min-height:44px;margin:0 4px;padding:0 10px;vertical-align:middle;border:0;border-radius:3px;background:#fff;box-shadow:inset 0 -3px 0 var(--tinte),inset 0 0 0 1.5px rgba(29,33,37,.25);font:700 1.02rem/1.2 var(--lauf);color:var(--tinte);cursor:pointer}
+.stp.lern-seite .l-luecke.leer{background:#F1F3F4}
+.stp.lern-seite .l-luecke.right{background:var(--gut-bg);box-shadow:inset 0 0 0 2.5px var(--gut);color:var(--gut)}
+.stp.lern-seite .l-luecke.wrong{background:var(--schlecht-bg);box-shadow:inset 0 0 0 2.5px var(--schlecht);color:var(--schlecht)}
+.stp.lern-seite .l-luecke svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.stp.lern-seite .l-chips{display:flex;flex-wrap:wrap;gap:8px}
+.stp.lern-seite .l-chips .chip-knopf[disabled]{opacity:.45;cursor:default}
+.stp.lern-seite .l-chips .chip-knopf svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+/* Selbsteinschätzung */
+.stp.lern-seite .l-ziele{list-style:none;margin:0;padding:0}
+.stp.lern-seite .l-ziele li{display:grid;gap:8px;padding:12px 0;border-top:1px solid rgba(29,33,37,.1)}
+.stp.lern-seite .l-ziele li:first-child{border-top:0}
+.stp.lern-seite .l-ziele p{margin:0}
+.stp.lern-seite .l-skala{display:flex;flex-wrap:wrap;gap:8px}
+.stp.lern-seite .l-skala .chip-knopf{min-width:48px;justify-content:center}
+.stp.lern-seite .l-skala-text{display:flex;justify-content:space-between;gap:12px;font-size:.92rem;color:var(--text-2)}
+/* Fälle (Darf er fahren?) */
+.stp.lern-seite .l-faelle{list-style:none;margin:0;padding:0;display:grid}
+.stp.lern-seite .l-faelle li{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(29,33,37,.1)}
+.stp.lern-seite .l-faelle li:first-child{border-top:0}
+.stp.lern-seite .l-faelle p{display:grid;gap:1px;margin:0}
+.stp.lern-seite .l-faelle p span{font-size:.94rem;color:var(--text-2)}
+.stp.lern-seite .l-karte .av{background:#F1F3F4}
+.stp.lern-seite .l-fall{border-radius:4px;box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.2);background:#fff;touch-action:pan-y}
+.stp.lern-seite .l-fall-zahl{text-align:center}
+.stp.lern-seite .l-marke-wort{display:inline-flex;align-items:center;gap:4px;font-weight:700;font-size:.9rem;white-space:nowrap}
+.stp.lern-seite .l-marke-wort svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.stp.lern-seite .l-marke-wort.gut{color:var(--gut)}.stp.lern-seite .l-marke-wort.schlecht{color:var(--schlecht)}
+/* Bild mit Punkten */
+.stp.lern-seite .l-hotspot{position:relative;border-radius:4px;overflow:hidden;background:#F1F3F4;box-shadow:0 0 0 1px rgba(29,33,37,.14)}
+.stp.lern-seite .l-hotspot img{display:block;width:100%;height:auto}
+.stp.lern-seite .l-punkt{position:absolute;display:grid;place-items:center;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.stp.lern-seite .l-punkt span{width:22px;height:22px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 3px #fff,0 2px 8px rgba(29,33,37,.45)}
+.stp.lern-seite .l-punkt[data-s="fertig"] span{background:var(--lauf-farbe)}
+.stp.lern-seite .l-punkt[aria-pressed="true"] span{background:var(--tinte);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--tinte)}
+
+/* ── Lernhilfe ── */
+.stp.lern-seite .l-hilfe-ich{justify-self:end;max-width:85%;margin:0;padding:8px 12px;border-radius:4px;background:var(--tinte);color:var(--hell)}
+.stp.lern-seite .l-hilfe-antwort{display:grid;gap:8px}
+.stp.lern-seite .l-hilfe-antwort p{margin:0}
+.stp.lern-seite .l-hilfe-beispiel{display:grid;gap:2px;padding:10px 14px;border-radius:3px;background:#F1F3F4}
+.stp.lern-seite .l-hilfe-check{display:grid;gap:8px;padding-top:6px;border-top:1px solid rgba(29,33,37,.12)}
+.stp.lern-seite .l-hilfe-check p{margin:0}
+.stp.lern-seite .l-hilfe .l-opt{min-height:48px}
+.stp.lern-seite .l-markiert.unten{transform:translate(-50%,14px)}
+.stp.lern-seite .l-dialog h2{font-size:calc(1.5rem*var(--ks));line-height:1.1}
+
+/* ── Fokus und Ruhe ── */
+.stp.lern-seite .l-karte [tabindex="-1"]:focus,.stp.lern-seite .p-seite [tabindex="-1"]:focus,.stp.lern-seite .f-seite [tabindex="-1"]:focus{outline:none}
+@media (prefers-reduced-motion:reduce){
+  .stp.lern-seite .lp *{animation:none!important;transition:none!important}
+}
+
+@media (max-width:860px){
+  .stp.lern-seite .l-aktion .tipp{order:-10}
+  .stp.lern-seite .l-frei{flex:1 1 100%;order:-9}
+  .stp.lern-seite .l-frei .row-btn .btn,.stp.lern-seite .l-frei>.btn{flex:1 1 0}
+  .stp.lern-seite .l-punkte.l-reihen li{grid-template-columns:minmax(0,1fr)}
+  .stp.lern-seite:has(.l-aktion) .kasse-fuss{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  .stp.lern-seite .l-hinweis{margin-top:8px}
+  .stp.lern-seite .f-seite .l-zurueck{margin-bottom:-8px}
+}
+
+/* Auswahlchips als Radiogruppe (Anzahl der Fragen): gewählt wie aria-pressed in bereich.css */
+.stp.lern-seite .chip-knopf[aria-checked="true"]{background:var(--tinte);color:var(--hell);box-shadow:none}
+/* kurze Seiten (abgelaufen, kein Zugriff): Fußzeile unten am Fenster */
+.stp.lern-seite>.kasse-fuss{margin-top:auto}

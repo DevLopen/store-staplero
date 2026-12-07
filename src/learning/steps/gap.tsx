@@ -1,13 +1,14 @@
 import { ReactNode } from "react";
 import { GapData } from "../types";
-import { Actions, Nav, usePlayer } from "../LessonPlayer";
+import { Bar, Nav, usePlayer } from "../LessonPlayer";
+import { IC } from "../LearnShell";
 import type { StepProps } from ".";
 
 interface GapState { fill: (string | null)[]; checked: boolean; ok: boolean }
 
 /** Luki wypełniane po kolei słowami z puli; po błędzie złe luki same się czyszczą. */
 export function GapStep({ data, last, finishLabel }: StepProps<GapData>) {
-    const { x, t, useStepState, openSheet, next } = usePlayer();
+    const { x, t, useStepState, openSheet, next, back, stepIndex } = usePlayer();
     const n = data.answer.length;
     const [st, setSt] = useStepState<GapState>({ fill: Array(n).fill(null), checked: false, ok: false });
     const chipText = (id: string) => x(data.chips.find(c => c.id === id)?.text);
@@ -28,9 +29,9 @@ export function GapStep({ data, last, finishLabel }: StepProps<GapData>) {
         const i = Number(m[1]) - 1, v = st.fill[i];
         const cls = st.checked && v ? (right(i) ? "right" : "wrong") : "";
         parts.push(
-            <button key={k} type="button" aria-label={t("gap", { n: i + 1 })} className={`blank ${v ? "" : "empty"} ${cls}`}
+            <button key={k} type="button" aria-label={`${t("gap", { n: i + 1 })}${v ? `: ${chipText(v)}` : ""}${cls ? `, ${t(cls === "right" ? "wRight" : "wWrong")}` : ""}`} className={`l-luecke ${v ? "" : "leer"} ${cls}`}
                 onClick={() => !st.ok && setSt(s => ({ ...s, checked: false, fill: s.fill.map((f, j) => j === i ? null : f) }))}>
-                {v ? chipText(v) : "______"}
+                {cls === "right" ? IC.haken : cls === "wrong" ? IC.kreuz : null}{v ? chipText(v) : "\u00a0"}
             </button>
         );
     });
@@ -47,17 +48,17 @@ export function GapStep({ data, last, finishLabel }: StepProps<GapData>) {
     };
 
     return <>
-        <h2 className="q">{x(data.title)}</h2>
-        <p className="small">{x(data.lead) || t("gapHelp")}</p>
-        <div className="gap-text">{parts}</div>
-        <div className="chips">{data.chips.map(c => (
-            <button key={c.id} className="chip" type="button" disabled={used.includes(c.id) || st.ok}
+        <h2>{x(data.title)}</h2>
+        <p className="l-klein">{x(data.lead) || t("gapHelp")}</p>
+        <p className="l-lueckentext">{parts}</p>
+        <div className="l-chips">{data.chips.map(c => (
+            <button key={c.id} className="chip-knopf" type="button" disabled={used.includes(c.id) || st.ok}
                 onClick={() => setSt(s => { const k = s.fill.indexOf(null); return k < 0 ? s : { ...s, checked: false, fill: s.fill.map((f, j) => (j === k ? c.id : f)) }; })}>
                 {x(c.text)}
             </button>
         ))}</div>
         {st.ok
             ? <Nav label={last ? finishLabel : undefined} />
-            : <Actions hint={full ? undefined : t("fillAll")}><button className="btn btn-d" type="button" disabled={!full} onClick={check}>{t("check")}</button></Actions>}
+            : <Bar back={{ label: t("back"), onClick: back, hidden: stepIndex === 0 }} next={{ label: t("check"), onClick: check, disabled: !full, arrow: false }} tipp={full ? undefined : t("fillAll")} />}
     </>;
 }

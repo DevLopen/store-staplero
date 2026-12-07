@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { CasesData } from "../types";
-import { Actions, Nav, usePlayer } from "../LessonPlayer";
+import { Bar, Nav, usePlayer } from "../LessonPlayer";
+import { Opts } from "./quiz";
 import { personSVG } from "../sims/people";
 import type { StepProps } from ".";
 
@@ -30,7 +31,7 @@ const ic = (ok: boolean) => <svg className="ic" viewBox="0 0 24 24" aria-hidden=
 
 /** Karty osób: przegląd → decyzja przy każdej (przycisk albo przesunięcie karty) → podsumowanie. Jeden krok lekcji. */
 export function CasesStep({ data, last, finishLabel }: StepProps<CasesData>) {
-    const { x, t, lang, useStepState, openSheet, closeSheet } = usePlayer();
+    const { x, t, lang, useStepState, openSheet, closeSheet, back, stepIndex } = usePlayer();
     const f = (k: keyof typeof T, v: Record<string, string | number> = {}) => T[k][lang].replace(/\{(\w+)\}/g, (_, n) => String(v[n] ?? ""));
     const [st, setSt] = useStepState<{ i: number; answers: Record<number, boolean> }>({ i: -1, answers: {} });
     const cardRef = useRef<HTMLDivElement>(null);
@@ -38,30 +39,29 @@ export function CasesStep({ data, last, finishLabel }: StepProps<CasesData>) {
     const n = data.cases.length;
 
     if (st.i < 0) return <>
-        <h2 className="q">{x(data.title)}</h2>
-        <p className="txt">{x(data.text)}</p>
-        <div className="people">{data.cases.map(c => (
-            <div key={c.name}><Av look={c.look} /><p><b>{f("years", { name: c.name, age: x(c.facts[0]?.v) })}</b><span>{x(c.role)}</span></p></div>
-        ))}</div>
-        {x(data.note) && <p className="small">{x(data.note)}</p>}
-        <Actions><button className="btn btn-p" type="button" onClick={() => setSt(s => ({ ...s, i: 0 }))}>{f("first")}</button></Actions>
+        <h2>{x(data.title)}</h2>
+        <p className="lead">{x(data.text)}</p>
+        <ul className="l-faelle">{data.cases.map(c => (
+            <li key={c.name}><Av look={c.look} /><p><b>{f("years", { name: c.name, age: x(c.facts[0]?.v) })}</b><span>{x(c.role)}</span></p></li>
+        ))}</ul>
+        {x(data.note) && <p className="l-klein">{x(data.note)}</p>}
+        <Bar back={{ label: t("back"), onClick: back, hidden: stepIndex === 0 }} next={{ label: f("first"), onClick: () => setSt(s => ({ ...s, i: 0 })) }} />
     </>;
 
     if (st.i >= n) {
         const right = data.cases.filter((c, i) => st.answers[i] === c.ok).length;
         return <>
-            <h2 className="q">{f("result")}</h2>
-            <div className="res-big"><b>{right} / {n}</b><span className="small">{f("judged")}</span></div>
-            <div className="list">{data.cases.map((c, i) => {
+            <h2>{f("result")}</h2>
+            <div className="l-ergebnis-zahl neu"><b>{t("nOfRight", { a: right, b: n })}</b><span>{f("judged")}</span></div>
+            <ul className="l-faelle l-faelle-ergebnis">{data.cases.map((c, i) => {
                 const a = st.answers[i];
                 return (
-                    <div className="li" key={c.name}><Av look={c.look} />
-                        <div className="m"><b>{c.name}: {f(c.ok ? "yesL" : "noL")}</b><span>{x(c.rule)}</span></div>
-                        {a !== undefined && <span className={`mk ${a === c.ok ? "ok" : "no"}`} title={f(a === c.ok ? "rightA" : "wrongA")}>{ic(a === c.ok)}</span>}
-                    </div>
+                    <li key={c.name}><Av look={c.look} />
+                        <p><b>{c.name}: {f(c.ok ? "yesL" : "noL")}</b><span>{x(c.rule)}</span></p>
+                        {a !== undefined && <span className={`l-marke-wort ${a === c.ok ? "gut" : "schlecht"}`}>{ic(a === c.ok)}{f(a === c.ok ? "rightA" : "wrongA")}</span>}
+                    </li>
                 );
-            })}</div>
-            <p className="small"><span className="mk ok inl">{ic(true)}</span> {f("rightA")} <span className="mk no inl">{ic(false)}</span> {f("wrongA")}</p>
+            })}</ul>
             <Nav label={last ? finishLabel : undefined} />
         </>;
     }
@@ -80,8 +80,8 @@ export function CasesStep({ data, last, finishLabel }: StepProps<CasesData>) {
     };
     const el = () => cardRef.current;
     return <>
-        <h2 className="q">{f("may", { name: c.name })}</h2>
-        <div className="card" ref={cardRef}
+        <h2>{f("may", { name: c.name })}</h2>
+        <div className="card l-fall" ref={cardRef}
             onPointerDown={e => { drag.current = { on: true, sx: e.clientX, dx: 0 }; el()?.classList.add("drag"); el()?.setPointerCapture(e.pointerId); }}
             onPointerMove={e => { if (!drag.current.on) return; drag.current.dx = e.clientX - drag.current.sx; const d = drag.current.dx; if (el()) el()!.style.transform = `translateX(${d * .7}px) rotate(${d / 40}deg)`; }}
             onPointerUp={() => { const d = drag.current; if (!d.on) return; d.on = false; el()?.classList.remove("drag"); if (el()) el()!.style.transform = ""; if (Math.abs(d.dx) > 90) decide(d.dx > 0); }}
@@ -90,7 +90,8 @@ export function CasesStep({ data, last, finishLabel }: StepProps<CasesData>) {
             <dl className="facts">{c.facts.map((r, k) => <div key={k}><dt>{x(r.k)}</dt><dd>{x(r.v)}</dd></div>)}</dl>
             <p className="say">{x(c.say)}</p>
         </div>
-        <div className="swipe-tip"><span>← {f("noL")}</span><span>{f("caseOf", { a: st.i + 1, b: n })}</span><span>{f("yesL")} →</span></div>
-        <Actions><div className="row-btn"><button className="btn btn-o" type="button" onClick={() => decide(false)}>{f("no")}</button><button className="btn btn-d" type="button" onClick={() => decide(true)}>{f("yes")}</button></div></Actions>
+        <p className="l-klein l-fall-zahl">{f("caseOf", { a: st.i + 1, b: n })}</p>
+        <Opts labels={[f("no"), f("yes")]} order={[0, 1]} picked={st.answers[st.i] === undefined ? null : st.answers[st.i] ? 1 : 0} correct={c.ok ? 1 : 0} onPick={k => decide(k === 1)} zwei />
+        <Nav disabled hint={t("chooseOne")} />
     </>;
 }

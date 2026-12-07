@@ -62,7 +62,8 @@ export const useLesson = (courseId: string, lessonId: string, draft = false) =>
         queryKey: ["learning", "lesson", courseId, lessonId, draft],
         queryFn: () => req<LessonResponse>(`/courses/${courseId}/lessons/${lessonId}${draft ? "?draft=1" : ""}`),
         staleTime: 60_000,
-        retry: (n, e: any) => e?.status !== 403 && e?.status !== 404 && n < 2,
+        // 423 (moduł zablokowany) to odpowiedź, nie błąd sieci: bez ponawiania, od razu ekran „Modul gesperrt”
+        retry: (n, e: any) => e?.status !== 403 && e?.status !== 404 && e?.status !== 423 && n < 2,
     });
 
 export const submitCheck = (courseId: string, lessonId: string, answers: number[]) =>

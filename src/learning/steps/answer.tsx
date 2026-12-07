@@ -21,14 +21,15 @@ export function isAnswered(it: ChoiceItem, a: number | undefined) {
     return true;
 }
 
+/** Odpowiedź w teście (bez podpowiedzi): opcje jak w makiecie (znacznik, tekst), jedna albo kilka, albo liczba. Działa dla 2-4 (i więcej) odpowiedzi. */
 export function AnswerInput({ it, value, onChange, seed }: { it: ChoiceItem; value: number | undefined; onChange: (a: number | undefined) => void; seed: string }) {
     const { x, t } = usePlayer();
-    const img = it.img && <img className="q-img" src={it.img} alt="" loading="lazy" />;
+    const img = it.img && <img className="l-frage-bild" src={it.img} alt="" loading="lazy" />;
     if (isNumeric(it)) return <>
         {img}
-        <label className="num-in">
+        <label className="l-zahl">
             <span>{t("numLabel")}</span>
-            <span className="num-box">
+            <span className="feld">
                 <input type="text" inputMode="numeric" autoComplete="off" value={value === undefined ? "" : String(value)}
                     onChange={e => { const d = e.target.value.replace(/\D/g, "").slice(0, 7); onChange(d ? Number(d) : undefined); }} />
                 <b>{it.unit}</b>
@@ -37,16 +38,21 @@ export function AnswerInput({ it, value, onChange, seed }: { it: ChoiceItem; val
     </>;
     const multi = Array.isArray(it.correct);
     const order = permOf(it.options.length, `${it.q.de ?? ""}|${seed}`);
+    const zwei = it.options.length === 2 && it.options.map(o => x(o)).join("").length < 44;
     return <>
         {img}
-        {multi && <p className="small multi-hint">{t("pickN", { n: (it.correct as number[]).length })}</p>}
-        <div className="opts">{order.map(j => {
+        {multi && <p className="l-klein">{t("pickN", { n: (it.correct as number[]).length })}</p>}
+        <div className={`l-opts${zwei ? " zwei" : ""}`} role={multi ? "group" : "radiogroup"} aria-label={t("answers")}>{order.map(j => {
             const on = multi ? !!((value ?? 0) & (1 << j)) : value === j;
-            return <button key={j} type="button" role={multi ? "checkbox" : undefined} aria-checked={multi ? on : undefined} aria-pressed={multi ? undefined : on}
-                className={`opt ${on ? "sel" : ""} ${multi ? "multi" : ""}`}
+            return <button key={j} type="button" role={multi ? "checkbox" : "radio"} aria-checked={on}
+                className={`l-opt${multi ? " mehr" : ""}`}
                 onClick={() => onChange(multi ? ((value ?? 0) ^ (1 << j)) || undefined : j)}>
-                {multi && <i className="box" aria-hidden="true" />}{x(it.options[j])}
+                <span className="mk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span>{x(it.options[j])}</span>
             </button>;
         })}</div>
     </>;
 }
+
+/** Tekst podpowiedzi przy wyłączonym „Weiter”: ile zaznaczyć, wpisz liczbę albo wybierz jedną. */
+export const answerTip = (it: ChoiceItem, t: (k: "pickNt" | "numTip" | "chooseOne", v?: Record<string, number>) => string) =>
+    isNumeric(it) ? t("numTip") : Array.isArray(it.correct) ? t("pickNt", { n: it.correct.length }) : t("chooseOne");

@@ -8,36 +8,33 @@ import { CoverScene, S3 } from "../sims/lazy3d";
 import "../sims/tech.css";
 import { HairlineFigure } from "../hairline";
 import { StopChart } from "./stopchart";
+import { IC } from "../LearnShell";
 
 const cap = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
 
-/** Kernpunkte: numery tylko, gdy kolejność ma znaczenie (`ordered`), inaczej neutralny znacznik. */
+/** Kernpunkte: numery tylko, gdy kolejność ma znaczenie (`ordered`, zwykłe 1 2 3), inaczej ukośny znacznik jak w makiecie. */
 export function Points({ points, ordered, rows }: { points: KeyPoint[]; ordered?: boolean; rows?: boolean }) {
     const { x } = usePlayer();
-    if (rows) return <ul className="kp-rows">{points.map((p, i) => <li key={i}>{x(p.k) && <b>{x(p.k).replace(/:$/, "")}</b>}<span>{cap(x(p.v))}</span></li>)}</ul>;
+    if (rows) return <ul className="l-punkte l-reihen">{points.map((p, i) => <li key={i}>{x(p.k) && <b>{x(p.k).replace(/:$/, "")}</b>}<span>{cap(x(p.v))}</span></li>)}</ul>;
+    const Tag = ordered ? "ol" : "ul";
     return (
-        <ul className="kp">
+        <Tag className={`l-punkte${ordered ? " nummern" : ""}`}>
             {points.map((p, i) => (
-                <li key={i}>
-                    {ordered ? <span className="n">{i + 1}</span> : <span className="mark" aria-hidden="true" />}
-                    <span>{x(p.k) && <b>{x(p.k)}</b>} {x(p.v)}</span>
-                </li>
+                <li key={i}>{ordered && <span className="n" aria-hidden="true">{i + 1}</span>}{x(p.k) && <b>{x(p.k)}</b>} {x(p.v)}</li>
             ))}
-        </ul>
+        </Tag>
     );
 }
 
 export function IntroStep({ data, last, finishLabel }: StepProps<IntroData>) {
     const { x, t } = usePlayer();
     return <>
-        {data.image === "blueprint" ? <div className="hero-img" dangerouslySetInnerHTML={{ __html: BLUEPRINT }} />
-            : data.image === "forklift" ? <S3 cls="s3d-cover" fallback={<div className="cover" dangerouslySetInnerHTML={{ __html: forkliftSVG({ load: "pallet", draw: true }, "", "", 100).html }} />}><CoverScene label={x(data.title)} /></S3>
-            : data.image && <img className="hero-img" src={data.image} alt="" />}
-        <div style={{ display: "grid", gap: 10 }}>
-            <h1 className="h1">{x(data.title)}</h1>
-            <p className="txt">{x(data.text)}</p>
-        </div>
-        {data.meta?.length ? <div className="meta">{data.meta.map((m, i) => <span key={i}>{x(m)}</span>)}</div> : null}
+        {data.image === "blueprint" ? <div className="l-einstieg-bild" dangerouslySetInnerHTML={{ __html: BLUEPRINT }} />
+            : data.image === "forklift" ? <S3 cls="s3d-cover" fallback={<div className="l-einstieg-bild" dangerouslySetInnerHTML={{ __html: forkliftSVG({ load: "pallet", draw: true }, "", "", 100).html }} />}><CoverScene label={x(data.title)} /></S3>
+            : data.image && <img className="l-einstieg-bild" src={data.image} alt="" />}
+        <h2>{x(data.title)}</h2>
+        <p className="lead">{x(data.text)}</p>
+        {data.meta?.length ? <p className="l-meta">{data.meta.map((m, i) => <span key={i}>{x(m)}</span>)}</p> : null}
         <Nav label={last ? finishLabel : t("start")} />
     </>;
 }
@@ -45,36 +42,37 @@ export function IntroStep({ data, last, finishLabel }: StepProps<IntroData>) {
 export function LearnStep({ data, last, finishLabel }: StepProps<LearnData>) {
     const { x, t } = usePlayer();
     return <>
-        <h2 className="q">{x(data.title)}</h2>
-        <div className="learn">
-            <p className="lead">{x(data.lead)}</p>
-            {data.formula?.length ? (
-                <div className="formula">{x(data.formula[0])} ={data.formula.slice(1).map((f, i) => <Fragment key={i}>{i ? " ×" : ""} <span>{x(f)}</span></Fragment>)}</div>
-            ) : null}
-            {data.compare?.length ? (
-                <div className="cmp">{data.compare.map((c, i) => <div key={i}><span className="k">{x(c.label)}</span><b>{x(c.title)}</b><p>{x(c.text)}</p></div>)}</div>
-            ) : null}
-            {data.figure && <HairlineFigure data={data.figure} />}
-            {data.chart && <StopChart data={data.chart} />}
-            {data.facts?.length ? <div className="hl-facts">{data.facts.map((f, i) => <div key={i}><b>{x(f.v)}</b><span>{x(f.k)}</span></div>)}</div> : null}
-            <Points points={data.points} ordered={data.ordered} rows={data.layout === "rows"} />
-            {x(data.merke) && <div className="merke"><b>{t("merke")}</b>{x(data.merke)}</div>}
-            {x(data.src) && <p className="src">{t("source")}: {x(data.src)}</p>}
-        </div>
+        <h2>{x(data.title)}</h2>
+        <p className="lead">{x(data.lead)}</p>
+        {data.formula?.length ? (
+            <div className="l-formel">{x(data.formula[0])} ={data.formula.slice(1).map((f, i) => <Fragment key={i}>{i ? " ×" : ""} <span>{x(f)}</span></Fragment>)}</div>
+        ) : null}
+        {data.compare?.length ? (
+            <div className="l-vergleich">{data.compare.map((c, i) => <div key={i}><span className="l-klein">{x(c.label)}</span><b>{x(c.title)}</b><p>{x(c.text)}</p></div>)}</div>
+        ) : null}
+        {data.figure && <HairlineFigure data={data.figure} />}
+        {data.chart && <StopChart data={data.chart} />}
+        {data.facts?.length ? <dl className="p-fakten l-fakten">{data.facts.map((f, i) => <div key={i}><dd>{x(f.v)}</dd><dt>{x(f.k)}</dt></div>)}</dl> : null}
+        <Points points={data.points} ordered={data.ordered} rows={data.layout === "rows"} />
+        {x(data.merke) && <div className="l-merke"><b>{t("merke")}</b>{x(data.merke)}</div>}
+        {x(data.src) && <p className="l-quelle">{t("source")}: {x(data.src)}</p>}
         <Nav label={last ? finishLabel : undefined} />
     </>;
 }
 
+/** Wideo: z nagraniem odtwarzacz; bez nagrania krok jest dla kursanta ukryty (decyzja 5), ramkę z notatką widzi tylko admin w podglądzie. */
 export function VideoStep({ data, last, finishLabel }: StepProps<VideoData>) {
     const { x, t } = usePlayer();
     return <>
-        <h2 className="q">{x(data.title)}</h2>
+        <h2>{x(data.title)}</h2>
         {data.url ? (
-            <div className="video"><video src={data.url} poster={data.poster} controls playsInline preload="metadata" /></div>
-        ) : <>
-            <div className="video"><span className="tag">{t("videoSlot")}</span><div className="pl"><svg viewBox="0 0 10 12" width="20" height="20" fill="#fff" style={{ marginLeft: 3 }}><path d="M0 0l10 6-10 6z" /></svg></div></div>
-            {x(data.brief) && <div className="todo"><b>{t("videoBrief")}</b><span>{x(data.brief)}</span>{x(data.length) && <span>{t("length", { l: x(data.length) })}</span>}</div>}
-        </>}
+            <div className="l-video"><video src={data.url} poster={data.poster} controls playsInline preload="metadata" /></div>
+        ) : (
+            <div className="l-platz">{IC.spiel}<strong>{t("videoSlot")}</strong>
+                {x(data.brief) && <span>{t("videoBrief")}: {x(data.brief)}</span>}
+                {x(data.length) && <span>{t("length", { l: x(data.length) })}</span>}
+            </div>
+        )}
         <Nav label={last ? finishLabel : undefined} />
     </>;
 }
@@ -82,7 +80,7 @@ export function VideoStep({ data, last, finishLabel }: StepProps<VideoData>) {
 export function SummaryStep({ data, last, finishLabel }: StepProps<SummaryData>) {
     const { x } = usePlayer();
     return <>
-        <h2 className="q">{x(data.title)}</h2>
+        <h2>{x(data.title)}</h2>
         <Points points={data.points} ordered={data.ordered} />
         <Nav label={last ? finishLabel : undefined} />
     </>;
