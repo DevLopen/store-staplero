@@ -245,27 +245,39 @@
 /* ═════════ Wybór „Kurssprache” (lista kursów i karta kursu, komponent KursspracheWahl; właściciel, 7.12.2026) ═════════
    Same flagi z ukośnym cięciem jak w hero, „Alle Sprachen” jako tekst, zawijanie zamiast przewijania w bok.
    Nazwa języka w title, aria-label i ukrytym tekście; pod wyborem linia „Ihre Kurssprache: …” (miejsce zarezerwowane, bez skoku układu). */
+/* Runda 2 (właściciel: „jakby coś się nie zaczytało”): każda opcja ma wyraźne pole w ukośnym cięciu
+   (białe tło, obwódka #767C82: 3,5:1 do betonu #E6E8E9 i 4,5:1 do bieli), flaga w środku z cienką ciemną krawędzią.
+   Wybrane pole: pomarańczowa obwódka 3 px. „Alle Sprachen” w tym samym polu i tej samej wysokości. To samo w hero (anpassungen.css). */
 .stp .chips.ks-wahl{flex-wrap:wrap;overflow:visible;align-items:center;gap:6px 8px;margin:0;padding:2px 0 0;min-height:50px}
-.stp .ks-wahl .ks-alle{flex:none}
-.stp .ks-flagge{position:relative;flex:none;display:block;width:60px;height:48px;cursor:pointer}
+.stp .ks-flagge,.stp .ks-wahl .ks-alle{position:relative;isolation:isolate;flex:none;height:48px;cursor:pointer}
+.stp .ks-flagge{display:block;width:62px}
 .stp .ks-flagge input{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .stp .ks-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-:root .stp .ks-flagge .fl{left:9px;right:9px;top:10px;bottom:10px}
-:root .stp .ks-flagge:has(input:checked) .fl{transform:skewX(var(--schraeg)) translateY(-3px);box-shadow:0 0 0 2px #fff,0 0 0 5px var(--signal),0 14px 20px -8px rgba(29,33,37,.6)}
-:root .stp .ks-flagge:has(input:focus-visible){outline:3px solid var(--tinte);outline-offset:1px;border-radius:2px}
+.stp .ks-flagge::before,.stp .ks-wahl .ks-alle::before{content:"";position:absolute;inset:2px 8px;z-index:-1;border-radius:3px;transform:skewX(var(--schraeg));
+  background:var(--karte);box-shadow:inset 0 0 0 1.5px #767C82;transition:box-shadow .2s}
+.stp .ks-wahl .ks-alle{min-height:48px;padding:0 22px;border-radius:0;background:none;box-shadow:none;font-weight:600}
+.stp .ks-wahl .ks-alle:hover,.stp .ks-wahl .ks-alle:has(input:checked){background:none;color:var(--text);box-shadow:none}
+.stp .ks-wahl .ks-alle:has(input:checked){font-weight:800}
+:root .stp .ks-flagge .fl,:root .stp .ks-flagge .fl-pl{left:17px;right:17px;top:12px;bottom:12px;border-radius:1px;transform:skewX(var(--schraeg));box-shadow:0 0 0 1px rgba(29,33,37,.45)}
+.stp .ks-flagge:has(input:checked)::before,.stp .ks-wahl .ks-alle:has(input:checked)::before{box-shadow:inset 0 0 0 3px var(--signal),0 8px 14px -8px rgba(29,33,37,.45)}
+:root .stp .ks-flagge:has(input:focus-visible),:root .stp .ks-wahl .ks-alle:has(input:focus-visible){outline:3px solid var(--tinte);outline-offset:2px;border-radius:2px}
 .stp .ks-gewaehlt{min-height:1.5em;margin:8px 0 0;font-size:.95rem;line-height:1.5;color:var(--text)}
 .stp .ks-gewaehlt strong{font-weight:700}
 @media (max-width:860px){
-  /* Dwie linie flag: miejsce zarezerwowane, zanim przyjdą języki z API (CLS) */
-  .stp .chips.ks-wahl,.stp .kz-filter .chips.ks-wahl,.stp .kp .chips.ks-wahl{gap:6px;margin:0;padding:2px 0 0;min-height:104px;align-content:flex-start;flex-wrap:wrap;overflow:visible}
-  .stp .ks-flagge{width:56px}
+  /* Dwie linie pól: miejsce zarezerwowane, zanim przyjdą języki z API (CLS) */
+  .stp .chips.ks-wahl,.stp .kz-filter .chips.ks-wahl,.stp .kp .chips.ks-wahl{gap:6px 4px;margin:0;padding:2px 0 0;min-height:104px;align-content:flex-start;flex-wrap:wrap;overflow:visible}
+  .stp .ks-flagge{width:58px}
+  .stp .ks-wahl .ks-alle{padding:0 20px}
   .stp .ks-gewaehlt{margin-top:6px;font-size:.92rem}
 }
-/* Karta kursu na komputerze: wąski blok zakupu, flagi węższe (cel 44x44), żeby zmieściły się w jednej linii nad terminami */
+/* Karta kursu na komputerze: wąski blok zakupu, pola niższe (44 px) i węższe, żeby zmieściły się w jednej linii nad terminami */
 @media (min-width:861px){
-  .stp .kp .chips.ks-wahl{gap:6px;min-height:46px}
-  .stp .kp .ks-flagge{width:46px;height:44px}
-  :root .stp .kp .ks-flagge .fl{left:6px;right:6px;top:9px;bottom:9px}
+  .stp .kp .chips.ks-wahl{gap:4px;min-height:46px}
+  .stp .kp .ks-flagge,.stp .kp .ks-wahl .ks-alle{height:44px;min-height:44px}
+  .stp .kp .ks-flagge{width:46px}
+  .stp .kp .ks-flagge::before,.stp .kp .ks-wahl .ks-alle::before{inset:2px 5px}
+  .stp .kp .ks-wahl .ks-alle{padding:0 13px;font-size:.92rem}
+  :root .stp .kp .ks-flagge .fl,:root .stp .kp .ks-flagge .fl-pl{left:12px;right:12px;top:11px;bottom:11px}
   .stp .kp .ks-gewaehlt{margin-top:4px;font-size:.9rem}
 }
-@media (prefers-reduced-motion:reduce){:root .stp .ks-flagge .fl{transition:none}}
+@media (prefers-reduced-motion:reduce){.stp .ks-flagge::before,.stp .ks-wahl .ks-alle::before{transition:none}}
