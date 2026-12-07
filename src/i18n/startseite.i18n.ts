@@ -352,6 +352,7 @@ export const KURSSEITE = {
   sprachen: d("Sprachen", "Languages", "Języki", "Мови"),
   keinTermin: d("In dieser Sprache ist gerade kein Termin eingetragen.", "There is currently no date in this language.", "W tym języku nie ma teraz żadnego terminu.", "Цією мовою зараз немає запланованих дат."),
   frei: d("{frei}, {ort}", "{frei}, {ort}", "{frei}, {ort}", "{frei}, {ort}"),
+  zumKurs: d("Details zum Kurs", "Course details", "Szczegóły kursu", "Деталі курсу"),
   details: d("Kurs ansehen", "View course", "Zobacz kurs", "Переглянути курс"),
   alleFragen: d("Alle Fragen ansehen", "See all questions", "Zobacz wszystkie pytania", "Переглянути всі запитання"),
   summeLeer: d("Wählen Sie oben einen Termin.", "Choose a date above.", "Wybierz termin powyżej.", "Оберіть дату вище."),

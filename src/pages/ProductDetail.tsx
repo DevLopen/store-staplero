@@ -9,7 +9,7 @@ import Seo from "@/components/Seo";
 import OnlineBand from "@/components/staplero/OnlineBand";
 import KursspracheWahl from "@/components/staplero/KursspracheWahl";
 import { ENDONYM } from "@/components/staplero/sprache";
-import { FAQ, FRAGEN, KOPF, KURSSEITE, fill } from "@/i18n/startseite.i18n";
+import { FAQ, FRAGEN, KURSSEITE, fill } from "@/i18n/startseite.i18n";
 import { SITE_URL, kursJsonLd, kursSeo, kursUrl } from "@/seo/kurse.seo";
 import { BILD, geldFormat } from "@/pages/kurse/kursDaten";
 import "@/styles/staplero/makieta-kurs.css";
@@ -179,10 +179,27 @@ const LocationTab = ({ active, onClick, children }: { active: boolean; onClick: 
 
 /**
  * Pasek z ceną i przyciskiem na dole ekranu. Na telefonie, gdy jest widoczny, belka „Menü / Anrufen” chowa się
- * (dwa paski naraz zasłaniały za dużo ekranu). Menu zostaje pod ręką: przycisk menu w pasku, a po przewinięciu
- * w górę belka wraca. Klasy na <html>, wygląd w kurse-uklad.css.
+ * (dwa paski naraz zasłaniały za dużo ekranu). W pasku tylko cena i przycisk zakupu (właściciel, 7.12.2026);
+ * menu jest w górnym nagłówku tej strony (Kopf menueOben), a po przewinięciu w górę wraca też dolna belka.
+ * Klasy na <html>, wygląd w kurse-uklad.css.
  */
-const KaufLeiste = ({ menue, children }: { menue: string; children: React.ReactNode }) => {
+const PfeilRunter = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" /></svg>
+);
+
+/** Kotwica do sekcji: płynnie (bez animacji przy ograniczonym ruchu), potem fokus na nagłówku sekcji */
+const zuSektion = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const id = e.currentTarget.getAttribute("href")?.slice(1);
+  const ziel = id ? document.getElementById(id) : null;
+  if (!ziel) return;
+  e.preventDefault();
+  const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  ziel.scrollIntoView({ behavior: ruhig ? "auto" : "smooth", block: "start" });
+  ziel.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  history.replaceState(null, "", `#${id}`);
+};
+
+const KaufLeiste = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const html = document.documentElement;
     html.classList.add("stp-kaufleiste");
@@ -202,9 +219,6 @@ const KaufLeiste = ({ menue, children }: { menue: string; children: React.ReactN
   }, []);
   return (
     <div className="kauf-leiste">
-      <button type="button" className="kl-menue" aria-label={menue} onClick={() => document.getElementById("menue-knopf")?.click()}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M3 16h18" /></svg>
-      </button>
       {children}
     </div>
   );
@@ -458,7 +472,7 @@ const ProductDetail = () => {
         sprachen: availableLanguages,
         termine: allDates.filter(({ date }) => date.availableSpots > 0).map(({ date }) => ({ startDate: date.startDate, endDate: date.endDate, languages: date.languages })),
       })} />}
-      <Navbar cta={false} />
+      <Navbar cta={false} menueOben />
       <main id="inhalt" className="strecke">
         {/* Karta kursu jak karta produktu: z lewej treść (nagłówek, zdjęcie, co zawiera, opis, pytania),
             z prawej blok zakupu, który na komputerze stoi w miejscu przy przewijaniu. Na telefonie blok zakupu zaraz po nagłówku. */}
@@ -478,6 +492,13 @@ const ProductDetail = () => {
                 </dl>
               )}
             </div>
+            {/* Kotwice do szczegółów niżej na stronie (nie każdy wie, że opis i pytania są pod blokiem zakupu) */}
+            <p className="kp-sprung">
+              {(benefits.length > 0 || description) && (
+                <a href={benefits.length > 0 ? "#enthalten" : "#kursinfo"} onClick={zuSektion}><PfeilRunter />{tr(KURSSEITE.zumKurs)}</a>
+              )}
+              <a href="#fragen" onClick={zuSektion}><PfeilRunter />{tr(FRAGEN.titel)}</a>
+            </p>
           </div>
 
           <div className="kauf blatt" id="kauf">
@@ -603,7 +624,7 @@ const ProductDetail = () => {
               </figure>
               {benefits.length > 0 && (
                 <section className="kp-enthalten" id="enthalten">
-                  <h2>{t("products.included")}</h2>
+                  <h2 tabIndex={-1}>{t("products.included")}</h2>
                   <ul className="haken">{benefits.map((b, i) => <li key={i}>{renderInline(b)}</li>)}</ul>
                 </section>
               )}
@@ -611,14 +632,14 @@ const ProductDetail = () => {
 
             {description && (
               <section className="kp-text" id="kursinfo">
-                <h2>{t("products.aboutCourse")}</h2>
+                <h2 tabIndex={-1}>{t("products.aboutCourse")}</h2>
                 <div className="k-text blatt"><RichText text={description} /></div>
               </section>
             )}
 
             <section className="kp-fragen" id="fragen">
               <div className="kp-fragen-kopf">
-                <h2>{tr(FRAGEN.titel)}</h2>
+                <h2 tabIndex={-1}>{tr(FRAGEN.titel)}</h2>
                 <p><Link className="textlink" to="/#fragen">{tr(KURSSEITE.alleFragen)}</Link></p>
               </div>
               <div className="fragen-liste blatt">
@@ -636,7 +657,7 @@ const ProductDetail = () => {
 
       {/* Cena i przycisk: pasek na dole, gdy przycisk w bloku zakupu zniknie z ekranu (telefon; komputer tylko przy niskim oknie, gdzie blok zakupu nie stoi w miejscu) */}
       {showStickyBar && (isOnline || bookableDates.length > 0) && (
-        <KaufLeiste menue={tr(KOPF.menue)}>
+        <KaufLeiste>
           <div>
             <p className="kl-summe">{geld(selected || isOnline ? total : grossPrice)}</p>
             <p className="kl-info">

@@ -16,6 +16,8 @@ export interface KopfProps {
   variante?: "start" | "seite" | "kasse";
   /** Odcinek „Termin wählen” w belce, domyślnie lista kursów /schulungen (także na stronie głównej). false = strona ma własny przycisk zakupu. */
   cta?: false | { href: string; label?: string };
+  /** Telefon: przycisk menu w górnym nagłówku (karta kursu, gdzie dolną belkę zastępuje pasek zakupu) */
+  menueOben?: boolean;
   // Dawne propsy Navbar (stare strony je przekazują, źródłem prawdy jest AuthContext)
   isLoggedIn?: boolean;
   isAdmin?: boolean;
@@ -40,7 +42,7 @@ const Pfeil = () => (
  * Komputer: logo w lewym górnym rogu, z prawej taśma: język, telefon, Anmelden, Termin wählen, Menü.
  * Telefon: u góry logo, język i konto; na dole belka pod kciukiem: Menü, Anrufen, Termin wählen.
  */
-const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: propAdmin, onLogout }: KopfProps) => {
+const Kopf = ({ variante = "seite", cta, menueOben, isLoggedIn: propLoggedIn, isAdmin: propAdmin, onLogout }: KopfProps) => {
   const { language, waehleSeite } = useKurssprache();
   const auth = useAuth();
   const navigate = useNavigate();
@@ -116,13 +118,19 @@ const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: prop
     <div className="stp stp-kopfbereich" data-variante={variante}>
       {variante === "start" && <a className="sprung" href="#inhalt">{t(KOPF.sprung)}</a>}
 
-      <header className="kopf">
+      <header className="kopf" data-menue-oben={menueOben ? "" : undefined}>
         <Link className="logo" to="/" aria-label={t(KOPF.startseite)}>
           <img src={logo} alt="Staplero" width={134} height={48} />
         </Link>
         <Sprachwahl ort="kopf" sprache={language} offen={swOffen === "kopf"}
           setOffen={(a) => { setSwOffen(a ? "kopf" : null); if (a) setMenue(false); }} onWahl={waehleSeite} />
         <Link className="login-kopf" to={kontoZiel} aria-label={kontoAria}><IconPerson /><span>{kontoText}</span></Link>
+        {menueOben && (
+          <button type="button" className="kopf-menue" aria-label={menue ? t(KOPF.schliessen) : t(KOPF.menue)} aria-expanded={menue} aria-controls="menue"
+            onTouchStart={vorladen} onFocus={vorladen} onClick={() => oeffneMenue(!menue, false)}>
+            <span className="striche" aria-hidden="true"><i /><i /></span>
+          </button>
+        )}
       </header>
 
       <div className="leiste" id="leiste" data-variante={variante}>
