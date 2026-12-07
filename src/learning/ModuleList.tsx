@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CourseOutline } from "./api";
 import { Lang, tx } from "./types";
@@ -34,8 +34,37 @@ export function ModuleList({ outline, lang, currentId, hier, kurz, q = "", onPic
     outline: CourseOutline; lang: Lang; currentId?: string | null; hier?: { id: string; a: number; b: number }; kurz?: boolean; q?: string; onPick?: () => void;
 }) {
     const [auf, setAuf] = useState<Record<string, boolean>>({});
+    // rozdział bieżącego tematu jest zawsze rozwinięty, także gdy jest już przerobiony; przy zmianie tematu
+    // ręczne zwinięcie jego rozdziału przestaje obowiązywać (pozostałe rozdziały zostają tak, jak je ustawił kursant)
+    const aktiv = hier?.id ?? currentId ?? null;
+    const aktivCh = aktiv ? outline.chapters.find(c => !c.locked && c.lessons.some(l => l.id === aktiv))?.id : undefined;
+    const [bylAktiv, setBylAktiv] = useState(aktiv);
+    if (bylAktiv !== aktiv) {
+        setBylAktiv(aktiv);
+        if (aktivCh && aktivCh in auf) setAuf(a => { const n = { ...a }; delete n[aktivCh]; return n; });
+    }
+    const listRef = useRef<HTMLOListElement>(null);
+    // spis w lekcji: bieżący temat przewinięty do widoku panelu (na komputerze od razu, na telefonie przy otwarciu szuflady)
+    useEffect(() => {
+        const ol = listRef.current;
+        if (!hier || !ol) return;
+        const zeig = () => {
+            const el = ol.querySelector<HTMLElement>('.l-thema[aria-current="page"]');
+            let box = ol.parentElement;
+            while (box && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+            if (!el || !box || box.clientHeight === 0) return;
+            const r = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+            const oben = Math.max(b.top, 0), unten = Math.min(b.bottom, window.innerHeight);
+            if (r.top >= oben + 8 && r.bottom <= unten - 8) return;
+            box.scrollTop += r.top - oben - (unten - oben - r.height) / 2;
+        };
+        zeig();
+        const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) zeig(); });
+        io.observe(ol);
+        return () => io.disconnect();
+    }, [hier?.id, aktivCh]); // eslint-disable-line react-hooks/exhaustive-deps
     let firstLocked = true;
-    return <ol className="l-module">{outline.chapters.map(c => {
+    return <ol className="l-module" ref={listRef}>{outline.chapters.map(c => {
         const st = chapterState(c, outline, hier?.id ?? currentId);
         const test = c.test;
         const min = c.lessons.reduce((a, l) => a + (l.durationMin ?? 0), 0);
@@ -50,7 +79,7 @@ export function ModuleList({ outline, lang, currentId, hier, kurz, q = "", onPic
         }
         const fertig = c.lessons.filter(l => outline.progress[l.id]?.completed).length;
         const wort = st === "fertig" ? f("done", lang) : fertig ? f("partial", lang, { a: fertig, b: c.lessons.length }) : f("open", lang);
-        const offen = auf[c.id] ?? st === "jetzt";
+        const offen = auf[c.id] ?? (c.id === aktivCh || st === "jetzt");
         return <li key={c.id} className="l-modul" data-s={st}>{marke}
             <details open={offen} onToggle={e => { const o = (e.currentTarget as HTMLDetailsElement).open; if (o !== offen) setAuf(a => ({ ...a, [c.id]: o })); }}>
                 <summary><span className="titel"><b>{title}</b><span>{meta}</span></span><span className="stand">{wort}</span>{IC.unten}</summary>
