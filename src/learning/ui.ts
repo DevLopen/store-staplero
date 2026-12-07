@@ -121,6 +121,15 @@ const UI = {
     tutorClose:  { de: "Lernhilfe schließen", en: "Close study help", pl: "Zamknij pomoc w nauce", uk: "Закрити помічника" },
     tutorField:  { de: "Deine Frage an die Lernhilfe", en: "Your question for the study help", pl: "Twoje pytanie do pomocy w nauce", uk: "Твоє питання помічнику" },
     examQuit:    { de: "Zurück zu den Tests", en: "Back to tests", pl: "Wróć do testów", uk: "Назад до тестів" },
+    // wyjście z testu (uwaga właściciela 7.12): odpowiedzi są tylko w pamięci strony, serwer dostaje je przy „Abgeben”
+    leaveCheckT: { de: "Modul-Check verlassen?", en: "Leave the module check?", pl: "Wyjść z testu modułu?", uk: "Вийти з перевірки модуля?" },
+    leaveCheck:  { de: "Deine Antworten werden nicht gespeichert. Beim nächsten Start bekommst du neue Fragen.", en: "Your answers will not be saved. Next time you start, you get new questions.", pl: "Twoje odpowiedzi nie zostaną zapisane. Przy następnym starcie dostaniesz nowe pytania.", uk: "Твої відповіді не збережуться. Під час наступного старту ти отримаєш нові питання." },
+    leaveExamT:  { de: "Prüfung verlassen?", en: "Leave the exam?", pl: "Wyjść z egzaminu?", uk: "Вийти з іспиту?" },
+    leaveExam:   { de: "Dieser Versuch wird nicht gewertet und nicht gespeichert. Die Zeit läuft nicht weiter. Beim nächsten Start bekommst du neue Fragen und wieder {m} Minuten.", en: "This attempt will not be scored or saved. The timer does not keep running. Next time you start, you get new questions and {m} minutes again.", pl: "To podejście nie zostanie ocenione ani zapisane. Czas nie biegnie dalej. Przy następnym starcie dostaniesz nowe pytania i znowu {m} minut.", uk: "Ця спроба не буде оцінена й не збережеться. Час не йде далі. Під час наступного старту ти отримаєш нові питання і знову {m} хвилин." },
+    backToTest:  { de: "Zurück zum Test", en: "Back to the test", pl: "Wróć do testu", uk: "Повернутися до тесту" },
+    backToExam:  { de: "Zurück zur Prüfung", en: "Back to the exam", pl: "Wróć do egzaminu", uk: "Повернутися до іспиту" },
+    leave:       { de: "Verlassen", en: "Leave", pl: "Wyjdź", uk: "Вийти" },
+    examLeave:   { de: "Prüfung verlassen", en: "Leave exam", pl: "Wyjdź z egzaminu", uk: "Вийти з іспиту" },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type UIKey = keyof typeof UI;

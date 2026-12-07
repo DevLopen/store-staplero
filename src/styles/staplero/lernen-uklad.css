@@ -164,3 +164,10 @@
    Makieta trzyma je na osobnych stronach (bez lektion-seite), w aplikacji to ta sama trasa co lekcja. */
 .stp.lern-seite.lektion-seite main.kasse2{padding-right:var(--gx)}
 .stp.lern-seite .l-karte.lp input[type="range"]{min-height:44px}
+/* Test modułu w układzie lekcji (spis „Kursinhalt” obok, uwaga właściciela 7.12) i wyjście z testu */
+.stp.lern-seite .l-buehne>.p-seite{max-width:none;padding-bottom:0}
+.stp.lern-seite .p-kopf .knopf-text{flex:none}
+.stp.lern-seite .p-kopf .p-raus{margin-left:auto}
+.stp.lern-seite .l-dialog .b-knoepfe{display:flex;flex-wrap:wrap;gap:10px}
+.stp.lern-seite .l-dialog p{margin:0}
+@media (max-width:860px){.stp.lern-seite .p-kopf .p-raus{order:3;margin-left:0}}

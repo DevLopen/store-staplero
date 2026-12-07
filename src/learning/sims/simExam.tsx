@@ -19,7 +19,7 @@ const ohneEine = (s: string) => s.split(/(?<=[.!?])\s+/).filter(z => z && !EINE.
 const zwei = (n: number) => String(n).padStart(2, "0");
 
 export function FinalExamSim({ data, last, finishLabel }: StepProps<SimData>) {
-    const { x, t, useStepState, lesson, links, praxisTermin, next } = usePlayer();
+    const { x, t, useStepState, lesson, links, praxisTermin, next, exit, setGuard, leave } = usePlayer();
     const nav = useNavigate();
     // wejście ze strony testów: „Weiter” po zdanym egzaminie i tak wraca do testów, więc bez drugiego przycisku z tym samym celem
     const ausTests = useSearchParams()[0].get("test") === "1";
@@ -45,6 +45,10 @@ export function FinalExamSim({ data, last, finishLabel }: StepProps<SimData>) {
         setNow(Date.now());
         window.scrollTo(0, 0);
     };
+    // egzamin trwa: odpowiedzi i czas są tylko w pamięci strony, wyjście kończy próbę bez zapisu (okno mówi to wprost)
+    const trwa = !!st.started && !st.done;
+    useEffect(() => { setGuard(trwa); }, [trwa, setGuard]);
+    useEffect(() => () => setGuard(false), [setGuard]);
     const right = st.done ? st.order.filter(k => isRight(items[k], st.ans[k])).length : 0;
     const total = st.order.length, pct = total ? Math.round(right / total * 100) : 0, ok = st.done && pct >= pass;
     useEffect(() => { if (ok && praxisTermin) { let on = true; praxisTermin().then(v => on && setPraxis(v)); return () => { on = false; }; } }, [ok, praxisTermin]);
@@ -114,6 +118,7 @@ export function FinalExamSim({ data, last, finishLabel }: StepProps<SimData>) {
     return <>
         <div className="p-kopf">
             <div className="links"><h1>{x(data.title)}</h1><span className="l-klein">{T("Frage {i} von {n}", { i: st.i + 1, n })} · {t("answeredN", { n: answered })}</span></div>
+            <button type="button" className="knopf knopf-text p-raus" onClick={() => leave(exit.to)}>{t("examLeave")}</button>
             <span className={`p-uhr${left < 300 ? " knapp" : ""}`} role="timer" aria-label={T("Restzeit")}>{IC.uhr}{zwei(Math.floor(left / 60))}:{zwei(left % 60)}{left < 300 && <span className="nur-leser"> {t("lessTime")}</span>}</span>
         </div>
         <div className="l-spur" aria-hidden="true">{st.order.map((j, q) => <i key={j} data-s={q === st.i ? "jetzt" : isAnswered(items[j], st.ans[j]) ? "fertig" : undefined} />)}</div>

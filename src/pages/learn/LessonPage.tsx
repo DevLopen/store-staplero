@@ -75,7 +75,9 @@ export default function LessonPage() {
     const start = (testMode || examStep >= 0) && testStep >= 0 ? testStep
         : draft && sp.get("step") ? Math.min(Number(sp.get("step")) || 0, steps.length - 1)
             : data.progress.completed ? 0 : data.progress.step;
-    const crumbs = [...crumbsBase, ...(testStep >= 0 && !draft ? [{ label: ui("testsLink", lang), to: `/lernen/${courseId}/tests` }] : []), { label: lessonTitle, to: `/lernen/${courseId}/${lessonId}${q}` }];
+    // okruszki i wyjście z testu zależnie od tego, skąd kursant przyszedł (strona testów: ?test=1)
+    const crumbs = [...crumbsBase, ...(testMode && !draft ? [{ label: ui("testsLink", lang), to: `/lernen/${courseId}/tests` }] : []), { label: lessonTitle, to: `/lernen/${courseId}/${lessonId}${q}` }];
+    const exit = testMode && !draft ? { label: ui("examQuit", lang), to: `/lernen/${courseId}/tests` } : { label: ui("toOverview", lang), to: `/lernen/${courseId}${q}` };
     const sidebarHead = (
         <div className="l-inhalt-kopf">
             <b>{courseTitle}</b>
@@ -100,6 +102,7 @@ export default function LessonPage() {
                 finishLabel={testMode ? testsLabel[lang] : data.nextLessonId ? ui("nextTopic", lang) : ui("finish", lang)}
                 links={{ tests: `/lernen/${courseId}/tests`, overview: `/lernen/${courseId}${q}`, account: "/dashboard" }}
                 praxisTermin={draft ? undefined : praxisTermin}
+                exit={exit}
                 sidebarHead={sidebarHead}
                 sidebar={outline.data ? close => <ModuleList outline={outline.data!} lang={lang} kurz q={q} hier={{ id: lessonId, a: shownPos, b: shownCount }} onPick={close} /> : undefined}
             />

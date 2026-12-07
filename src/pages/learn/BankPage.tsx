@@ -7,6 +7,7 @@ import { useParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import LearnShell, { datum, datumLang, IC, useLearnLang, ZurueckLink } from "@/learning/LearnShell";
 import Denied from "@/learning/Denied";
+import { useLeaveGuard } from "@/learning/LeaveGuard";
 import { answerBank, BankQuestion, BankResponse, resetBank, submitBankTest, useBank } from "@/learning/api";
 import { Lang, tx } from "@/learning/types";
 import { permOf } from "@/learning/shuffle";
@@ -75,6 +76,9 @@ const S = {
     submit: { de: "Test abgeben", en: "Submit test", pl: "Oddaj test", uk: "Здати тест" },
     open: { de: "{n} Fragen noch offen. Offene Fragen zählen als falsch.", en: "{n} questions still open. Open questions count as wrong.", pl: "Bez odpowiedzi: {n}. Pytania bez odpowiedzi liczą się jako błędne.", uk: "Без відповіді: {n}. Вони зараховуються як неправильні." },
     quit: { de: "Test abbrechen", en: "Cancel test", pl: "Przerwij test", uk: "Перервати тест" },
+    quitT: { de: "Test abbrechen?", en: "Cancel the test?", pl: "Przerwać test?", uk: "Перервати тест?" },
+    quitTxt: { de: "Deine Antworten in diesem Test werden nicht gespeichert und nicht gewertet.", en: "Your answers in this test will not be saved or scored.", pl: "Twoje odpowiedzi w tym teście nie zostaną zapisane ani ocenione.", uk: "Твої відповіді в цьому тесті не збережуться й не будуть оцінені." },
+    backToTest: { de: "Zurück zum Test", en: "Back to the test", pl: "Wróć do testu", uk: "Повернутися до тесту" },
     sending: { de: "Wird ausgewertet …", en: "Evaluating …", pl: "Sprawdzam …", uk: "Перевіряю …" },
     resultTitle: { de: "Testergebnis", en: "Test result", pl: "Wynik testu", uk: "Результат тесту" },
     resultText: { de: "{r} von {n} Fragen richtig, nötig sind {p} %.", en: "{r} of {n} questions correct, {p} % needed.", pl: "{r} z {n} pytań dobrze, potrzeba {p} %.", uk: "{r} з {n} питань правильно, потрібно {p} %." },
@@ -118,9 +122,11 @@ export default function BankPage() {
     const answers = data?.answers ?? {};
     const qs = data?.questions ?? [];
     const byId = useMemo(() => Object.fromEntries(qs.map(q => [q.id, q])), [qs]);
+    // test w katalogu: odpowiedzi są w pamięci strony, serwer dostaje je przy „Test abgeben”
+    const { dialog: leaveDialog, leave } = useLeaveGuard(!!test && Object.keys(test.picks).length > 0, { title: T("quitT"), text: T("quitTxt"), stay: T("backToTest"), leave: T("quit") });
     const titel = data ? tx(data.title, lang) : "";
     const crumbs = titel ? [{ label: titel, to: `/lernen/fragen/${bankId}` }] : [];
-    const shell = (children: React.ReactNode, klasse = "") => <LearnShell crumbs={crumbs} klasse={klasse}>{children}</LearnShell>;
+    const shell = (children: React.ReactNode, klasse = "") => <LearnShell crumbs={crumbs} klasse={klasse}>{children}{leaveDialog}</LearnShell>;
     const oben = () => window.scrollTo(0, 0);
 
     if (isLoading) return shell(<main id="inhalt" className="kasse2 konto bereich lern"><p className="ko-laden" role="status">{ui("loading", lang)}</p></main>);
@@ -191,7 +197,7 @@ export default function BankPage() {
             <div className="f-seite f-runde">
                 <div className="p-kopf">
                     <div className="links"><h1>{T("test")}{test.topic ? ` · ${topicTitle(test.topic)}` : ""}</h1><span className="l-klein">{T("qOf", { a: test.i + 1, b: test.ids.length })} · {T("answeredN", { n: test.ids.length - openN })}</span></div>
-                    <button type="button" className="knopf knopf-text" onClick={() => { setTest(null); oben(); }}>{T("quit")}</button>
+                    <button type="button" className="knopf knopf-text" onClick={() => leave(() => { setTest(null); oben(); })}>{T("quit")}</button>
                 </div>
                 <div className="l-spur" aria-hidden="true">{test.ids.map((id, k) => <i key={id} data-s={k === test.i ? "jetzt" : byId[id] && done(byId[id]) ? "fertig" : undefined} />)}</div>
                 <article key={tq.id} className={`blatt l-karte ${test.back ? "rein-z" : "rein"}`}>

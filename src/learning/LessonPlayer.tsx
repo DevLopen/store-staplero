@@ -5,6 +5,7 @@ import { ui, UIKey } from "./ui";
 import { StepView } from "./steps";
 import { TutorConfig, TutorHelpRow, TutorIntro, tutorIntroSeen, TutorPanel, TutorPop, TutorRequest } from "./Tutor";
 import { IC, useShellClass, ZurueckLink } from "./LearnShell";
+import { useLeaveGuard } from "./LeaveGuard";
 import "./player.css";
 
 /** Werdykt po odpowiedzi (dawniej panel od dołu): teraz w treści pod odpowiedziami (decyzja 8 z PROJEKT-LERNEN.md). */
@@ -42,6 +43,12 @@ interface PlayerCtx {
     links: { tests: string; overview: string; account: string };
     /** czy kursant ma zarezerwowany termin praktyki (karta „Jetzt kommt die Praxis” po zdanym egzaminie) */
     praxisTermin?: () => Promise<boolean>;
+    /** wyjście z testu: „Zur Kursübersicht” albo „Zurück zu den Tests”, zależnie skąd kursant przyszedł */
+    exit: { label: string; to: string };
+    /** test trwa i odpowiedzi przepadną przy wyjściu: włącza okno potwierdzenia */
+    setGuard: (on: boolean) => void;
+    /** wyjście z przycisku testu (z oknem, gdy test trwa) */
+    leave: (to: string | (() => void)) => void;
 }
 const Ctx = createContext<PlayerCtx | null>(null);
 export const usePlayer = () => {
@@ -53,6 +60,7 @@ export const usePlayer = () => {
 /** Kroki pokazywane kursantowi: wideo bez nagrania jest ukryte (notatka produkcyjna tylko w edytorze i w podglądzie admina). */
 export const isHiddenStep = (s: Step, draft?: boolean) => !draft && s.type === "video" && !(s.data as { url?: string })?.url;
 /** Test modułu albo egzamin końcowy: własny układ bez spisu treści i bez pomocy. */
+export const isExamStep = (s?: Step) => !!s && s.type === "sim" && (s.data as { sim?: string })?.sim === "final";
 export const isTestStep = (s?: Step) => !!s && ((s.type === "choice" && !!(s.data as { gate?: boolean })?.gate) || (s.type === "sim" && (s.data as { sim?: string })?.sim === "final"));
 
 /* ── dolny pasek: na telefonie stale przy kciuku, na komputerze pod kartą i przyklejony do dołu okna ── */
@@ -110,9 +118,10 @@ interface Props {
     links: { tests: string; overview: string; account: string };
     draft?: boolean;
     praxisTermin?: () => Promise<boolean>;
+    exit: { label: string; to: string };
 }
 
-export default function LessonPlayer({ lesson, lang, title, startStep = 0, onStep, onFinish, finishLabel, onCheck, tutor, sidebar, sidebarHead, chapterTitle, links, draft, praxisTermin }: Props) {
+export default function LessonPlayer({ lesson, lang, title, startStep = 0, onStep, onFinish, finishLabel, onCheck, tutor, sidebar, sidebarHead, chapterTitle, links, draft, praxisTermin, exit }: Props) {
     const steps = lesson.steps;
     const shown = steps.map((s, i) => (isHiddenStep(s, draft) ? -1 : i)).filter(i => i >= 0);
     const firstShown = (from: number) => shown.find(i => i >= from) ?? shown[shown.length - 1] ?? 0;
@@ -136,6 +145,12 @@ export default function LessonPlayer({ lesson, lang, title, startStep = 0, onSte
     const lastFocus = useRef<HTMLElement | null>(null);
 
     const pos = Math.max(0, shown.indexOf(step));
+    const [guard, setGuard] = useState(false);
+    const examNow = isExamStep(steps[step]);
+    const minuten = Number((steps[step]?.data as { minutes?: number })?.minutes ?? 45);
+    const { dialog: leaveDialog, leave } = useLeaveGuard(guard, examNow
+        ? { title: ui("leaveExamT", lang), text: ui("leaveExam", lang, { m: minuten }), stay: ui("backToExam", lang), leave: ui("examLeave", lang) }
+        : { title: ui("leaveCheckT", lang), text: ui("leaveCheck", lang), stay: ui("backToTest", lang), leave: ui("leave", lang) });
     const closeSheet = useCallback(() => setSheetOpen(false), []);
     const go = useCallback((n: number) => {
         setSheetOpen(false);
@@ -195,19 +210,21 @@ export default function LessonPlayer({ lesson, lang, title, startStep = 0, onSte
             };
             return [store.current.get(key) as T, set];
         },
-        lesson, chapterTitle, links, praxisTermin,
+        lesson, chapterTitle, links, praxisTermin, exit, setGuard, leave,
     };
     const last = nextIdx() >= steps.length;
     // test modułu i egzamin: bez pomocy (serwer i tak odmówi) i bez spisu treści
     const testStep = isTestStep(current);
+    // egzamin w trybie skupienia (bez spisu treści); test modułu w układzie lekcji ze spisem „Kursinhalt”
+    const examStep = isExamStep(current);
     const helpOn = !!tutor && !!current && !testStep;
     useEffect(() => { if (testStep) setTutorOpen(false); }, [testStep]);
     // przy pierwszej lekcji z pomocą (nie w teście) jednorazowo pokaż, że taka funkcja jest
     useEffect(() => { if (helpOn && !tutorIntroSeen()) setIntroOpen(true); }, [helpOn]);
     useEffect(() => {
-        setShell([testStep || !sidebar ? "ohne-inhalt" : "", tutorOpen ? "hilfe-offen" : "", inhaltOffen ? "inhalt-offen" : ""].join(" "));
+        setShell([examStep || !sidebar ? "ohne-inhalt" : "", tutorOpen ? "hilfe-offen" : "", inhaltOffen ? "inhalt-offen" : ""].join(" "));
         return () => setShell("");
-    }, [testStep, tutorOpen, inhaltOffen, sidebar, setShell]);
+    }, [examStep, tutorOpen, inhaltOffen, sidebar, setShell]);
     const cardTitle = () => tx((current?.data as { title?: LText })?.title, lang) || tx(lesson.title, lang);
     const askTutor = (selection?: string) => {
         if (!current) return;
@@ -227,7 +244,7 @@ export default function LessonPlayer({ lesson, lang, title, startStep = 0, onSte
     const aktion = (
         <div className="l-aktion">
             <div className="l-aktion-innen">
-                {sidebar && !testStep && (
+                {sidebar && !examStep && (
                     <button className="knopf knopf-rand inhalt-knopf" type="button" aria-label={ui("contentsOpen", lang)} aria-expanded={inhaltOffen} aria-controls="kursinhalt"
                         onClick={e => { lastFocus.current = e.currentTarget; setInhaltOffen(true); }}>{IC.liste}</button>
                 )}
@@ -244,16 +261,16 @@ export default function LessonPlayer({ lesson, lang, title, startStep = 0, onSte
         <button className="knopf knopf-signal knopf-gross" type="button" onClick={sheet.onButton ?? closeSheet}>{sheet.button}{IC.rechts}</button>
     </>, sheetEl);
 
-    if (testStep && current) {
-        const zurueck = current.type === "sim" ? links.tests : links.overview;
+    if (examStep && current) {
         return <Ctx.Provider value={ctx}>
             <main id="inhalt" className="kasse2 konto bereich lern" lang={lang}>
-                <ZurueckLink to={zurueck}>{current.type === "sim" ? ui("testsLink", lang) : ui("overview", lang)}</ZurueckLink>
+                <ZurueckLink to={exit.to}>{exit.label}</ZurueckLink>
                 <div className="p-seite lp" ref={el => { (karteRef as { current: HTMLElement | null }).current = el; }}>
                     <StepView key={current.id} step={current} last={last} finishLabel={finishLabel} />
                 </div>
                 {aktion}
             </main>
+            {leaveDialog}
         </Ctx.Provider>;
     }
 
@@ -268,19 +285,26 @@ export default function LessonPlayer({ lesson, lang, title, startStep = 0, onSte
                     </aside>
                 )}
                 <div className="l-buehne" ref={buehneRef} style={{ position: "relative" }}>
-                    <div className="l-stufe">
-                        <div className="l-stufe-zeile"><h1>{title ?? tx(lesson.title, lang)}</h1><span>{ui("stepOf", lang, { a: pos + 1, b: shown.length })}</span></div>
-                        <div className="l-spur" role="progressbar" aria-label={ui("topicProgress", lang)} aria-valuemin={1} aria-valuemax={shown.length} aria-valuenow={pos + 1} aria-valuetext={ui("stepOf", lang, { a: pos + 1, b: shown.length })}>
-                            {shown.map((i, k) => <i key={steps[i].id} data-s={k < pos ? "fertig" : k === pos ? "jetzt" : undefined} />)}
+                    {testStep && current ? (
+                        // test modułu: własny nagłówek, pas pytań i karta (GateCheck), obok spis „Kursinhalt”
+                        <div className="p-seite p-im-kurs lp" ref={el => { (karteRef as { current: HTMLElement | null }).current = el; }}>
+                            <StepView key={current.id} step={current} last={last} finishLabel={finishLabel} />
                         </div>
-                    </div>
-                    {current && (
-                        <article key={current.id} ref={karteRef} className={`blatt l-karte lp ${moved.current ? (dir < 0 ? "rein-z" : "rein") : ""}`}>
-                            <StepView step={current} last={last} finishLabel={finishLabel} />
-                            {urteil}
-                            {helpOn && <TutorHelpRow lang={lang} onAsk={() => askTutor()} />}
-                        </article>
-                    )}
+                    ) : <>
+                        <div className="l-stufe">
+                            <div className="l-stufe-zeile"><h1>{title ?? tx(lesson.title, lang)}</h1><span>{ui("stepOf", lang, { a: pos + 1, b: shown.length })}</span></div>
+                            <div className="l-spur" role="progressbar" aria-label={ui("topicProgress", lang)} aria-valuemin={1} aria-valuemax={shown.length} aria-valuenow={pos + 1} aria-valuetext={ui("stepOf", lang, { a: pos + 1, b: shown.length })}>
+                                {shown.map((i, k) => <i key={steps[i].id} data-s={k < pos ? "fertig" : k === pos ? "jetzt" : undefined} />)}
+                            </div>
+                        </div>
+                        {current && (
+                            <article key={current.id} ref={karteRef} className={`blatt l-karte lp ${moved.current ? (dir < 0 ? "rein-z" : "rein") : ""}`}>
+                                <StepView step={current} last={last} finishLabel={finishLabel} />
+                                {urteil}
+                                {helpOn && <TutorHelpRow lang={lang} onAsk={() => askTutor()} />}
+                            </article>
+                        )}
+                    </>}
                     {tutor && <TutorPop screenRef={buehneRef} enabled={helpOn} lang={lang} onExplain={askTutor} />}
                     {aktion}
                 </div>
@@ -289,6 +313,7 @@ export default function LessonPlayer({ lesson, lang, title, startStep = 0, onSte
                 {tutor && introOpen && <TutorIntro lang={lang} onClose={() => setIntroOpen(false)} />}
             </main>
             {sheetBar}
+            {leaveDialog}
         </Ctx.Provider>
     );
 }

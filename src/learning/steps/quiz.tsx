@@ -1,4 +1,4 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { permOf } from "../shuffle";
 import { ChoiceData, LText, QuestionData, SortData } from "../types";
@@ -140,7 +140,7 @@ type GateSt = { attempt: number; seed: string; pick: number[]; i: number; ans: R
 const randomSeed = () => Math.random().toString(36).slice(2);
 function drawGate(n: number, count: number, seed: string) { return permOf(n, `gate|${seed}`).slice(0, Math.min(n, count)); }
 function GateCheck({ data, last, finishLabel }: StepProps<ChoiceData>) {
-    const { x, t, useStepState, onCheck, next, chapterTitle, links } = usePlayer();
+    const { x, t, useStepState, onCheck, next, chapterTitle, links, exit, setGuard, leave } = usePlayer();
     const items = data.items, pass = data.passPercent ?? 80, count = Math.min(items.length, data.count ?? items.length);
     const [seed0] = useState(randomSeed);
     const [st, setSt] = useStepState<GateSt>({ attempt: 0, seed: seed0, pick: drawGate(items.length, count, seed0), i: 0, ans: {}, res: null });
@@ -149,6 +149,11 @@ function GateCheck({ data, last, finishLabel }: StepProps<ChoiceData>) {
     const pick = st.pick?.length === count && st.pick.every(k => k < items.length) ? st.pick : drawGate(items.length, count, st.seed ?? "0");
     const n = pick.length;
     const titel = chapterTitle ? t("gateTitle", { m: chapterTitle }) : x(data.title);
+    // odpowiedzi są tylko w pamięci strony (serwer dostaje je przy „Abgeben”): przy wyjściu w trakcie przepadają
+    const trwa = !st.res && Object.keys(st.ans).length > 0;
+    useEffect(() => { setGuard(trwa); }, [trwa, setGuard]);
+    useEffect(() => () => setGuard(false), [setGuard]);
+    const raus = <button type="button" className="knopf knopf-text" onClick={() => leave(exit.to)}>{exit.label}</button>;
     const submit = async () => {
         const answers = items.map((_, k) => pick.includes(k) ? (st.ans[k] ?? -1) : -1);
         setSending(true);
@@ -162,7 +167,7 @@ function GateCheck({ data, last, finishLabel }: StepProps<ChoiceData>) {
     if (st.res) {
         const r = st.res, ok = r.passed || !!r.everPassed;
         return <>
-            <div className="p-kopf"><div className="links"><h1 tabIndex={-1}>{titel}</h1></div></div>
+            <div className="p-kopf"><div className="links"><h1 tabIndex={-1}>{titel}</h1></div>{raus}</div>
             <div className={`p-ergebnis neu ${r.passed ? "gut" : "schlecht"}`} role="status">
                 <span className="zahl">{t("nOfRight", { a: r.score, b: r.total })}</span>
                 <strong className="wort">{r.passed ? IC.haken : IC.kreuz}{t(r.passed ? "passed" : "notPassed")}</strong>
@@ -182,7 +187,7 @@ function GateCheck({ data, last, finishLabel }: StepProps<ChoiceData>) {
     const da = isAnswered(it, st.ans[k]);
     const go = (d: number) => { setSt(s => ({ ...s, i: s.i + d, back: d < 0 })); window.scrollTo(0, 0); };
     return <>
-        <div className="p-kopf"><div className="links"><h1>{titel}</h1><span className="l-klein">{t("qOf", { a: st.i + 1, b: n })}</span></div></div>
+        <div className="p-kopf"><div className="links"><h1>{titel}</h1><span className="l-klein">{t("qOf", { a: st.i + 1, b: n })}</span></div>{raus}</div>
         <div className="l-spur" aria-hidden="true">{pick.map((kk, j) => <i key={kk} data-s={j === st.i ? "jetzt" : isAnswered(items[kk], st.ans[kk]) ? "fertig" : undefined} />)}</div>
         <article key={k} className={`blatt l-karte ${st.back ? "rein-z" : "rein"}`}>
             {st.i === 0 && <p className="l-klein">{t("gateLead", { p: pass })}</p>}
