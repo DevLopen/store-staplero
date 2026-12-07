@@ -1,0 +1,91 @@
+/* Kursy w menu pod „Kurse und Termine” (MenueKurse.tsx, 7.12.2026).
+   Biały arkusz z ukośnym cięciem lewego górnego rogu jak belka, w nim lista z liniami (nie rząd kart):
+   miniatura wózka, nazwa, pod nią czas trwania, najbliższy termin i oznaczenie teorii online.
+   Najechanie zmienia tylko tło. Selektory z .tafel, żeby wygrać z ogólnymi regułami .tafel-links a z makieta.css. */
+
+.stp .tafel .mk{margin:2px 16px 16px;padding:4px 0;background:#fff;
+  clip-path:polygon(18px 0,100% 0,100% 100%,0 100%,0 18px);
+  box-shadow:inset 0 0 0 1px rgba(29,33,37,.12)}
+.stp .tafel .mk-gruppe+.mk-gruppe{margin-top:4px;border-top:1px solid rgba(29,33,37,.16)}
+.stp .tafel .mk-gtitel{padding:10px 16px 2px 18px;font:600 .9rem/1.3 var(--lauf);color:#4A5056}
+.stp .tafel .mk-liste li+li{border-top:1px solid rgba(29,33,37,.12);margin:0 14px}
+.stp .tafel .mk-liste li+li .mk-kurs{margin:0 -14px}
+.stp .tafel .mk-liste li{list-style:none}
+
+.stp .tafel .mk a::before{display:none}
+.stp .tafel .mk a.mk-kurs{display:grid;grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto auto auto;align-items:center;gap:0 14px;
+  min-height:64px;padding:8px 16px 8px 14px;border-radius:0;color:var(--text);text-decoration:none;transition:background-color .2s}
+.stp .tafel .mk a.mk-kurs:hover{background:var(--beton)}
+.stp .tafel .mk a.mk-kurs:focus-visible{outline:3px solid var(--tinte);outline-offset:-3px}
+
+.stp .tafel .mk-bild{grid-row:1/4;display:grid;place-items:center;width:76px;height:52px}
+.stp .tafel .mk-bild:empty,.stp .tafel .mk-bild:has(>svg){background:var(--beton);border-radius:2px}
+.stp .tafel .mk-bild img{width:76px;height:52px;object-fit:contain}
+.stp .tafel .mk-bild img.mk-foto{object-fit:cover;border-radius:2px}
+.stp .tafel .mk-bild svg,.stp .tafel .mk-online svg,.stp .tafel .mk-termin svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stp .tafel .mk-bild svg{width:28px;height:28px;color:var(--tinte)}
+
+.stp .tafel .mk-name{align-self:end;font:700 1.08rem/1.2 var(--lauf);color:var(--text)}
+/* Wiersz danych ma stałą wysokość także przed załadowaniem, więc lista nie skacze */
+.stp .tafel .mk-daten{align-self:start;display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;min-height:1.4em;margin-top:2px;font-size:.92rem;line-height:1.35;color:#4A5056}
+.stp .tafel .mk-daten>span{display:inline-flex;align-items:center;gap:5px}
+.stp .tafel .mk-daten>span+span::before{content:"";width:1px;height:.95em;margin:0 10px;background:rgba(29,33,37,.28)}
+.stp .tafel .mk-termin{font-weight:600;color:var(--text)}
+.stp .tafel .mk-termin svg{width:15px;height:15px;flex:none}
+.stp .tafel .mk-termin.mk-termin-leise{font-weight:400;color:#4A5056}
+.stp .tafel .mk-online{grid-column:2;display:inline-flex;align-items:center;gap:6px;margin-top:2px;font-size:.88rem;line-height:1.3;color:#4A5056}
+.stp .tafel .mk-online svg{width:16px;height:16px;flex:none}
+
+/* Wszystkie kursy: ciemny odcinek taśmy z tym samym cięciem co belka, tylko gdy część kursów jest ukryta */
+.stp .tafel .mk a.mk-alle{display:flex;width:fit-content;align-items:center;gap:12px;min-height:48px;margin:8px 14px 10px;padding:0 20px 0 26px;border-radius:0;
+  background:var(--tinte);color:#fff;font:700 1rem/1.2 var(--lauf);text-decoration:none;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%);transition:background-color .2s}
+.stp .tafel .mk a.mk-alle:hover{background:var(--tinte-2)}
+.stp .tafel .mk a.mk-alle:focus-visible{outline:3px solid var(--signal);outline-offset:-5px}
+.stp .tafel .mk-alle svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+@media (max-width:860px){
+  .stp .tafel .mk{margin:0 10px 10px;padding:2px 0;clip-path:polygon(14px 0,100% 0,100% 100%,0 100%,0 14px)}
+  /* Telefon: bez miniatur, cała szerokość dla nazwy i danych, żeby trzy kursy i „Alle …” zmieściły się bez przewijania */
+  .stp .tafel .mk a.mk-kurs{grid-template-columns:minmax(0,1fr);gap:0;min-height:48px;padding:5px 14px}
+  .stp .tafel .mk-bild{display:none}
+  .stp .tafel .mk-online{grid-column:1;font-size:.82rem;margin-top:0}
+  .stp .tafel .mk-name{font-size:1rem;line-height:1.18}
+  .stp .tafel .mk-daten{font-size:.84rem;margin-top:1px}
+  .stp .tafel .mk-daten>span+span::before{margin:0 8px}
+  /* Tytuły grup tylko na komputerze; na telefonie kurs online rozpoznaje się po „Online-Kurs” albo dniach dostępu */
+  .stp .tafel .mk-gtitel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .stp .tafel .mk-gruppe+.mk-gruppe{margin-top:0;border-top:1px solid rgba(29,33,37,.12)}
+  /* Opis „Alle Kurse mit nächstem Termin …” powtarza to, co pokazuje lista pod nim; na telefonie oddaje miejsce kursom */
+  .stp .tafel-haupt>li:first-child>a .tl-text{display:none}
+  .stp .tafel-haupt>li:first-child>a{min-height:52px}
+  .stp .tafel .mk-liste li+li{margin:0 10px}
+  .stp .tafel .mk-liste li+li .mk-kurs{margin:0 -10px}
+  .stp .tafel .mk a.mk-alle{min-height:44px;margin:4px 10px 6px;font-size:.95rem}
+}
+
+/* Niski ekran komputera (np. 1024x768): ciaśniej, żeby menu nie wymagało przewijania */
+@media (min-width:861px) and (max-height:859px){
+  .stp .tafel .mk a.mk-kurs{min-height:56px;padding:5px 16px 5px 14px}
+  .stp .tafel .mk-bild,.stp .tafel .mk-bild img{width:64px;height:44px}
+  .stp .tafel .mk a.mk-kurs{grid-template-columns:64px minmax(0,1fr)}
+  .stp .tafel-haupt>li>a{min-height:70px;padding-block:10px}
+  .stp .tafel .mk a.mk-alle{min-height:44px;margin-block:6px 8px}
+  /* Jak na telefonie: bez tytułów grup, trzy kursy (MenueKurse.tsx liczy tak samo) */
+  .stp .tafel .mk-gtitel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .stp .tafel .mk-gruppe+.mk-gruppe{margin-top:0;border-top:1px solid rgba(29,33,37,.12)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .stp .tafel .mk a.mk-kurs,.stp .tafel .mk a.mk-alle{transition:none}
+}
+
+/* Pas kontaktu na dole menu w kolorze akcentu (właściciel, 7.12.2026): ten sam pomarańcz co „Termin wählen”.
+   Na pomarańczu tylko ciemny tekst (#1D2125 na #F97706 ok. 6,5:1, biały nie przechodzi). Fokus ciemny i gruby. */
+.stp .tafel .tafel-ruf{background:var(--signal);color:var(--auf-signal)}
+.stp .tafel .tafel-ruf a,.stp .tafel .tafel-ruf .tr-abmelden{color:var(--auf-signal)}
+.stp .tafel .tafel-ruf a{min-height:48px;padding:0 4px}
+.stp .tafel .tafel-ruf a:focus-visible,.stp .tafel .tafel-ruf .tr-abmelden:focus-visible{outline:3px solid var(--auf-signal);outline-offset:2px}
+.stp .tafel .tafel-ruf span{color:var(--auf-signal)}
+@media (max-width:860px){
+  .stp .tafel .tafel-ruf a{min-height:48px}
+}

@@ -5,6 +5,8 @@ import { KOPF } from "@/i18n/startseite.i18n";
 import logo from "@/assets/staplero/img/logo.svg";
 import Sprachwahl from "./Sprachwahl";
 import NachOben from "./NachOben";
+import MenueKurse, { KURSE_QUERY } from "./MenueKurse";
+import { useQueryClient } from "@tanstack/react-query";
 import { useKurssprache } from "./sprache";
 import "@/styles/staplero/makieta.css";
 import "@/styles/staplero/anpassungen.css";
@@ -48,6 +50,10 @@ const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: prop
   const t = (o: Record<string, string>) => o[language] ?? o.de;
 
   const [menue, setMenue] = useState(false);
+  // Lista kursów w menu: dane i miniatury dopiero po pierwszym otwarciu (albo gdy palec lub kursor jest już na przycisku)
+  const [warOffen, setWarOffen] = useState(false);
+  const queryClient = useQueryClient();
+  const vorladen = useCallback(() => { queryClient.prefetchQuery(KURSE_QUERY); }, [queryClient]);
   const [swOffen, setSwOffen] = useState<"kopf" | "leiste" | null>(null);
   const menueKnopf = useRef<HTMLButtonElement>(null);
   const tafel = useRef<HTMLElement>(null);
@@ -58,7 +64,7 @@ const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: prop
 
   const oeffneMenue = useCallback((auf: boolean, fokusZurueck: boolean) => {
     setMenue(auf);
-    if (auf) setSwOffen(null);
+    if (auf) { setSwOffen(null); setWarOffen(true); }
     if (!auf && fokusZurueck) menueKnopf.current?.focus({ preventScroll: true });
   }, []);
 
@@ -133,6 +139,7 @@ const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: prop
             : <Link className="knopf knopf-signal leiste-cta" id="leiste-cta" to={ctaZiel.href} onClick={zu}>{ctaZiel.label ?? t(KOPF.termin)}</Link>
         )}
         <button ref={menueKnopf} className="leiste-menue" id="menue-knopf" type="button" aria-expanded={menue} aria-controls="menue"
+          onPointerEnter={vorladen} onFocus={vorladen} onTouchStart={vorladen}
           onClick={() => oeffneMenue(!menue, true)}>
           <span className="striche" aria-hidden="true"><i /><i /></span>
           <span className="leiste-wort">{menue ? t(KOPF.schliessen) : t(KOPF.menue)}</span>
@@ -145,11 +152,7 @@ const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: prop
         <ul className="tafel-links tafel-haupt">
           <li>
             <Link to="/schulungen" onClick={zu}><span className="tl-titel">{t(KOPF.kurseT)}</span><span className="tl-text">{t(KOPF.kurseX)}</span><Pfeil /></Link>
-            <ul className="th-unter">
-              <li><Link to="/schulungen/staplerschein-stufe-1-theorie-praxis" onClick={zu}>{t(KOPF.stufe1)}</Link></li>
-              <li><Link to="/schulungen/stufe2-schubmaststapler" onClick={zu}>{t(KOPF.stufe2)}</Link></li>
-              <li><Link to="/schulungen/staplero-kombipro" onClick={zu}>{t(KOPF.kombi)}</Link></li>
-            </ul>
+            <MenueKurse aktiv={warOffen} sprache={language} onClick={zu} />
           </li>
           <li><Link to="/firmenschulung-berlin" onClick={zu}><span className="tl-titel">{t(KOPF.firmenT)}</span><span className="tl-text">{t(KOPF.firmenX)}</span><Pfeil /></Link></li>
           <li><MenueLink href={sektion("kontakt")} onClick={zu}><span className="tl-titel">{t(KOPF.kontaktT)}</span><span className="tl-text">{t(KOPF.kontaktX)}</span><Pfeil /></MenueLink></li>
