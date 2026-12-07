@@ -155,3 +155,12 @@
 .stp.lern-seite .chip-knopf[aria-checked="true"]{background:var(--tinte);color:var(--hell);box-shadow:none}
 /* kurze Seiten (abgelaufen, kein Zugriff): Fußzeile unten am Fenster */
 .stp.lern-seite>.kasse-fuss{margin-top:auto}
+/* Telefon: bez „przyklejonego” najechania po dotknięciu (zmiana koloru tylko przy myszy) */
+@media (hover:none){
+  .stp.lern-seite .l-opt:hover:not([disabled]):not([aria-checked="true"]):not(.richtig):not(.falsch){background:#fff}
+  .stp.lern-seite .l-thema:hover:not([data-s="jetzt"]),.stp.lern-seite .f-themen button:hover{background:none}
+}
+/* Test modułu, egzamin i komunikaty w temacie (main.kasse2 na stronie lekcji): ten sam odstęp z prawej co z lewej.
+   Makieta trzyma je na osobnych stronach (bez lektion-seite), w aplikacji to ta sama trasa co lekcja. */
+.stp.lern-seite.lektion-seite main.kasse2{padding-right:var(--gx)}
+.stp.lern-seite .l-karte.lp input[type="range"]{min-height:44px}

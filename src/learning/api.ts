@@ -69,10 +69,13 @@ export const useLesson = (courseId: string, lessonId: string, draft = false) =>
 export const submitCheck = (courseId: string, lessonId: string, answers: number[]) =>
     req<{ score: number; total: number; need: number; passed: boolean }>(`/courses/${courseId}/lessons/${lessonId}/check`, { method: "PUT", body: JSON.stringify({ answers }) });
 
+/** `lessonId` w danych wywołania: „Thema abschließen” zapisuje ukończenie i od razu przechodzi do następnego tematu,
+ *  a useMutation podmienia funkcję zapytania przy zmianie tematu, zanim zapytanie wyjdzie. Bez tego ukończenie
+ *  trafiało do następnego tematu (sprawdzone w podglądzie 7.12.2026). */
 export const useSaveProgress = (courseId: string, lessonId: string) =>
     useMutation({
-        mutationFn: (p: { step: number; completed?: boolean }) =>
-            req(`/courses/${courseId}/lessons/${lessonId}/progress`, { method: "PUT", body: JSON.stringify(p) }),
+        mutationFn: ({ lessonId: lid = lessonId, ...p }: { step: number; completed?: boolean; lessonId?: string }) =>
+            req(`/courses/${courseId}/lessons/${lid}/progress`, { method: "PUT", body: JSON.stringify(p) }),
     });
 
 /* ── katalog pytań (nauka z odpowiedziami) ── */

@@ -62,7 +62,7 @@ export default function LessonPage() {
 
     const steps = data.lesson.steps;
     const finish = () => {
-        if (!draft) save.mutate({ step: steps.length - 1, completed: true }, { onSuccess: () => outline.refetch() });
+        if (!draft) save.mutate({ lessonId, step: steps.length - 1, completed: true }, { onSuccess: () => outline.refetch() });
         nav(testMode ? `/lernen/${courseId}/tests` : data.nextLessonId ? `/lernen/${courseId}/${data.nextLessonId}${q}` : `/lernen/${courseId}${q}`);
     };
     const testStep = steps.findIndex(st => (st.type === "choice" && (st.data as { gate?: boolean })?.gate) || (st.type === "sim" && (st.data as { sim?: string })?.sim === "final"));
@@ -93,7 +93,7 @@ export default function LessonPage() {
                 draft={draft}
                 chapterTitle={chapterTitle}
                 startStep={start}
-                onStep={i => { setStep(i); if (!draft && i > data.progress.step) save.mutate({ step: i }); }}
+                onStep={i => { setStep(i); if (!draft && i > data.progress.step) save.mutate({ lessonId, step: i }); }}
                 onFinish={finish}
                 onCheck={draft ? undefined : async answers => { const r = await submitCheck(courseId, lessonId, answers); outline.refetch(); return r; }}
                 tutor={data.tutor ? { courseId, lessonId, draft, ...data.tutor } : undefined}
