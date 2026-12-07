@@ -1,6 +1,6 @@
 // Teksty etapu 3 (kasa i strony wokół konta, makieta design/makieta-2026-12-04, rundy 19-20).
 // Niemiecki: z produkcji (CheckoutCancel, ForgotPassword, ResetPassword miały tylko niemiecki) albo z makiety.
-// EN, PL i UK przetłumaczone przy wdrożeniu, do sprawdzenia (lista w WDROZENIE-ETAP3.md).
+// EN, PL i UK przetłumaczone przy wdrożeniu, korekta 7.12.2026; tabela do sprawdzenia przez człowieka w WDROZENIE-ETAP4.md.
 // Teksty, które już były na produkcji w czterech językach, biorą klucze z translations.ts.
 
 import type { Language } from "@/i18n/translations";
@@ -25,7 +25,7 @@ export const KASSE = {
   adresse: d("Adresse", "Address", "Adres", "Адреса"),
   teilnehmer: d("Teilnehmer", "Participants", "Uczestnicy", "Учасники"),
   rechnungAn: d("Rechnung an", "Invoice to", "Faktura na", "Рахунок на"),
-  zumKonto: d("Zum Kundenkonto", "Go to my account", "Do panelu", "До кабінету"),
+  zumKonto: d("Zum Kundenkonto", "Go to my account", "Przejdź do konta", "До особистого кабінету"),
   // przerwana płatność (produkcja: tylko niemiecki)
   abbruchTitel: d("Zahlung abgebrochen", "Payment cancelled", "Płatność przerwana", "Оплату скасовано"),
   abbruchLead: d("Ihre Bestellung wurde nicht abgeschlossen", "Your order was not completed", "Zamówienie nie zostało złożone", "Ваше замовлення не завершено"),
@@ -51,19 +51,19 @@ export const KASSE = {
   gesendetLead: d(
     "Wenn ein Konto mit dieser E-Mail-Adresse existiert, haben wir Ihnen einen Link zum Zurücksetzen gesendet.",
     "If an account exists for this email address, we have sent you a reset link.",
-    "Jeśli istnieje konto z tym adresem e-mail, wysłaliśmy na nie link do zmiany hasła.",
+    "Jeśli istnieje konto z tym adresem e-mail, wysłaliśmy na ten adres link do ustawienia nowego hasła.",
     "Якщо акаунт із цією адресою існує, ми надіслали на неї посилання для скидання пароля.",
   ),
   gesendetText: d(
     "Bitte prüfen Sie Ihr Postfach (auch den Spam-Ordner). Der Link ist {dauer} gültig.",
     "Please check your inbox (including the spam folder). The link is valid for {dauer}.",
-    "Sprawdź skrzynkę (także folder spam). Link jest ważny {dauer}.",
-    "Перевірте поштову скриньку (також папку «Спам»). Посилання дійсне {dauer}.",
+    "Sprawdź skrzynkę (także folder spam). Link jest ważny przez {dauer}.",
+    "Перевірте поштову скриньку (також папку «Спам»). Посилання дійсне протягом {dauer}.",
   ),
-  eineStunde: d("1 Stunde", "1 hour", "1 godzinę", "1 годину"),
-  andereMail: d("Andere E-Mail-Adresse eingeben", "Enter a different email address", "Podaj inny adres e-mail", "Ввести іншу адресу"),
+  eineStunde: d("1 Stunde", "1 hour", "1 godzinę", "1 години"),
+  andereMail: d("Andere E-Mail-Adresse eingeben", "Enter a different email address", "Podaj inny adres e-mail", "Ввести іншу електронну адресу"),
   zurAnmeldung: d("Zurück zur Anmeldung", "Back to login", "Wróć do logowania", "Назад до входу"),
-  fehlerSenden: d("Die Anfrage konnte nicht gesendet werden.", "The request could not be sent.", "Nie udało się wysłać prośby.", "Не вдалося надіслати запит."),
+  fehlerSenden: d("Die Anfrage konnte nicht gesendet werden.", "The request could not be sent.", "Nie udało się wysłać zgłoszenia.", "Не вдалося надіслати запит."),
   // nowe hasło (produkcja: tylko niemiecki)
   pruefTitel: d("Link wird geprüft", "Checking link", "Sprawdzamy link", "Перевіряємо посилання"),
   pruefLead: d("Einen Moment bitte...", "One moment please...", "Chwileczkę...", "Зачекайте хвилинку..."),
@@ -75,7 +75,7 @@ export const KASSE = {
     "Термін дії посилання минув або його вже використано.",
   ),
   neuTitel: d("Neues Passwort", "New password", "Nowe hasło", "Новий пароль"),
-  neuLead: d("Legen Sie ein neues Passwort für Ihr Konto fest.", "Set a new password for your account.", "Ustaw nowe hasło do swojego konta.", "Установіть новий пароль для свого акаунта."),
+  neuLead: d("Legen Sie ein neues Passwort für Ihr Konto fest.", "Set a new password for your account.", "Ustaw nowe hasło do swojego konta.", "Встановіть новий пароль для свого акаунта."),
   geaendertTitel: d("Passwort geändert", "Password changed", "Hasło zmienione", "Пароль змінено"),
   geaendertLead: d(
     "Sie können sich jetzt mit Ihrem neuen Passwort anmelden.",

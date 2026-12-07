@@ -21,11 +21,11 @@ import "@/styles/staplero/konto-uklad.css";
  */
 
 const T = {
-    rueck: { de: "Rückseite ansehen", en: "Show back", pl: "Pokaż tył", uk: "Показати зворот" },
+    rueck: { de: "Rückseite ansehen", en: "Show back", pl: "Pokaż tył", uk: "Показати зворотний бік" },
     vorn: { de: "Vorderseite ansehen", en: "Show front", pl: "Pokaż przód", uk: "Показати лицьовий бік" },
     vornAria: { de: "Fahrausweis für Flurförderzeuge, Vorderseite", en: "Forklift licence card, front", pl: "Karta Staplerschein, przód", uk: "Посвідчення Staplerschein, лицьовий бік" },
     rueckAria: { de: "Fahrausweis für Flurförderzeuge, Rückseite", en: "Forklift licence card, back", pl: "Karta Staplerschein, tył", uk: "Посвідчення Staplerschein, зворот" },
-    vergeben: { de: "wird vergeben", en: "will be issued", pl: "zostanie wydany", uk: "буде видано" },
+    vergeben: { de: "wird vergeben", en: "to be assigned", pl: "zostanie nadany", uk: "буде присвоєно" },
     foto: { de: "Lichtbild des Inhabers", en: "Photo of the holder", pl: "Zdjęcie posiadacza", uk: "Фото власника" },
     qr: { de: "QR-Code zur Echtheitsprüfung", en: "QR code to verify authenticity", pl: "Kod QR do sprawdzenia autentyczności", uk: "QR-код для перевірки справжності" },
 } as const;

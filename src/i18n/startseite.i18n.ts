@@ -57,13 +57,13 @@ export const FUSS = {
   datenschutz: d("Datenschutz", "Privacy Policy", "Polityka prywatności", "Конфіденційність"),
   agb: d("AGB", "Terms", "Regulamin", "Умови"),
   claim: d("Staplerausbildung für Gabelstaplerfahrer nach DGUV Vorschrift 68.", "Forklift training for forklift drivers according to DGUV Regulation 68.", "Szkolenie operatorów wózków widłowych według DGUV Vorschrift 68.", "Навчання водіїв навантажувачів згідно з DGUV Vorschrift 68."),
-  rechte: d("Alle Rechte vorbehalten.", "All rights reserved.", "Wszelkie prawa zastrzeżone.", "Всі права захищені."),
-  entwickelt: d("Website entwickelt von", "Website developed by", "Strona wykonana przez", "Сайт розроблено"),
+  rechte: d("Alle Rechte vorbehalten.", "All rights reserved.", "Wszelkie prawa zastrzeżone.", "Усі права захищено."),
+  entwickelt: d("Website entwickelt von", "Website developed by", "Strona wykonana przez", "Розробник сайту:"),
   bildHinweis: d(
     "Das Bild im ersten Bildschirm ist ein Foto aus einem Staplero-Kurs; der linke Teil der Halle wurde digital erweitert. Die Stapler in der Kursliste sind gerenderte Grafiken.",
     "The image at the top is a photo from a Staplero course; the left part of the hall was extended digitally. The forklifts in the course list are rendered graphics.",
-    "Zdjęcie na górze strony pochodzi z kursu Staplero; lewa część hali została cyfrowo poszerzona. Wózki na liście kursów to grafiki renderowane.",
-    "Зображення вгорі сторінки є фото з курсу Staplero; ліву частину залу розширено цифровим способом. Навантажувачі в списку курсів є візуалізаціями."
+    "Zdjęcie na górze strony pochodzi z kursu Staplero; lewą część hali poszerzono cyfrowo. Wózki na liście kursów to renderowane grafiki.",
+    "Зображення вгорі сторінки: фото з курсу Staplero, ліву частину залу розширено цифровим способом. Навантажувачі в списку курсів: візуалізації."
   ),
 };
 
@@ -321,18 +321,18 @@ export const KONTAKT = {
 export const KURSSEITE = {
   // Oznaczenie kursów z dostępem online (fakty z produkcji: products.onlineBeforeShort, onlineBeforeDays)
   onlineT: d("Inkl. Online-Theoriekurs", "Incl. online theory course", "W cenie kurs teorii online", "Включно з онлайн-курсом теорії"),
-  onlineTage: d("{n} Tage Zugang direkt nach der Buchung", "{n} days of access right after booking", "{n} dni dostępu zaraz po rezerwacji", "{n} днів доступу одразу після бронювання"),
+  onlineTage: d("{n} Tage Zugang direkt nach der Buchung", "{n} days of access right after booking", "{n} dni dostępu zaraz po rezerwacji", "Доступ на {n} дн. одразу після бронювання"),
   onlineOhneTage: d("Zugang direkt nach der Buchung", "Access right after booking", "Dostęp zaraz po rezerwacji", "Доступ одразу після бронювання"),
   listeText: d("Wählen Sie Ihre Kurssprache: Bei jedem Kurs steht der nächste freie Termin in dieser Sprache.", "Choose your course language: each course shows the next available date in that language.", "Wybierz język kursu: przy każdym kursie zobaczysz najbliższy wolny termin w tym języku.", "Оберіть мову курсу: біля кожного курсу буде найближча вільна дата цією мовою."),
   dauer: d("Dauer", "Duration", "Czas trwania", "Тривалість"),
   tag: d("{n} Tag", "{n} day", "{n} dzień", "{n} день"),
   tage: d("{n} Tage", "{n} days", "{n} dni", "{n} дні"),
   sprachen: d("Sprachen", "Languages", "Języki", "Мови"),
-  keinTermin: d("In dieser Sprache ist gerade kein Termin eingetragen.", "There is currently no date in this language.", "W tym języku nie ma teraz terminu.", "Цією мовою зараз немає дати."),
+  keinTermin: d("In dieser Sprache ist gerade kein Termin eingetragen.", "There is currently no date in this language.", "W tym języku nie ma teraz żadnego terminu.", "Цією мовою зараз немає запланованих дат."),
   frei: d("{frei}, {ort}", "{frei}, {ort}", "{frei}, {ort}", "{frei}, {ort}"),
   details: d("Kurs ansehen", "View course", "Zobacz kurs", "Переглянути курс"),
   alleFragen: d("Alle Fragen ansehen", "See all questions", "Zobacz wszystkie pytania", "Переглянути всі запитання"),
   summeLeer: d("Wählen Sie oben einen Termin.", "Choose a date above.", "Wybierz termin powyżej.", "Оберіть дату вище."),
-  weniger: d("Ein Teilnehmer weniger", "One participant less", "Jeden uczestnik mniej", "На одного учасника менше"),
+  weniger: d("Ein Teilnehmer weniger", "One participant fewer", "Jeden uczestnik mniej", "На одного учасника менше"),
   mehr: d("Ein Teilnehmer mehr", "One participant more", "Jeden uczestnik więcej", "На одного учасника більше"),
 };
