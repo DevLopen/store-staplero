@@ -69,7 +69,7 @@ export const Theorie = () => {
           ))}
         </ul>
         <p className="reihe">
-          <a className="knopf knopf-hell" href="#kurse">{tr(KOPF.termin)}</a>
+          <Link className="knopf knopf-hell" to="/schulungen">{tr(KOPF.termin)}</Link>
           <a className="textlink" href="#test">{tr(THEORIE.testLink)}</a>
         </p>
       </div>
@@ -266,7 +266,7 @@ export const Ablauf = () => {
           <h3>{tr(ABLAUF.scheinT)}</h3>
           <p>{tr(ABLAUF.schein)}</p>
         </div>
-        <a className="knopf knopf-dunkel" href="#kurse">{tr(KOPF.termin)}</a>
+        <Link className="knopf knopf-dunkel" to="/schulungen">{tr(KOPF.termin)}</Link>
       </div>
       <Wp x="60%" y="100%" />
     </section>

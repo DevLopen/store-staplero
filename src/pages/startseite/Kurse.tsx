@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { KURSE, KOPF, fill } from "@/i18n/startseite.i18n";
+import { KURSE, fill } from "@/i18n/startseite.i18n";
 import { getProducts } from "@/api/product.api";
 import { Product, currentPrice, grossOf, localize } from "@/types/product.types";
 import OnlineBand from "@/components/staplero/OnlineBand";
@@ -81,8 +81,8 @@ const Kurse = ({ onGeladen }: { onGeladen?: () => void }) => {
                 <strong>{geld(grossOf(currentPrice(p)))}</strong>
               </p>
               <Link className={`knopf ${i === 0 && p.nextDate ? "knopf-signal" : "knopf-dunkel"}`} to={ziel}
-                aria-label={`${p.nextDate ? tr(KOPF.termin) : tr(KURSE.anfragen)}: ${titel}`}>
-                {p.nextDate ? tr(KOPF.termin) : tr(KURSE.anfragen)}
+                aria-label={`${p.nextDate ? tr(KURSE.terminKurs) : tr(KURSE.anfragen)}: ${titel}`}>
+                {p.nextDate ? tr(KURSE.terminKurs) : tr(KURSE.anfragen)}
               </Link>
             </article>
           );

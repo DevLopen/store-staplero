@@ -14,7 +14,7 @@ import "@/styles/staplero/anpassungen.css";
 export interface KopfProps {
   /** start = strona główna (linki do sekcji na tej stronie), seite = pozostałe strony, kasse = kasa (bez dolnej belki na telefonie) */
   variante?: "start" | "seite" | "kasse";
-  /** Odcinek „Termin wählen” w belce. false = strona ma własny przycisk zakupu. */
+  /** Odcinek „Termin wählen” w belce, domyślnie lista kursów /schulungen (także na stronie głównej). false = strona ma własny przycisk zakupu. */
   cta?: false | { href: string; label?: string };
   // Dawne propsy Navbar (stare strony je przekazują, źródłem prawdy jest AuthContext)
   isLoggedIn?: boolean;
@@ -60,7 +60,7 @@ const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: prop
 
   // Na stronie głównej linki do sekcji działają w miejscu, z innych stron prowadzą na „/#sekcja”
   const sektion = (id: string) => (variante === "start" ? `#${id}` : `/#${id}`);
-  const ctaZiel = cta === false ? null : cta ?? { href: variante === "start" ? "#kurse" : "/schulungen" };
+  const ctaZiel = cta === false ? null : cta ?? { href: "/schulungen" };
 
   const oeffneMenue = useCallback((auf: boolean, fokusZurueck: boolean) => {
     setMenue(auf);

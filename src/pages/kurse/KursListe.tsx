@@ -5,9 +5,9 @@ import Kopf from "@/components/staplero/Kopf";
 import Fuss from "@/components/staplero/Fuss";
 import Seo from "@/components/Seo";
 import OnlineBand from "@/components/staplero/OnlineBand";
-import { ENDONYM, leseKurssprache } from "@/components/staplero/sprache";
+import { ENDONYM } from "@/components/staplero/sprache";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { KOPF, KURSE as KTX, KURSSEITE, fill } from "@/i18n/startseite.i18n";
+import { HERO, KURSE as KTX, KURSSEITE, fill } from "@/i18n/startseite.i18n";
 import { getProductBySlug, getProducts } from "@/api/product.api";
 import { COURSE_LANGUAGES, CourseLanguage, Product, ProductLocation, currentPrice, grossOf, localize, localizeList } from "@/types/product.types";
 import { LISTE, SITE_URL, kursSeo, listeJsonLd } from "@/seo/kurse.seo";
@@ -22,7 +22,9 @@ import "@/styles/staplero/kurse-uklad.css";
 const KursListe = () => {
   const { language, t } = useLanguage();
   const tr = (o: Record<string, string>) => o[language] ?? o.de;
-  const [sprache, setSprache] = useState<CourseLanguage | "alle">(() => leseKurssprache() ?? "alle");
+  // Lista zawsze zaczyna od „Alle Sprachen”: język kursu z flag w hero (sessionStorage) niczego tu sam nie zaznacza.
+  // Wybór na tej stronie działa do jej opuszczenia.
+  const [sprache, setSprache] = useState<CourseLanguage | "alle">("alle");
 
   const { data, isLoading } = useQuery({ queryKey: ["products", "alle"], queryFn: async () => (await getProducts()).products });
   const kurse = useMemo(() => (data ?? []).filter((p) => p.status !== "draft").sort((a, b) => Number(!a.nextDate) - Number(!b.nextDate) || a.order - b.order), [data]);
@@ -52,15 +54,20 @@ const KursListe = () => {
               <form className="kz-filter" onSubmit={(e) => e.preventDefault()}>
                 <fieldset className="kauf-feld">
                   <legend>{t("products.courseLanguage")}</legend>
-                  <div className="chips">
-                    <label className="chip"><input type="radio" name="klsprache" value="alle" checked={gewaehlt === "alle"} onChange={() => setSprache("alle")} /><span>{t("products.filterAll")}</span></label>
+                  {/* Same flagi (jak w hero), nazwa języka w title i w tekście dla czytników; pod spodem linia z wybranym językiem */}
+                  <div className="chips kz-flaggen">
+                    <label className="chip kz-alle"><input type="radio" name="klsprache" value="alle" checked={gewaehlt === "alle"} onChange={() => setSprache("alle")} /><span>{tr(KURSSEITE.alleSprachen)}</span></label>
                     {sprachen.map((s) => (
-                      <label className="chip" key={s}>
-                        <input type="radio" name="klsprache" value={s} checked={gewaehlt === s} onChange={() => setSprache(s)} />
-                        <span lang={s}><i className={`sw-fl fl-${s}`} aria-hidden="true" />{ENDONYM[s]}</span>
+                      <label className="kz-flagge" key={s} title={ENDONYM[s]}>
+                        <input type="radio" name="klsprache" value={s} aria-label={ENDONYM[s]} checked={gewaehlt === s} onChange={() => setSprache(s)} />
+                        <i className={`fl fl-${s}`} aria-hidden="true" />
+                        <span className="kz-fl-name" lang={s}>{ENDONYM[s]}</span>
                       </label>
                     ))}
                   </div>
+                  <p className="kz-gewaehlt" aria-live="polite">
+                    {gewaehlt !== "alle" && <>{tr(HERO.kurssprache)} <strong lang={gewaehlt}>{ENDONYM[gewaehlt]}</strong></>}
+                  </p>
                 </fieldset>
               </form>
             )}
@@ -117,8 +124,8 @@ const KursZeile = ({ p, haupt, sprache, orte, geld, datum }: {
           ? <p className="kz-termin"><span className="kz-label">{tr(KTX.naechster)}</span><strong className="kz-datum">{datum(termin.date.startDate)}</strong><span className="kz-frei">{freiText(t, termin.date.availableSpots) ? fill(tr(KURSSEITE.frei), { frei: freiText(t, termin.date.availableSpots), ort: termin.location.place || termin.location.city }) : termin.location.place || termin.location.city}</span></p>
           : <p className="kz-termin"><span className="kz-label">{tr(KTX.termine)}</span><strong className="kz-datum">{sprache !== "alle" && orte ? tr(KURSSEITE.keinTermin) : tr(KTX.aufAnfrage)}</strong></p>}
       <p className="kz-preis">{promo && <s>{geld(grossOf(p.price))}</s>}<strong>{geld(grossOf(currentPrice(p)))}</strong><span>{t("products.perPersonGross")}</span></p>
-      <Link className={`knopf ${haupt ? "knopf-signal" : "knopf-dunkel"}`} to={ziel} aria-label={`${p.nextDate ? tr(KOPF.termin) : tr(KTX.anfragen)}: ${titel}`}>
-        {p.nextDate ? tr(KOPF.termin) : tr(KTX.anfragen)}
+      <Link className={`knopf ${haupt ? "knopf-signal" : "knopf-dunkel"}`} to={ziel} aria-label={`${p.nextDate ? tr(KTX.terminKurs) : tr(KTX.anfragen)}: ${titel}`}>
+        {p.nextDate ? tr(KTX.terminKurs) : tr(KTX.anfragen)}
       </Link>
       {punkte.length > 0 && (
         <ul className="kz-punkte">{punkte.map((b, i) => <li key={i}>{b.replace(/\*\*([^*]+)\*\*/g, "$1")}</li>)}</ul>

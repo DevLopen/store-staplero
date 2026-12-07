@@ -1,6 +1,7 @@
 // Język strony (i18n, 4 języki) i język kursu (6 języków terminów).
 // Belka zmienia język strony. Flagi w pierwszym ekranie wybierają język kursu; dla de/en/pl/uk zmieniają też język strony.
-// Wybrany język kursu zostaje do końca sesji (sessionStorage „kurssprache”), karta kursu ustawia nim filtr terminów.
+// Wybrany język kursu zostaje do końca sesji (sessionStorage „kurssprache”) dla hero i kontaktu na stronie głównej.
+// Lista kursów i karta kursu nie zaznaczają nim filtrów: zawsze startują od „Alle” (właściciel, 7.12.2026).
 import { useCallback, useEffect, useState } from "react";
 import type { Language } from "@/i18n/translations";
 import type { CourseLanguage } from "@/types/product.types";

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ENDONYM } from "@/components/staplero/sprache";
 import type { CourseLanguage } from "@/types/product.types";
@@ -153,7 +154,7 @@ const Bewertungen = ({ kurssprache }: { kurssprache: CourseLanguage }) => {
         </p>
       </div>
 
-      <p className="bw-cta"><a className="knopf knopf-dunkel" href="#kurse">{tr(KOPF.termin)}</a></p>
+      <p className="bw-cta"><Link className="knopf knopf-dunkel" to="/schulungen">{tr(KOPF.termin)}</Link></p>
     </section>
   );
 };

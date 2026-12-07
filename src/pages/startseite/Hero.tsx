@@ -74,10 +74,10 @@ const Hero = ({ kurssprache, onSprache }: Props) => {
         </div>
 
         <div className="hero-aktion">
-          <a className="knopf knopf-signal knopf-gross" id="hero-cta" href="#kurse" ref={cta}>
+          <Link className="knopf knopf-signal knopf-gross" id="hero-cta" to="/schulungen" ref={cta}>
             {tr(KOPF.termin)}
             <svg className="pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
-          </a>
+          </Link>
           <Link className="knopf knopf-glas knopf-gross" to="/firmenschulung-berlin">
             <span className="nur-desktop">{tr(HERO.firmen)}</span><span className="nur-telefon">{tr(HERO.firmenKurz)}</span>
           </Link>

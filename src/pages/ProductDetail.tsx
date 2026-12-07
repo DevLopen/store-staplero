@@ -15,7 +15,6 @@ import "@/styles/staplero/makieta-kurs.css";
 import "@/styles/staplero/kurse-uklad.css";
 import { Blob } from "@/components/SectionDecor";
 import CourseLanguageFlags from "@/components/CourseLanguageFlags";
-import { leseKurssprache } from "@/components/staplero/sprache";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
@@ -294,14 +293,7 @@ const ProductDetail = () => {
     [allDates]
   );
 
-  // Język kursu wybrany na stronie głównej (flagi w pierwszym ekranie) ustawia filtr terminów, jeśli taki termin istnieje
-  const kursspracheGesetzt = useRef(false);
-  useEffect(() => {
-    if (kursspracheGesetzt.current || availableLanguages.length < 2) return;
-    kursspracheGesetzt.current = true;
-    const gewaehlt = leseKurssprache();
-    if (gewaehlt && availableLanguages.includes(gewaehlt)) setLanguageFilter(gewaehlt);
-  }, [availableLanguages]);
+  // Filtr języka terminów startuje od „Alle”: język kursu z flag w hero (sessionStorage) niczego tu sam nie zaznacza (właściciel, 7.12.2026)
 
   const filteredDates = allDates.filter(
     ({ date, location }) =>

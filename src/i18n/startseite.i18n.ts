@@ -22,6 +22,8 @@ export const KOPF = {
   meinBereich: d("Mein Bereich", "My account", "Mój panel", "Мій кабінет"),
   anrufen: d("Anrufen", "Call", "Zadzwoń", "Дзвінок"),
   anrufenAria: d("Anrufen: +49 160 92490070", "Call: +49 160 92490070", "Zadzwoń: +49 160 92490070", "Зателефонувати: +49 160 92490070"),
+  /** Główny przycisk strony (belka, dolna belka telefonu, hero, sekcje, kontakt): zawsze prowadzi na listę kursów /schulungen.
+   *  Nazwę zmienia się tylko tutaj. Przyciski przy pojedynczym kursie mają własny klucz KURSE.terminKurs. */
   termin: d("Termin wählen", "Choose a date", "Wybierz termin", "Обрати дату"),
   menue: d("Menü", "Menu", "Menu", "Меню"),
   schliessen: d("Schließen", "Close", "Zamknij", "Закрити"),
@@ -230,6 +232,8 @@ export const KURSE = {
   termine: d("Termine", "Dates", "Terminy", "Дати"),
   aufAnfrage: d("auf Anfrage", "on request", "na zapytanie", "за запитом"),
   anfragen: d("Termin anfragen", "Request a date", "Zapytaj o termin", "Запитати дату"),
+  /** Przycisk przy jednym kursie (prowadzi do karty kursu z terminami). Główny przycisk strony to KOPF.termin */
+  terminKurs: d("Termin wählen", "Choose a date", "Wybierz termin", "Обрати дату"),
   alle: d("Alle Kurse und Termine ansehen", "See all courses and dates", "Zobacz wszystkie kursy i terminy", "Переглянути всі курси та дати"),
   laden: d("Kurse werden geladen", "Loading courses", "Wczytywanie kursów", "Завантаження курсів"),
   altFront: d("Frontgabelstapler", "Counterbalance forklift", "Wózek widłowy czołowy", "Фронтальний навантажувач"),
@@ -341,6 +345,7 @@ export const KURSSEITE = {
   onlineTage: d("{n} Tage Zugang direkt nach der Buchung", "{n} days of access right after booking", "{n} dni dostępu zaraz po rezerwacji", "Доступ на {n} дн. одразу після бронювання"),
   onlineOhneTage: d("Zugang direkt nach der Buchung", "Access right after booking", "Dostęp zaraz po rezerwacji", "Доступ одразу після бронювання"),
   listeText: d("Wählen Sie Ihre Kurssprache: Bei jedem Kurs steht der nächste freie Termin in dieser Sprache.", "Choose your course language: each course shows the next available date in that language.", "Wybierz język kursu: przy każdym kursie zobaczysz najbliższy wolny termin w tym języku.", "Оберіть мову курсу: біля кожного курсу буде найближча вільна дата цією мовою."),
+  alleSprachen: d("Alle Sprachen", "All languages", "Wszystkie języki", "Усі мови"),
   dauer: d("Dauer", "Duration", "Czas trwania", "Тривалість"),
   tag: d("{n} Tag", "{n} day", "{n} dzień", "{n} день"),
   tage: d("{n} Tage", "{n} days", "{n} dni", "{n} дні"),
