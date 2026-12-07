@@ -7,7 +7,9 @@
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 const auth = () => ({ "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` });
 
-export interface CDate { id: string; startDate: string; endDate: string; time: string; availableSpots: number; languages?: string[]; productIds?: string[]; _id?: string }
+export interface CDate { id: string; startDate: string; endDate: string; time: string; availableSpots: number; languages?: string[]; productIds?: string[]; _id?: string;
+    /** Schulungsgerät mit Tragfähigkeit (7.12), z. B. „Frontstapler, 2,5 t”; Vorschlag beim Ausstellen des Zertifikats */
+    trainingTruck?: string }
 export interface Place { _id: string; city: string; address: string; price: number; isActive: boolean; dates: CDate[] }
 export interface Prod { _id: string; title: { de?: string }; type: string; status: string; locationIds: string[]; durationDays?: number }
 

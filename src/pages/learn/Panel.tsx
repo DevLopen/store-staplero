@@ -105,6 +105,8 @@ const P = {
     product:    { de: "Produkt", en: "Product", pl: "Produkt", uk: "Продукт" },
     status:     { de: "Status", en: "Status", pl: "Status", uk: "Статус" },
     amount:     { de: "Betrag", en: "Amount", pl: "Kwota", uk: "Сума" },
+    birth:      { de: "Geburtsdatum", en: "Date of birth", pl: "Data urodzenia", uk: "Дата народження" },
+    truck:      { de: "Schulungsgerät", en: "Training forklift", pl: "Wózek szkoleniowy", uk: "Навчальний навантажувач" },
 } satisfies Record<string, Record<Lang, string>>;
 
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
@@ -462,6 +464,8 @@ function CertCard({ cert, p, language }: { cert: PanelCertificate; p: PFn; langu
                 <dl className="ku-daten">
                     <div><dt>{p("holder")}</dt><dd>{cert.userName}</dd></div>
                     <div><dt>{p("issuedOn")}</dt><dd>{fmtDate(cert.issuedAt, language)}</dd></div>
+                    {practical && cert.birthDate && <div><dt>{p("birth")}</dt><dd>{fmtDate(`${cert.birthDate}T12:00:00`, language)}</dd></div>}
+                    {practical && cert.trainingTruck && <div><dt>{p("truck")}</dt><dd>{cert.trainingTruck.split(";").map(g => <span key={g} className="kb-block">{g.trim()}</span>)}</dd></div>}
                     {practical
                         ? <div><dt>{p("place")}</dt><dd>{place || "STAPLERO"}</dd></div>
                         : cert.score !== undefined && <div><dt>{p("result")}</dt><dd>{p("score", { s: cert.score })}</dd></div>}

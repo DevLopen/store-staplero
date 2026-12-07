@@ -47,6 +47,9 @@ export interface PracticalCourseParticipantDoc extends Document {
     photoUrl?: string;
     photoFile?: string;
 
+    // Data urodzenia (7.12.2026, „JJJJ-MM-TT”): tylko na karcie w koncie i w PDF, nigdy na /verify
+    birthDate?: string;
+
     // Zapis ponad limit (admin użył "trotzdem hinzufügen"): nie zajmuje miejsca, więc po usunięciu go nie zwracamy
     overbooked?: boolean;
 
@@ -98,6 +101,7 @@ const PracticalCourseParticipantSchema = new Schema<PracticalCourseParticipantDo
 
         photoUrl: { type: String },
         photoFile: { type: String },
+        birthDate: { type: String },
 
         overbooked: { type: Boolean, default: false },
     },

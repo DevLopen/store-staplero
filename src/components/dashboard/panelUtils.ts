@@ -68,6 +68,10 @@ export interface PanelCertificate {
     stufen?: string[];
     /** Staplerschein ma zdjęcie kursanta (adres obrazka: konto /certificates/:id/photo, /verify /certificates/verify/:nr/photo) */
     hasPhoto?: boolean;
+    /** Schulungsgerät mit Tragfähigkeit (7.12), np. „Frontstapler, 2,5 t”; przy Stufe 1 + 2 rozdzielone średnikiem */
+    trainingTruck?: string;
+    /** Data urodzenia „JJJJ-MM-TT”: tylko w koncie (API /certificates/my), nigdy z publicznego /verify */
+    birthDate?: string;
 }
 
 export interface Booking {

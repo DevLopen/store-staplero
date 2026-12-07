@@ -9,6 +9,8 @@ export interface CourseDate {
     languages: string[];   // języki prowadzenia terminu, kody: de, en, pl, uk, ru, ro
     /** Szkolenia (id produktów), przy których termin jest w sklepie. Puste/brak = przy każdym produkcie tego miejsca (jak dotąd). */
     productIds?: string[];
+    /** Schulungsgerät mit Tragfähigkeit (7.12.2026), np. „Frontstapler, 2,5 t”; podpowiedź przy wydaniu certyfikatu */
+    trainingTruck?: string;
 }
 
 export interface LocationDoc extends Document {
@@ -43,7 +45,8 @@ const CourseDateSchema = new Schema<CourseDate>({
         enum: ['de', 'en', 'pl', 'uk', 'ru', 'ro'],
         default: []
     },
-    productIds: { type: [String], default: undefined }
+    productIds: { type: [String], default: undefined },
+    trainingTruck: { type: String, trim: true, maxlength: [120, 'Training truck must be at most 120 characters'] }
 });
 
 const LocationSchema = new Schema<LocationDoc>({

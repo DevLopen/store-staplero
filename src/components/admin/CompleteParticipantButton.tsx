@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle, Mail, Loader2, Award } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import AdmSheet, { SheetSection } from "@/pages/admin/AdmSheet";
@@ -51,7 +51,7 @@ const CompleteParticipantButton = ({
                 {
                     method: "POST",
                     headers: authHeaders(),
-                    body: JSON.stringify({ instructorName: instructorName.trim() || undefined, stufen }),
+                    body: JSON.stringify({ instructorName: instructorName.trim(), stufen }),
                 }
             );
             const data = await res.json();
@@ -141,17 +141,31 @@ export function CompleteSheet({ participantId, participantName, participantEmail
 }) {
     const [instructorName, setInstructorName] = useState("");
     const [stufen, setStufen] = useState(["stufe1"]);
+    // 7.12.2026: Schulungsgerät (Vorschlag aus dem Termin) und Geburtsdatum (aus den Teilnehmerdaten)
+    const [trainingTruck, setTrainingTruck] = useState("");
+    const [birthDate, setBirthDate] = useState("");
     const [loading, setLoading] = useState(false);
     const [done, setDone] = useState(false);
     const [error, setError] = useState("");
+    const [insErr, setInsErr] = useState(false);
     const toggle = (k: string) => setStufen(p => (p.includes(k) ? p.filter(x => x !== k) : [...p, k]));
+    useEffect(() => {
+        let off = false;
+        fetch(`${API_URL}/admin/practical-courses/participants/${participantId}/certificate-defaults`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } })
+            .then(r => (r.ok ? r.json() : null))
+            .then(d => { if (!off && d) { setTrainingTruck(t => t || d.trainingTruck || ""); setBirthDate(b => b || d.birthDate || ""); } })
+            .catch(() => {});
+        return () => { off = true; };
+    }, [participantId]);
     const submit = async () => {
+        // Ausbilder ist Pflicht (auch im Backend geprüft)
+        if (!instructorName.trim()) { setInsErr(true); document.getElementById("cp-ins")?.focus(); return; }
         setLoading(true); setError("");
         try {
             const res = await fetch(`${API_URL}/admin/practical-courses/participants/${participantId}/complete`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("token")}` },
-                body: JSON.stringify({ instructorName: instructorName.trim() || undefined, stufen }),
+                body: JSON.stringify({ instructorName: instructorName.trim(), stufen, trainingTruck: trainingTruck.trim() || undefined, birthDate: birthDate || undefined }),
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.message || "Fehler");
@@ -183,15 +197,24 @@ export function CompleteSheet({ participantId, participantName, participantEmail
                 <div className="ep-list">{Object.entries(STUFEN).map(([k, label]) =>
                     <label key={k} className="adm-chk"><input type="checkbox" checked={stufen.includes(k)} onChange={() => toggle(k)} /><span><b>{label}</b></span></label>)}</div>
             </SheetSection>
-            <SheetSection title="Ausbilder">
-                <div className="adm-f"><label htmlFor="cp-ins">Name des Ausbilders (optional)</label>
-                    <input id="cp-ins" className="border-input" value={instructorName} autoComplete="off" onChange={e => setInstructorName(e.target.value)} /></div>
+            <SheetSection title="Angaben auf dem Zertifikat">
+                <div className="adm-f"><label htmlFor="cp-ins">Name des Ausbilders</label>
+                    <input id="cp-ins" className="border-input" value={instructorName} autoComplete="off" required aria-required="true"
+                        aria-invalid={insErr || undefined} aria-describedby={insErr ? "cp-ins-err" : undefined}
+                        onChange={e => { setInstructorName(e.target.value); setInsErr(false); }} />
+                    {insErr && <small id="cp-ins-err" className="cp-err" role="alert">Bitte den Namen des Ausbilders eintragen. Er steht auf dem Zertifikat.</small>}</div>
+                <div className="adm-f"><label htmlFor="cp-ger">Schulungsgerät mit Tragfähigkeit</label>
+                    <input id="cp-ger" className="border-input" value={trainingTruck} maxLength={120} autoComplete="off" placeholder="Frontstapler, 2,5 t" onChange={e => setTrainingTruck(e.target.value)} />
+                    <small>Vorschlag aus dem Termin. Bei Stufe 1 + 2 mit Semikolon trennen.</small></div>
+                <div className="adm-f"><label htmlFor="cp-geb">Geburtsdatum</label>
+                    <input id="cp-geb" type="date" className="border-input" value={birthDate} max={new Date().toISOString().slice(0, 10)} min="1900-01-01" onChange={e => setBirthDate(e.target.value)} />
+                    <small>Wie im Ausweis. Steht auf der Karte im Kundenkonto und im PDF, nicht auf der öffentlichen Prüfseite.</small></div>
             </SheetSection>
         </>}
     </AdmSheet>;
 }
 const STUFEN: Record<string, string> = {
-    stufe1:       "Stufe 1 – Frontgabelstapler / Mitgänger",
-    stufe2:       "Stufe 2 – Schubmaststapler / Teleskopstapler",
-    stufe2_anbau: "Stufe 2 – Zusatzqualifizierung Anbaugeräte",
+    stufe1:       "Stufe 1: Frontgabelstapler / Mitgänger",
+    stufe2:       "Stufe 2: Schubmaststapler / Teleskopstapler",
+    stufe2_anbau: "Stufe 2: Zusatzqualifizierung Anbaugeräte",
 };

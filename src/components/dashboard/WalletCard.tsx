@@ -13,7 +13,7 @@ import "@/styles/staplero/konto-uklad.css";
  * Staplerschein jako karta w formacie dowodu (ID-1, 85,6 x 54 mm), według makiety rundy 24 (zertifikat-karte.html).
  * Przód i tył, przełączane przyciskiem (konto, weryfikacja). Na karcie tylko dane, które system ma:
  * imię i nazwisko, data wydania, Ausbildungsstelle (stała, jak w PDF), Ausbilder (gdy wpisany), numer, stopnie (stufen), data kursu.
- * Bez daty urodzenia i bez wózka szkoleniowego z udźwigiem (pól nie ma w systemie, decyzja właściciela).
+ * Od 7.12: data urodzenia (tylko w koncie; /verify jej nie dostaje z API) i wózek szkoleniowy z udźwigiem (kolumna na tyle karty, gdy wpisany).
  * Zdjęcie kursanta (7.12): adres obrazka podaje strona (konto: GET /certificates/:id/photo z sesją, /verify: /certificates/verify/:nr/photo).
  * Bez zdjęcia albo gdy obrazek się nie wczyta: zarys z podpisem „Lichtbild” jak w makiecie.
  * Teoria (online) i Staplerschein przed egzaminem: mała karta z makiety rundy 23 (schein-karte), bez wyglądu dowodu.
@@ -37,6 +37,8 @@ const GERAETE: Record<string, string> = {
     stufe2_anbau: "Zusatzqualifizierung Anbaugeräte",
 };
 const AUSBILDUNGSSTELLE = "STAPLERO Ausbildungszentrum";
+/** „JJJJ-MM-TT” → „TT.MM.JJJJ” bez strefy czasowej */
+const fmtTag = (v?: string) => { const m = v?.match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? `${m[3]}.${m[2]}.${m[1]}` : ""; };
 const fmt = (d?: string | Date) =>
     d ? new Date(d).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Berlin" }) : "";
 
@@ -87,13 +89,24 @@ export const Fahrausweis = ({ cert, fotoUrl }: { cert: PanelCertificate; fotoUrl
     const hatStufe2 = stufen.some((s) => s.startsWith("stufe2"));
     const datum = fmt(cert.trainingDate || cert.issuedAt);
     // Numery pól jak w prawie jazdy: kolejne, bez pól, których system nie ma
-    const vorn: { name: string; wert: React.ReactNode; klasse?: string }[] = [
-        { name: "Name", wert: cert.userName, klasse: "k-breit k-gross" },
-        { name: "Ausgestellt am", wert: fmt(cert.issuedAt) },
-        ...(cert.instructorName ? [{ name: "Ausbilder", wert: cert.instructorName }] : []),
-        { name: "Ausbildungsstelle", wert: AUSBILDUNGSSTELLE, klasse: "k-breit" },
-        { name: "Ausweis-Nr.", wert: <span className="k-mono">{cert.verificationCode}</span>, klasse: cert.instructorName ? "k-breit" : "" },
-    ];
+    const geb = fmtTag(cert.birthDate);
+    // Z datą urodzenia układ jak w makiecie: Name, Geburtsdatum, Ausgestellt am, Ausbildungsstelle, Ausbilder, Ausweis-Nr.
+    const vorn: { name: string; wert: React.ReactNode; klasse?: string }[] = geb
+        ? [
+            { name: "Name", wert: cert.userName, klasse: "k-breit k-gross" },
+            { name: "Geburtsdatum", wert: geb },
+            { name: "Ausgestellt am", wert: fmt(cert.issuedAt) },
+            { name: "Ausbildungsstelle", wert: AUSBILDUNGSSTELLE, klasse: "k-breit" },
+            ...(cert.instructorName ? [{ name: "Ausbilder", wert: cert.instructorName }] : []),
+            { name: "Ausweis-Nr.", wert: <span className="k-mono">{cert.verificationCode}</span>, klasse: cert.instructorName ? "" : "k-breit" },
+        ]
+        : [
+            { name: "Name", wert: cert.userName, klasse: "k-breit k-gross" },
+            { name: "Ausgestellt am", wert: fmt(cert.issuedAt) },
+            ...(cert.instructorName ? [{ name: "Ausbilder", wert: cert.instructorName }] : []),
+            { name: "Ausbildungsstelle", wert: AUSBILDUNGSSTELLE, klasse: "k-breit" },
+            { name: "Ausweis-Nr.", wert: <span className="k-mono">{cert.verificationCode}</span>, klasse: cert.instructorName ? "k-breit" : "" },
+        ];
     const n0 = vorn.length;
     const zeilen: { nr: string; text: string; erteilt: boolean }[] = [
         { nr: "1", text: GERAETE.stufe1, erteilt: stufen.includes("stufe1") || !hatStufe2 },
@@ -101,6 +114,13 @@ export const Fahrausweis = ({ cert, fotoUrl }: { cert: PanelCertificate; fotoUrl
         { nr: "3", text: "Einweisung im Betrieb", erteilt: false },
     ];
     const url = verifyUrl(cert.verificationCode);
+    // Wózek z udźwigiem: przy Stufe 1 + 2 części rozdzielone średnikiem idą kolejno do wydanych stopni, jedna wartość do wszystkich
+    // „1,6 t” bez łamania między liczbą a jednostką
+    const geraete = (cert.trainingTruck || "").split(";").map((x) => x.trim().replace(/(\d)\s+(t|kg)\b/g, "$1\u00a0$2")).filter(Boolean);
+    const mitGeraet = geraete.length > 0;
+    let gi = 0;
+    const geraetFuer = () => (geraete.length > 1 ? geraete[gi++] || "" : geraete[0] || "");
+    const sp = mitGeraet ? 1 : 0;
 
     return (
         <div className="kk-wender">
@@ -131,14 +151,16 @@ export const Fahrausweis = ({ cert, fotoUrl }: { cert: PanelCertificate; fotoUrl
                 <article className="karte karte-hinten" aria-label={tr(T.rueckAria)}>
                     <Linien vorn={false} />
                     <p className="k-rtitel">Ausbildung nach DGUV Grundsatz 308-001</p>
-                    <table className="k-tabelle k-ohne-geraet">
+                    <table className={`k-tabelle${mitGeraet ? "" : " k-ohne-geraet"}`}>
                         <thead><tr>
-                            <th><b>{n0 + 1}</b>&nbsp;Stufe</th><th><b>{n0 + 2}</b>&nbsp;Geräteart</th><th><b>{n0 + 3}</b>&nbsp;Datum</th><th><b>{n0 + 4}</b>&nbsp;Stempel</th>
+                            <th><b>{n0 + 1}</b>&nbsp;Stufe</th><th><b>{n0 + 2}</b>&nbsp;Geräteart</th>
+                            {mitGeraet && <th><b>{n0 + 3}</b>&nbsp;Gerät, Tragfähigkeit</th>}
+                            <th><b>{n0 + 3 + sp}</b>&nbsp;Datum</th><th><b>{n0 + 4 + sp}</b>&nbsp;Stempel</th>
                         </tr></thead>
                         <tbody>
                             {zeilen.map((z) => (
                                 <tr key={z.nr} className={z.erteilt ? "k-erteilt" : undefined}>
-                                    <th>{z.nr}</th><td>{z.text}</td><td>{z.erteilt ? datum : ""}</td><td />
+                                    <th>{z.nr}</th><td>{z.text}</td>{mitGeraet && <td>{z.erteilt ? geraetFuer() : ""}</td>}<td>{z.erteilt ? datum : ""}</td><td />
                                 </tr>
                             ))}
                         </tbody>
@@ -146,7 +168,7 @@ export const Fahrausweis = ({ cert, fotoUrl }: { cert: PanelCertificate; fotoUrl
                     <div className="k-unten">
                         <div className="k-hinweise">
                             <p><strong>Kein Fahrauftrag.</strong> Fahren erst mit schriftlichem Auftrag des Arbeitgebers und Einweisung im Betrieb.</p>
-                            <p><b>{n0 + 5}</b> Echtheit prüfen: {url.replace(/^https?:\/\//, "").replace(/\/verify\/.*$/, "/verify/")}<span className="k-mono">{cert.verificationCode}</span></p>
+                            <p><b>{n0 + 5 + sp}</b> Echtheit prüfen: {url.replace(/^https?:\/\//, "").replace(/\/verify\/.*$/, "/verify/")}<span className="k-mono">{cert.verificationCode}</span></p>
                             <p>DGUV Vorschrift 68 · DGUV Grundsatz 308-001</p>
                             <p>{AUSBILDUNGSSTELLE} · Jakobstr. 13 · 02826 Görlitz</p>
                         </div>

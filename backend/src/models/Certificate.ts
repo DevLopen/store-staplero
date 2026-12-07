@@ -25,6 +25,10 @@ export interface ICertificate extends Document {
     googlePassUrl?: string;
     // Zdjęcie kursanta na certyfikacie (ścieżka względem katalogu uploads)
     photoFile?: string;
+    // 7.12.2026: Schulungsgerät mit Tragfähigkeit (karta, PDF, Wallet, /verify) i data urodzenia
+    // (tylko karta w koncie i PDF; NIGDY w publicznym /verify ani w Wallet). Stare certyfikaty: pól brak.
+    trainingTruck?: string;
+    birthDate?: string;     // „JJJJ-MM-TT”
 }
 
 const CertificateSchema = new Schema<ICertificate>(
@@ -52,6 +56,8 @@ const CertificateSchema = new Schema<ICertificate>(
         applePassUrl:     { type: String },
         googlePassUrl:    { type: String },
         photoFile:        { type: String },
+        trainingTruck:    { type: String, trim: true, maxlength: 120 },
+        birthDate:        { type: String },
     },
     { timestamps: true }
 );

@@ -33,6 +33,7 @@ interface VerifyResult {
     instructorName?: string;
     stufen?: string[];
     hasPhoto?: boolean;
+    trainingTruck?: string;
     message?: string;
     networkError?: boolean;
 }
@@ -140,6 +141,8 @@ const VerifyCertificate = () => {
             score: result.score,
             instructorName: result.instructorName,
             stufen: result.stufen,
+            trainingTruck: result.trainingTruck,
+            // birthDate celowo brak: data urodzenia nigdy na publicznej stronie weryfikacji
         }
         : null;
 
@@ -183,6 +186,7 @@ const VerifyCertificate = () => {
                                             : <Row label="Fahrberechtigung" alert>Nein, nur Theorieteil</Row>}
                                         <Row label={isP ? "Kursdatum" : "Prüfungsdatum"}>{fmt(result.trainingDate)}</Row>
                                         {result.trainingLocation && <Row label="Ausbildungsort">{result.trainingLocation.replace(" – ", ", ")}</Row>}
+                                        {isP && result.trainingTruck && <Row label="Schulungsgerät, Tragfähigkeit">{result.trainingTruck.split(";").map((g) => <span key={g} className="kb-block">{g.trim()}</span>)}</Row>}
                                         {result.instructorName && <Row label="Ausbilder">{result.instructorName}</Row>}
                                         {result.score !== undefined && <Row label="Prüfungsergebnis Theorie">{result.score} %</Row>}
                                         <Row label="Ausgestellt am">{fmt(result.issuedAt)}</Row>

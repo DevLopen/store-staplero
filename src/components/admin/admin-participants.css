@@ -14,3 +14,6 @@
 .ep-steps { margin: 0; padding: 0 0 0 18px; display: grid; gap: 4px; font-size: 13px; line-height: 19px; color: var(--mute); }
 .ep-done { display: grid; justify-items: start; gap: var(--s2); }
 body.adm-theme .ep-done h3 { margin: 0; font-size: var(--fs-title) !important; font-weight: 650 !important; }
+
+/* Pflichtfeld Ausbilder (7.12.2026) */
+body.adm-theme .adm-f small.cp-err { color: var(--bad); font-weight: 600; }

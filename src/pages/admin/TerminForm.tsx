@@ -35,7 +35,7 @@ export default function TerminForm({ places, prods, placeId: fixedPlace, date, p
     const shop = shopOf(placeId);
     const [f, setF] = useState(() => ({
         startDate: date?.startDate ?? "", endDate: date?.endDate ?? "", time: date?.time ?? "08:00 - 16:00",
-        availableSpots: String(date?.availableSpots ?? 10), languages: date?.languages ?? ["de"],
+        availableSpots: String(date?.availableSpots ?? 10), languages: date?.languages ?? ["de"], trainingTruck: date?.trainingTruck ?? "",
     }));
     const [sel, setSel] = useState<string[]>(() => {
         if (!date) return product ? [product.id] : shop.length === 1 ? [shop[0]._id] : [];
@@ -78,7 +78,7 @@ export default function TerminForm({ places, prods, placeId: fixedPlace, date, p
         setBusy(true);
         try {
             const productIds = date && !touched ? date.productIds ?? [] : sel.length ? sel : [NONE];
-            const vals = { startDate: f.startDate, endDate: f.endDate || f.startDate, time: f.time.trim(), availableSpots: Math.max(0, parseInt(f.availableSpots) || 0), languages: f.languages, productIds };
+            const vals = { startDate: f.startDate, endDate: f.endDate || f.startDate, time: f.time.trim(), availableSpots: Math.max(0, parseInt(f.availableSpots) || 0), languages: f.languages, productIds, trainingTruck: f.trainingTruck.trim() };
             // termin w produkcie przy miejscu, którego produkt jeszcze nie oferuje: najpierw miejsce do produktu, inaczej sklep by go nie pokazał
             if (product && sel.includes(product.id) && !product.locationIds.includes(placeId)) await setPlaceInProduct(product.id, placeId, true);
             await saveDates(placeId, dates => (date ? dates.map(d => (d.id === date.id ? { ...d, ...vals } : d)) : [...dates, { id: `d${Date.now()}`, ...vals }]));
@@ -162,6 +162,12 @@ export default function TerminForm({ places, prods, placeId: fixedPlace, date, p
                 <label htmlFor={`${uid}n`}>Freie Plätze</label>
                 <input id={`${uid}n`} className="tf-in" type="number" min={0} inputMode="numeric" value={f.availableSpots} onChange={e => setF(x => ({ ...x, availableSpots: e.target.value }))} />
                 <small>wird bei jeder Buchung um 1 kleiner</small>
+            </div>
+
+            <div className="adm-f w">
+                <label htmlFor={`${uid}g`}>Schulungsgerät mit Tragfähigkeit</label>
+                <input id={`${uid}g`} className="tf-in" value={f.trainingTruck} maxLength={120} autoComplete="off" onChange={e => setF(x => ({ ...x, trainingTruck: e.target.value }))} placeholder="Frontstapler, 2,5 t" />
+                <small>Steht auf dem Zertifikat (Karte, PDF, Wallet). Bei Stufe 1 + 2 mit Semikolon trennen: „Frontstapler, 2,5 t; Schubmaststapler, 1,6 t“. Beim Ausstellen änderbar.</small>
             </div>
 
             <div className="adm-f w" role="group" aria-labelledby={`${uid}l`}>

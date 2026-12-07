@@ -18,6 +18,8 @@ export interface EditableParticipant {
     notes?: string;
     photoUrl?: string;
     status?: string;
+    /** „JJJJ-MM-TT” (7.12.2026) */
+    birthDate?: string;
 }
 
 interface Props {
@@ -43,6 +45,7 @@ const EditParticipantModal = ({ participant, onClose, onSaved }: Props) => {
         userEmail: participant.userEmail || "",
         userPhone: participant.userPhone || "",
         notes: participant.notes || "",
+        birthDate: participant.birthDate || "",
     });
     const baseline = useRef(JSON.stringify(form));
     const [photoUrl, setPhotoUrl] = useState<string | undefined>(participant.photoUrl);
@@ -141,10 +144,13 @@ const EditParticipantModal = ({ participant, onClose, onSaved }: Props) => {
                         <input id="ep-em" type="email" inputMode="email" className="border-input" value={form.userEmail} disabled={fieldsDisabled} autoComplete="off" onChange={e => setForm(f => ({ ...f, userEmail: e.target.value }))} /></div>
                     <div className="adm-f w"><label htmlFor="ep-ph">Telefon</label>
                         <input id="ep-ph" type="tel" className="border-input" value={form.userPhone} disabled={fieldsDisabled} autoComplete="off" onChange={e => setForm(f => ({ ...f, userPhone: e.target.value }))} /></div>
+                    <div className="adm-f"><label htmlFor="ep-geb">Geburtsdatum</label>
+                        <input id="ep-geb" type="date" className="border-input" value={form.birthDate} min="1900-01-01" max={new Date().toISOString().slice(0, 10)} disabled={fieldsDisabled} onChange={e => setForm(f => ({ ...f, birthDate: e.target.value }))} />
+                        <small>Wie im Ausweis. Auf der Karte im Kundenkonto und im PDF, nicht auf der öffentlichen Prüfseite.</small></div>
                     <div className="adm-f w"><label htmlFor="ep-no">Notizen (intern)</label>
                         <textarea id="ep-no" className="border-input" rows={3} value={form.notes} disabled={fieldsDisabled} onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} /></div>
                     {participant.status === "completed" && <p className="adm-sh-note w">
-                        Ein bereits ausgestelltes Zertifikat übernimmt Namensänderungen nicht. Das Foto wird beim erneuten Senden bzw. Herunterladen des Zertifikats aktualisiert.
+                        Ein bereits ausgestelltes Zertifikat übernimmt Namensänderungen nicht. Geburtsdatum und Foto werden beim erneuten Senden bzw. Herunterladen des Zertifikats aktualisiert.
                     </p>}
                     <button type="submit" hidden />
                 </div>

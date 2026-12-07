@@ -61,6 +61,12 @@ function formatDateShort(date: Date): string {
     return new Date(date).toLocaleDateString("de-DE");
 }
 
+/** „JJJJ-MM-TT” → „TT.MM.JJJJ” (bez strefy czasowej: data urodzenia to dzień, nie chwila) */
+function fmtBirthDate(v?: string): string {
+    const m = typeof v === "string" ? v.match(/^(\d{4})-(\d{2})-(\d{2})$/) : null;
+    return m ? `${m[3]}.${m[2]}.${m[1]}` : "";
+}
+
 // ─── GET Certificate data (or create for online course) ───────────────────────
 
 export const getCertificate = async (req: AuthRequest, res: Response) => {
@@ -317,6 +323,12 @@ export async function generateCertificatePDF(cert: any): Promise<Buffer> {
             while (nfs > 24 && doc.fontSize(nfs).widthOfString(name) > mainW) nfs -= 1;
             doc.fontSize(nfs).fillColor(CERT.ink).text(name, M, y, { width: mainW, lineBreak: false });
             y += nfs + 10;
+            // Data urodzenia (7.12.2026): tylko w PDF i na karcie w koncie, gdy wpisana
+            const geb = isP ? fmtBirthDate(cert.birthDate) : "";
+            if (geb) {
+                doc.font("reg").fontSize(10).fillColor(CERT.muted).text(`geboren am ${geb}`, M, y - 5);
+                y += 14;
+            }
 
             // Oświadczenie z pogrubieniami
             const rich = (parts: Array<[string, boolean]>) => {
@@ -376,6 +388,12 @@ export async function generateCertificatePDF(cert: any): Promise<Buffer> {
                     doc.text(STUFEN[s] || s, M, y, { width: mainW });
                     y = doc.y + 1;
                 });
+            }
+            // Schulungsgerät mit Tragfähigkeit (7.12.2026), gdy wpisane
+            if (isP && cert.trainingTruck) {
+                doc.font("bold").fontSize(7.4).fillColor(CERT.ink).text("Schulungsgerät, Tragfähigkeit: ", M, y, { width: mainW, continued: true })
+                    .font("reg").fillColor(CERT.body).text(String(cert.trainingTruck));
+                y = doc.y + 1;
             }
             y += 10;
 
@@ -463,7 +481,8 @@ export async function generateCertificatePDF(cert: any): Promise<Buffer> {
 const API_URL = process.env.API_URL || "https://api.staplero.com";
 
 // Staplerschein w Wallet według makiety (runda 25, wallet-vorschau.html): antracyt, pola jak na karcie „Fahrausweis”.
-// Tylko dane z systemu: bez daty urodzenia i wózka z udźwigiem. Teoria: kolory jak dotąd (decyzja właściciela).
+// Tylko dane z systemu. Wózek z udźwigiem (trainingTruck) od 7.12 na tyle karty; data urodzenia NIGDY w Wallet
+// (pass leży też u Google/Apple, pokazuje się na ekranie blokady). Teoria: kolory jak dotąd (decyzja właściciela).
 const AUSBILDUNGSSTELLE = "STAPLERO Ausbildungszentrum";
 const walletData = (cert: any) => {
     const isP = cert.type === "practical";
@@ -500,6 +519,7 @@ const walletData = (cert: any) => {
             ? [
                 { key: "issuer", label: "Ausbildungsstelle", value: `${AUSBILDUNGSSTELLE} · Jakobstr. 13 · 02826 Görlitz` },
                 { key: "qualification", label: "Geräteart", value: stufen.map((s) => STUFEN[s] || s).join("\n") },
+                ...(cert.trainingTruck ? [{ key: "truck", label: "Schulungsgerät, Tragfähigkeit", value: String(cert.trainingTruck) }] : []),
                 { key: "trainingDate", label: "Kursdatum", value: formatDateShort(cert.trainingDate) },
                 { key: "courseName", label: "Kurs", value: cert.courseName },
                 { key: "legal", label: "Rechtsgrundlage", value: "DGUV Vorschrift 68 · DGUV Grundsatz 308-001" },
@@ -713,6 +733,7 @@ export const verifyCertificate = async (req: Request, res: Response) => {
             verificationCode: cert.verificationCode,
             ...(cert.score !== undefined && { score: cert.score }),
             ...(cert.stufen?.length && { stufen: cert.stufen }),
+            ...(cert.type === "practical" && cert.trainingTruck && { trainingTruck: cert.trainingTruck }),
             // Zdjęcie do porównania z dowodem (strona pobiera je z /verify/:code/photo); data urodzenia nigdy tutaj
             hasPhoto: cert.type === "practical" && !!certificatePhotoPath(cert),
         });

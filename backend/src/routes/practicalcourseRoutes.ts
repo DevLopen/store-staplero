@@ -27,6 +27,7 @@ router.get("/participants/all",       protect, admin, practicalCourseController.
 router.post("/participants/manual",   protect, admin, practicalCourseController.addManualParticipant);
 
 // Edycja kursanta i jego zdjęcie (używane na certyfikacie)
+router.get("/participants/:id/certificate-defaults", protect, admin, practicalCourseController.getCertificateDefaults);
 router.put("/participants/:id",              protect, admin, practicalCourseController.updateParticipant);
 router.post("/participants/:id/photo",       protect, admin, participantPhotoUpload, practicalCourseController.uploadParticipantPhoto);
 router.delete("/participants/:id/photo",     protect, admin, practicalCourseController.deleteParticipantPhoto);

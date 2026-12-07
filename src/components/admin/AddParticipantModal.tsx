@@ -7,14 +7,14 @@ import "./admin-participants.css";
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 const STUFEN_LABELS: Record<string, string> = {
-    stufe1:       "Stufe 1 – Frontgabelstapler / Mitgänger",
-    stufe2:       "Stufe 2 – Schubmaststapler / Teleskopstapler",
-    stufe2_anbau: "Stufe 2 – Zusatzqualifizierung Anbaugeräte",
+    stufe1:       "Stufe 1: Frontgabelstapler / Mitgänger",
+    stufe2:       "Stufe 2: Schubmaststapler / Teleskopstapler",
+    stufe2_anbau: "Stufe 2: Zusatzqualifizierung Anbaugeräte",
 };
 
 const fmtDate = (s: string) => new Date(s).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
 
-interface LocationDate { id: string; startDate: string; endDate: string; time: string; availableSpots: number }
+interface LocationDate { id: string; startDate: string; endDate: string; time: string; availableSpots: number; trainingTruck?: string }
 interface LocationOption { _id: string; city: string; address: string; dates: LocationDate[] }
 
 interface Props {
@@ -42,7 +42,7 @@ const AddParticipantModal = ({ onClose, onDone, presetLocationId, presetDateId }
     const [form, setForm] = useState({
         firstName: "", lastName: "", userEmail: "", userPhone: "",
         locationName: "", startDate: "", instructorName: "",
-        stufen: ["stufe1"], notes: "", issueNow: false,
+        stufen: ["stufe1"], notes: "", issueNow: false, birthDate: "", trainingTruck: "",
     });
     const [loading, setLoading] = useState(false);
     const [done, setDone] = useState<null | { confirmationSent?: boolean }>(null);
@@ -83,11 +83,16 @@ const AddParticipantModal = ({ onClose, onDone, presetLocationId, presetDateId }
         if (mode === "archive" && !form.startDate) {
             setError("Kursdatum ist ein Pflichtfeld."); return;
         }
+        if (form.issueNow && !form.instructorName.trim()) {
+            setError("Bitte den Namen des Ausbilders eintragen. Er steht auf dem Zertifikat."); document.getElementById("ap-ins")?.focus(); return;
+        }
         setLoading(true); setError("");
         try {
+            // Schulungsgerät: Eingabe oder Vorschlag aus dem Termin (Backend nimmt sonst ebenfalls den Termin)
+            const base = { ...form, trainingTruck: form.trainingTruck.trim() || undefined, birthDate: form.birthDate || undefined };
             const body = mode === "calendar"
-                ? { ...form, locationId, dateId, force, sendConfirmation }
-                : { ...form };
+                ? { ...base, locationId, dateId, force, sendConfirmation }
+                : { ...base };
             const res = await fetch(`${API}/admin/practical-courses/participants/manual`, {
                 method: "POST",
                 headers: authH(),
@@ -143,6 +148,7 @@ const AddParticipantModal = ({ onClose, onDone, presetLocationId, presetDateId }
                         {inp("ap-ln", "Nachname", "lastName")}
                         {inp("ap-em", "E-Mail", "userEmail", { type: "email", inputMode: "email" }, true)}
                         {inp("ap-ph", "Telefon", "userPhone", { type: "tel" }, true)}
+                        {inp("ap-geb", "Geburtsdatum (wie im Ausweis)", "birthDate", { type: "date", min: "1900-01-01", max: new Date().toISOString().slice(0, 10) })}
                     </div>
                 </SheetSection>
 
@@ -170,7 +176,8 @@ const AddParticipantModal = ({ onClose, onDone, presetLocationId, presetDateId }
                     <div className="adm-sh-fg">
                         <div className="w">{chk(form.issueNow, v => setForm(f => ({ ...f, issueNow: v })), "Zertifikat sofort ausstellen", "Kurs als abgeschlossen markieren, Zertifikat per E-Mail senden.")}</div>
                         {form.issueNow && <>
-                            {inp("ap-ins", "Ausbilder", "instructorName", { placeholder: "Name des Ausbilders" }, true)}
+                            {inp("ap-ins", "Ausbilder", "instructorName", { placeholder: "Name des Ausbilders", required: true, "aria-required": true }, true)}
+                            {inp("ap-ger", "Schulungsgerät mit Tragfähigkeit", "trainingTruck", { placeholder: selectedDate?.trainingTruck || "Frontstapler, 2,5 t", maxLength: 120 }, true)}
                             <div className="adm-f w"><label>Qualifizierungsstufen</label>
                                 <div className="ep-list">{Object.entries(STUFEN_LABELS).map(([key, label]) =>
                                     <div key={key}>{chk(form.stufen.includes(key), () => toggleStufe(key), label)}</div>)}</div></div>

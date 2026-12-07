@@ -117,13 +117,56 @@ export const getParticipantsStats = async (req: Request, res: Response) => {
     }
 };
 
+// ─── Pola certyfikatu (7.12.2026): Ausbilder obowiązkowy, Schulungsgerät, data urodzenia ─────────
+
+const INSTRUCTOR_REQUIRED = { code: "INSTRUCTOR_REQUIRED", message: "Bitte den Namen des Ausbilders eintragen. Er steht auf dem Zertifikat." };
+
+/** Data urodzenia „JJJJ-MM-TT”: undefined = brak, null = błędna. Prawdziwa data, nie w przyszłości, od 1900. */
+export const parseBirthDate = (v: unknown): string | undefined | null => {
+    if (v === undefined || v === null || String(v).trim() === "") return undefined;
+    const s = String(v).trim();
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return null;
+    const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+    if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return null;
+    if (+m[1] < 1900 || d.getTime() > Date.now()) return null;
+    return s;
+};
+const BIRTHDATE_INVALID = { code: "BIRTHDATE_INVALID", message: "Ungültiges Geburtsdatum." };
+
+const cleanTruck = (v: unknown) => (typeof v === "string" && v.trim() ? v.trim().slice(0, 120) : undefined);
+
+/** Schulungsgerät z terminu kursanta (Location.dates[].trainingTruck), gdy wpisany */
+const truckOfTermin = async (locationId?: string, dateId?: string): Promise<string | undefined> => {
+    if (!locationId || !dateId || locationId === "manual" || !/^[a-f\d]{24}$/i.test(locationId)) return undefined;
+    const loc = await Location.findById(locationId).lean().catch(() => null);
+    return cleanTruck((loc as any)?.dates?.find((d: any) => d.id === dateId)?.trainingTruck);
+};
+
+// GET /api/admin/practical-courses/participants/:id/certificate-defaults
+// Podpowiedzi do formularza „Kurs abschließen”: Schulungsgerät z terminu i data urodzenia kursanta
+export const getCertificateDefaults = async (req: AuthRequest, res: Response) => {
+    try {
+        const participant = await practicalCourseService.findParticipantByRef(req.params.id);
+        if (!participant) return res.status(404).json({ success: false, message: "Teilnehmer nicht gefunden" });
+        res.json({
+            success: true,
+            trainingTruck: (await truckOfTermin(participant.locationId, participant.dateId)) || "",
+            birthDate: participant.birthDate || "",
+        });
+    } catch (err: any) {
+        res.status(500).json({ success: false, message: err.message });
+    }
+};
+
 // ─── NEW: Complete participant + issue certificate ────────────────────────────
 //  POST /api/admin/practical-courses/participants/:orderNumber/complete
 
 export const completeParticipant = async (req: AuthRequest, res: Response) => {
     try {
         const { orderNumber } = req.params;
-        const { instructorName, stufen } = req.body;
+        const { stufen } = req.body;
+        const instructorName = String(req.body.instructorName || "").trim();
 
         // 1. Find participant
         const participant = await practicalCourseService.getParticipantByOrderNumber(orderNumber);
@@ -142,6 +185,16 @@ export const completeParticipant = async (req: AuthRequest, res: Response) => {
             return res.status(400).json({ success: false, message: "Stornierter Teilnehmer kann nicht abgeschlossen werden" });
         }
 
+        // Ausbilder obowiązkowy przy nowym certyfikacie (stare certyfikaty bez Ausbildera dalej działają)
+        if (!instructorName) return res.status(400).json({ success: false, ...INSTRUCTOR_REQUIRED });
+        const birthDate = parseBirthDate(req.body.birthDate);
+        if (birthDate === null) return res.status(400).json({ success: false, ...BIRTHDATE_INVALID });
+        const trainingTruck = cleanTruck(req.body.trainingTruck) || await truckOfTermin(participant.locationId, participant.dateId);
+        // Data urodzenia wpisana przy wydaniu zostaje w danych kursanta
+        if (birthDate && birthDate !== participant.birthDate) {
+            await PracticalCourseParticipant.updateOne({ _id: participant._id }, { $set: { birthDate } });
+        }
+
         // 2. Mark as completed
         await practicalCourseService.completeParticipant(orderNumber);
 
@@ -155,9 +208,11 @@ export const completeParticipant = async (req: AuthRequest, res: Response) => {
             courseName: "Gabelstapler-Fahrausweis (Praxiskurs)",
             trainingDate: new Date(participant.startDate),
             trainingLocation: `${participant.locationName} – ${participant.locationAddress}`,
-            instructorName: instructorName || undefined,
+            instructorName,
             stufen: (stufen && stufen.length) ? stufen : ["stufe1"],
             photoFile: (participant as any).photoFile || undefined,
+            trainingTruck,
+            birthDate: birthDate || participant.birthDate || undefined,
         });
 
         // 4. Generate PDF buffer for email attachment
@@ -285,6 +340,10 @@ export const addManualParticipant = async (req: AuthRequest, res: Response) => {
 
         if (!userName || !userEmail)
             return res.status(400).json({ message: "Vorname, Nachname und E-Mail sind Pflicht." });
+        // Zertifikat sofort ausstellen: Ausbilder obowiązkowy (7.12.2026)
+        if (issueNow && !String(instructorName || "").trim()) return res.status(400).json(INSTRUCTOR_REQUIRED);
+        const birthDate = parseBirthDate(req.body.birthDate);
+        if (birthDate === null) return res.status(400).json(BIRTHDATE_INVALID);
 
         let locationName: string = req.body.locationName?.trim() || "Manuell erfasst";
         let locationAddress: string = req.body.locationName?.trim() || "";
@@ -364,6 +423,7 @@ export const addManualParticipant = async (req: AuthRequest, res: Response) => {
             isManual: true,
             overbooked,
             notes: notes?.trim() || undefined,
+            birthDate,
         });
 
         // Zapis ponad limit nie zajmuje miejsca (liczba miejsc już wynosi 0)
@@ -397,8 +457,10 @@ export const addManualParticipant = async (req: AuthRequest, res: Response) => {
                 courseName: "Gabelstapler-Fahrausweis (Praxiskurs)",
                 trainingDate: new Date(startDate),
                 trainingLocation: locationName,
-                instructorName: instructorName?.trim(),
+                instructorName: String(instructorName).trim(),
                 stufen: stufen?.length ? stufen : ["stufe1"],
+                trainingTruck: cleanTruck(req.body.trainingTruck) || await truckOfTermin(resolvedLocationId, resolvedDateId),
+                birthDate,
             });
             const pdfBuffer = await generateCertificatePDF(cert.toObject());
             try {
@@ -463,6 +525,8 @@ export const updateParticipant = async (req: AuthRequest, res: Response) => {
         if (!participant) return res.status(404).json({ success: false, message: "Teilnehmer nicht gefunden" });
 
         const { firstName, lastName, userEmail, userPhone, notes } = req.body;
+        const birthDate = parseBirthDate(req.body.birthDate);
+        if (birthDate === null) return res.status(400).json({ success: false, ...BIRTHDATE_INVALID });
         const name = resolveName({ firstName, lastName, name: req.body.userName });
         if (!name.firstName || !name.lastName) {
             return res.status(400).json({ success: false, message: "Vorname und Nachname sind Pflicht." });
@@ -478,7 +542,15 @@ export const updateParticipant = async (req: AuthRequest, res: Response) => {
         participant.userEmail = email;
         participant.userPhone = userPhone ? String(userPhone).trim() : undefined;
         participant.notes = notes ? String(notes).trim() : undefined;
+        // pole wysłane (także puste = usunięcie); stare formularze bez pola nic nie zmieniają
+        const birthDateSent = Object.prototype.hasOwnProperty.call(req.body, "birthDate");
+        if (birthDateSent) participant.birthDate = birthDate;
         await participant.save();
+        // Data urodzenia na już wystawionych certyfikatach (karta w koncie, PDF przy pobraniu), jak przy zdjęciu
+        if (birthDateSent) {
+            await Certificate.updateMany({ participantId: participant._id.toString() },
+                birthDate ? { $set: { birthDate } } : { $unset: { birthDate: "" } });
+        }
 
         res.json({ success: true, participant });
     } catch (err: any) {
@@ -549,6 +621,7 @@ export default {
     completeParticipant,
     resendCertificateEmail,
     getParticipantsStats,
+    getCertificateDefaults,
     updateParticipant,
     uploadParticipantPhoto,
     deleteParticipantPhoto,
