@@ -7,6 +7,18 @@ import mongoose, { Schema, Document } from "mongoose";
  */
 export type CompanyLang = "de" | "en" | "pl" | "uk";
 
+/**
+ * Konto osoby kontaktowej połączone z firmą (7.12.2026): panel firmy widoczny w koncie (/dashboard).
+ * Połączenie powstaje tylko z ważnym linkiem z maila (dowód skrzynki) i zalogowaną sesją albo hasłem konta
+ * z tym samym adresem co contact.email; sama zgodność adresu nie wystarcza (rejestracja nie weryfikuje e-maila).
+ * via: link = zalogowany otworzył link, login = zalogował się z panelu, register = założył konto z panelu.
+ */
+export interface CompanyLinkedUser {
+    userId: string;
+    linkedAt: Date;
+    via: "link" | "login" | "register";
+}
+
 export interface CompanyDoc extends Document {
     name: string;
     contact: { firstName: string; lastName: string; email: string; phone?: string };
@@ -22,6 +34,7 @@ export interface CompanyDoc extends Document {
     panelTokenHash?: string;
     panelLinkSentAt?: Date;
     panelLinkRevokedAt?: Date;
+    linkedUsers?: CompanyLinkedUser[]; // opcjonalne: stare dokumenty bez pola działają jak dotąd
     createdBy?: string;
     createdAt: Date;
     updatedAt: Date;
@@ -47,9 +60,20 @@ const CompanySchema = new Schema<CompanyDoc>(
         panelTokenHash: { type: String, index: true, select: false },
         panelLinkSentAt: { type: Date },
         panelLinkRevokedAt: { type: Date },
+        linkedUsers: {
+            type: [new Schema<CompanyLinkedUser>({
+                userId: { type: String, required: true },
+                linkedAt: { type: Date, required: true },
+                via: { type: String, enum: ["link", "login", "register"], required: true },
+            }, { _id: false })],
+            default: undefined, // bez pustej tablicy w starych i nowych dokumentach, dopóki nikt się nie połączy
+        },
         createdBy: { type: String },
     },
     { timestamps: true }
 );
+
+// Kafelek w koncie: firmy połączone z użytkownikiem (indeks wielokluczowy, rzadki: tylko dokumenty z polem)
+CompanySchema.index({ "linkedUsers.userId": 1 }, { sparse: true });
 
 export default mongoose.model<CompanyDoc>("Company", CompanySchema);

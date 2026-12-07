@@ -8,10 +8,14 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/context/AuthContext";
 import type { Language } from "@/i18n/translations";
-import { LANG_NATIVE, START, tr } from "@/i18n/firmen.i18n";
+import { START, tr } from "@/i18n/firmen.i18n";
 import { KasseSeite } from "@/components/staplero/Kasse";
+import KursspracheWahl from "@/components/staplero/KursspracheWahl";
+import type { CourseLanguage } from "@/types/product.types";
 import "@/styles/staplero/makieta-bereich.css";
 import "@/styles/staplero/konto-uklad.css";
+import "@/styles/staplero/kurse-uklad.css";
+import "@/styles/staplero/firma-konto.css";
 
 const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 const LANGS: Language[] = ["de", "en", "pl", "uk"];
@@ -190,14 +194,9 @@ export default function StartCode() {
                 {mode === "new" && (
                     <fieldset className="st-sprachen">
                         <legend>{T("courseLang")}</legend>
-                        <div className="chips">
-                            {langs.map(l => (
-                                <label key={l} className="chip">
-                                    <input type="radio" name="kurssprache-start" value={l} checked={courseLang === l} onChange={() => { setCourseLang(l); setLanguage(l); }} />
-                                    <span className="ku-fl"><i className={`fl fl-${l}`} aria-hidden="true" /><span lang={l}>{LANG_NATIVE[l]}</span></span>
-                                </label>
-                            ))}
-                        </div>
+                        {/* 7.12: ten sam wybór co lista kursów i karta kursu (KursspracheWahl), tu bez „Alle Sprachen”, bo wybór jest wymagany */}
+                        <KursspracheWahl name="kurssprache-start" sprachen={langs as CourseLanguage[]} wert={courseLang}
+                            onWahl={(v) => { setCourseLang(v as Language); setLanguage(v as Language); }} />
                     </fieldset>
                 )}
                 <div className="k-felder d-felder konto-felder">

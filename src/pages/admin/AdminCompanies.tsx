@@ -6,7 +6,7 @@
  * Backend: /api/firmen/admin (tylko admin).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Search, RefreshCw, Loader2, Plus, Download, Mail, Link2Off, Pencil, KeyRound, RotateCcw, UserMinus, Copy } from "lucide-react";
+import { Search, RefreshCw, Loader2, Plus, Download, Mail, Link2Off, Pencil, KeyRound, RotateCcw, UserMinus, Copy, Eye, Unlink } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
@@ -28,7 +28,11 @@ type Seat = { id: string; code: string; status: SeatStatus; firstName: string; l
     pinSet: boolean; locked: boolean; lastLoginAt: string | null; released: number };
 type Company = { id: string; name: string; contact: { firstName: string; lastName: string; email: string; phone?: string }; courseId: string; courseTitle: string;
     seats: number; validFrom: string; validTo: string; language: Lang; active: boolean; state: State; invoiceNumber: string; note: string;
-    panelLinkSentAt: string | null; panelLinkActive: boolean; createdAt: string; counts: { total: number; free: number; used: number; done: number }; seatList: Seat[] };
+    panelLinkSentAt: string | null; panelLinkActive: boolean; createdAt: string; counts: { total: number; free: number; used: number; done: number }; seatList: Seat[];
+    linkedAccounts?: Linked[] };
+// 7.12: Kundenkonten der Ansprechperson, die mit dem Firmenbereich verbunden sind
+type Linked = { userId: string; name: string; email: string; linkedAt: string; via: "link" | "login" | "register"; exists: boolean; emailMatches: boolean };
+const VIA: Record<Linked["via"], string> = { link: "angemeldet Link geöffnet", login: "im Firmenbereich angemeldet", register: "Konto im Firmenbereich angelegt" };
 type Lang = "de" | "en" | "pl" | "uk";
 
 const LANGS: { id: Lang; label: string }[] = [{ id: "de", label: "Deutsch" }, { id: "en", label: "English" }, { id: "pl", label: "Polski" }, { id: "uk", label: "Українська" }];
@@ -334,6 +338,10 @@ function CompanySheet({ id, onClose, onSaved }: { id: string; onClose: () => voi
         if (!c || !(await confirm({ title: "Link sperren?", description: "Der Firmenbereich ist mit dem bisherigen Link nicht mehr erreichbar, bis Sie einen neuen Link senden. Codes und Kurs funktionieren weiter.", confirmLabel: "Link sperren", destructive: true }))) return;
         run("revoke", () => api(`/${c.id}/link`, { method: "DELETE" }), "Link gesperrt");
     };
+    const unlink = async (a: Linked) => {
+        if (!c || !(await confirm({ title: "Verbindung trennen?", description: `Der Firmenbereich verschwindet aus dem Kundenkonto ${a.email || ""}. Das Konto selbst bleibt bestehen. Mit dem bisherigen Link aus der E-Mail kann es sich wieder verbinden: Senden Sie einen neuen Link, wenn der alte nicht mehr gelten soll.`, confirmLabel: "Verbindung trennen", destructive: true }))) return;
+        run(`unl-${a.userId}`, () => api(`/${c.id}/konten/${encodeURIComponent(a.userId)}`, { method: "DELETE" }), "Verbindung getrennt");
+    };
     const pdf = async (seatId?: string) => {
         if (!c) return;
         setBusy(seatId ? `pdf-${seatId}` : "pdf");
@@ -377,6 +385,7 @@ function CompanySheet({ id, onClose, onSaved }: { id: string; onClose: () => voi
                 <button type="button" className="adm-btn o" onClick={sendLink} disabled={!!busy || c.state === "inactive" || c.state === "expired"} aria-busy={busy === "link" || undefined}>
                     {busy === "link" ? <Loader2 className="ao-spin" /> : <Mail />}{c.panelLinkSentAt ? "Link erneut senden" : "Link senden"}</button>
                 <button type="button" className="adm-btn o" onClick={() => setEdit(true)} disabled={!!busy}><Pencil />Bearbeiten</button>
+                <a className="adm-btn o" href={`/firma/vorschau/${encodeURIComponent(c.id)}`}><Eye />Firmenbereich öffnen</a>
             </div>
 
             <div className="afz-stats">
@@ -400,6 +409,13 @@ function CompanySheet({ id, onClose, onSaved }: { id: string; onClose: () => voi
                     ["Link", c.panelLinkActive ? <span className="adm-st afz-wrap">Aktiv, gesendet am {dt(c.panelLinkSentAt)}</span>
                         : <span className="adm-st none afz-wrap">{c.panelLinkSentAt ? "Gesperrt. Mit „Link erneut senden“ gibt es einen neuen." : "Noch nicht gesendet"}</span>],
                     ["Gültig", "Bis zum Ende der Gültigkeit. Ein neuer Link ersetzt den alten."],
+                    ["Kundenkonto", (c.linkedAccounts ?? []).length === 0
+                        ? <span className="ao-mute afz-wrap">Noch nicht verbunden. Die Ansprechperson verbindet ihr Konto über den Link aus der E-Mail.</span>
+                        : <ul className="afz-konten">{(c.linkedAccounts ?? []).map(a => <li key={a.userId}>
+                            <span className="afz-wrap"><b>{a.name || "Konto gelöscht"}</b>{a.email && <span className="ao-mute"> · {a.email}</span>}
+                                <small>Verbunden am {dt(a.linkedAt)}, {VIA[a.via]}{a.exists && !a.emailMatches ? " · E-Mail passt nicht mehr zur Ansprechperson, kein Zugriff" : ""}</small></span>
+                            <button type="button" className="adm-btn q s" onClick={() => unlink(a)} disabled={!!busy} aria-busy={busy === `unl-${a.userId}` || undefined}><Unlink />Verbindung trennen</button>
+                        </li>)}</ul>],
                 ]} />
             </SheetSection>
 

@@ -66,3 +66,8 @@
   .afz-code { font-size: 16px; }
   .afz-sst { justify-self: end; }
 }
+
+/* 7.12: verbundene Kundenkonten der Ansprechperson */
+.afz-konten { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.afz-konten > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); }
+.afz-konten small { display: block; color: var(--mute); }

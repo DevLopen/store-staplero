@@ -1,9 +1,12 @@
 import express from "express";
 import { protect, admin } from "../middleware/authMiddleware";
-import { companyCodeRateLimiter, companyPanelRateLimiter } from "../middleware/rateLimiter";
+import {
+    companyCodeRateLimiter, companyPanelRateLimiter, loginRateLimiter, registerRateLimiter, forgotPasswordRateLimiter,
+} from "../middleware/rateLimiter";
 import {
     adminListCompanies, adminCourseOptions, adminGetCompany, adminCreateCompany, adminUpdateCompany, adminSendLink, adminRevokeLink,
     adminResetCode, adminReleaseSeat, adminResetPin, adminPdf, panelGet, panelPdf, codeCheck, codeClaim, codeLogin, codeSetPin,
+    linkStatus, linkLogin, linkRegister, linkForgot, myCompanies, myCompanyGet, myCompanyPdf, adminPreview, adminUnlinkAccount,
 } from "../controllers/companyController";
 
 // Firmenzugang: /api/firmen. Admin tylko z flagą isAdmin w bazie; panel firmy tokenem z linku (nagłówek „Authorization: Firma …”);
@@ -23,9 +26,22 @@ router.get("/admin/:id/pdf", protect, admin, wrap(adminPdf));
 router.post("/admin/:id/seats/:seatId/code", protect, admin, wrap(adminResetCode));
 router.post("/admin/:id/seats/:seatId/release", protect, admin, wrap(adminReleaseSeat));
 router.post("/admin/:id/seats/:seatId/pin", protect, admin, wrap(adminResetPin));
+// 7.12: podgląd panelu firmy przez sesję admina (tylko odczyt) i połączone konta osoby kontaktowej
+router.get("/admin/:id/vorschau", protect, admin, wrap(adminPreview));
+router.delete("/admin/:id/konten/:userId", protect, admin, wrap(adminUnlinkAccount));
 
 router.get("/panel", companyPanelRateLimiter, wrap(panelGet));
 router.get("/panel/pdf", companyPanelRateLimiter, wrap(panelPdf));
+// 7.12: panel z linku + konto osoby kontaktowej (token z linku w treści, sesja konta opcjonalnie w Bearer)
+router.post("/panel/konto", companyPanelRateLimiter, wrap(linkStatus));
+router.post("/panel/anmelden", companyPanelRateLimiter, loginRateLimiter, wrap(linkLogin));
+router.post("/panel/registrieren", companyPanelRateLimiter, registerRateLimiter, wrap(linkRegister));
+router.post("/panel/passwort", companyPanelRateLimiter, forgotPasswordRateLimiter, wrap(linkForgot));
+
+// 7.12: panel firmy z konta (sesja), tylko firmy połączone z kontem
+router.get("/meine", companyPanelRateLimiter, protect, wrap(myCompanies));
+router.get("/meine/:id", companyPanelRateLimiter, protect, wrap(myCompanyGet));
+router.get("/meine/:id/pdf", companyPanelRateLimiter, protect, wrap(myCompanyPdf));
 
 router.post("/code/check", companyCodeRateLimiter, wrap(codeCheck));
 router.post("/code/claim", companyCodeRateLimiter, wrap(codeClaim));

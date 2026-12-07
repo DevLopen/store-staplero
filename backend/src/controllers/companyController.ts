@@ -14,7 +14,10 @@ import CompanySeat from "../models/CompanySeat";
 import User from "../models/User";
 import LearningCourse from "../models/LearningCourse";
 import { AuthRequest } from "../types";
-import { signAuthToken } from "../config/jwt";
+import { signAuthToken, verifyAuthToken } from "../config/jwt";
+import emailService from "../services/email.service";
+import { findUserByEmail, normalizeEmail } from "../utils/email";
+import { requestPasswordReset } from "./authController";
 import {
     addSeats, checkPin, COMPANY_EMAIL_DOMAIN, companyByPanelToken, companyState, courseInfo, courseTitle, dayEnd, dayStart, decryptCode,
     freshCode, codeHash, grantSeatAccess, hashPin, isYmd, lockFor, newPanelToken, normalizeCode, PIN_RE, revokeSeatAccess, seatStatuses,
@@ -123,7 +126,21 @@ async function adminView(c: CompanyDoc) {
         panelLinkSentAt: c.panelLinkSentAt || null, panelLinkActive: !!withToken?.panelTokenHash,
         createdAt: c.createdAt, updatedAt: c.updatedAt,
         counts: summary(seats), seatList: seats,
+        linkedAccounts: await linkedAccounts(c),
     };
+}
+
+/** Konta połączone z firmą (admin): imię, e-mail konta, kiedy i jak; emailMatches = adres konta nadal równy contact.email */
+async function linkedAccounts(c: CompanyDoc) {
+    const links = c.linkedUsers ?? [];
+    if (!links.length) return [];
+    const users = await User.find({ _id: { $in: links.map((l) => l.userId).filter(validId) } }).select("name email").lean();
+    const contactEmail = normalizeEmail(c.contact.email);
+    return links.map((l) => {
+        const u = users.find((x) => String(x._id) === l.userId);
+        return { userId: l.userId, name: u?.name || "", email: u?.email || "", linkedAt: l.linkedAt, via: l.via,
+            exists: !!u, emailMatches: !!u && normalizeEmail(u.email) === contactEmail };
+    });
 }
 
 // GET /api/firmen/admin?search= — lista firm
@@ -335,10 +352,15 @@ async function panelCompany(req: Request, res: Response) {
 export const panelGet = async (req: Request, res: Response) => {
     const c = await panelCompany(req, res);
     if (!c) return;
+    res.setHeader("Cache-Control", "no-store");
+    res.json(await panelPayload(c));
+};
+
+/** To samo, co widzi firma z linku: używa panel z tokenu, konto osoby kontaktowej i podgląd admina */
+async function panelPayload(c: CompanyDoc) {
     const info = await courseInfo(c.courseId);
     const seats = await seatRows(c, true);
-    res.setHeader("Cache-Control", "no-store");
-    res.json({
+    return {
         company: {
             name: c.name, contact: { firstName: c.contact.firstName, lastName: c.contact.lastName },
             course: info ? info.title : {}, courseLanguages: info?.languages ?? [],
@@ -346,8 +368,8 @@ export const panelGet = async (req: Request, res: Response) => {
         },
         counts: summary(seats),
         seats,
-    });
-};
+    };
+}
 
 // GET /api/firmen/panel/pdf?seat= — karty wolnych kodów
 export const panelPdf = async (req: Request, res: Response) => {
@@ -464,4 +486,217 @@ export const codeSetPin = async (req: Request, res: Response) => {
     const out = await session(x.s.userId, x.c.courseId);
     if (!out) return res.status(404).json({ code: "UNKNOWN" });
     res.json(out);
+};
+
+/* ════════════════ konto osoby kontaktowej (7.12.2026) ════════════════
+ * Link z maila = dowód dostępu do skrzynki contact.email. Połączenie z kontem tylko, gdy do linku dochodzi
+ * zalogowana sesja albo hasło konta z tym samym adresem (bez rozróżniania wielkości liter). Sama zgodność adresu
+ * nie wystarcza, bo rejestracja nie weryfikuje e-maila. Bez ważnego linku żadna odpowiedź nie mówi, czy konto istnieje.
+ * Token z linku idzie w treści zapytania (`token`), bo nagłówek Authorization niesie wtedy sesję konta.
+ * W logach tylko id firmy i rodzaj akcji: bez tokenu, e-maila i nazwisk.
+ */
+
+type LinkVia = "link" | "login" | "register";
+const MIN_PW = 6, MAX_PW = 128, MAX_NAME = 50;
+const cleanName = (v: unknown) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "");
+
+/**
+ * Czas wydania tokenu sesji (iat, sekundy). Dostęp do firmy z konta mają tylko tokeny wydane PO połączeniu:
+ * gdy osoba kontaktowa przejmie konto założone wcześniej przez kogoś innego (reset hasła), stare tokeny tej osoby
+ * nie otwierają panelu firmy (przegląd bezpieczeństwa 7.12). Przy każdym potwierdzonym połączeniu wydajemy nowy token.
+ */
+const tokenIat = (req: Request): number => {
+    const h = String(req.headers.authorization || "");
+    if (!h.startsWith("Bearer ")) return 0;
+    try { return Number(verifyAuthToken(h.slice(7)).iat) || 0; } catch { return 0; }
+};
+const linkedAtOf = (c: CompanyDoc, userId: string) => (c.linkedUsers ?? []).find((l) => l.userId === userId)?.linkedAt;
+
+/** Sesja konta z nagłówka Bearer (opcjonalnie); null = brak albo nieważna */
+async function optionalUser(req: Request) {
+    const h = String(req.headers.authorization || "");
+    if (!h.startsWith("Bearer ")) return null;
+    try {
+        const d = verifyAuthToken(h.slice(7));
+        const id = d.id || d._id;
+        return id ? await User.findById(id).select("-password") : null;
+    } catch { return null; }
+}
+
+/** Firma z tokenu w treści zapytania; tylko aktywna albo planowana (jak panel) */
+async function linkCompany(req: Request, res: Response) {
+    const c = await companyByPanelToken(String(req.body?.token ?? ""));
+    if (!c) { res.status(401).json({ code: "LINK_INVALID" }); return null; }
+    const st = companyState(c);
+    if (st === "inactive" || st === "expired") { res.status(403).json({ code: st === "inactive" ? "INACTIVE" : "EXPIRED" }); return null; }
+    return c;
+}
+
+/** Czy to konto może być połączone: ten sam adres co osoba kontaktowa, nie konto pracownika z kodu */
+const isContactUser = (c: CompanyDoc, u: any) => !!u && !u.companyId && normalizeEmail(u.email) === normalizeEmail(c.contact.email);
+const isLinked = (c: CompanyDoc, userId: string) => (c.linkedUsers ?? []).some((l) => l.userId === userId);
+
+async function linkUser(c: CompanyDoc, userId: string, via: LinkVia) {
+    const r = await Company.updateOne(
+        { _id: c._id, "linkedUsers.userId": { $ne: userId } },
+        { $push: { linkedUsers: { userId, linkedAt: new Date(), via } } }
+    );
+    if (r.matchedCount) console.info(`[Firmen] Konto verbunden: firma=${String(c._id)} via=${via}`);
+    return r.matchedCount > 0;
+}
+
+const accountSession = (u: any) => ({
+    token: signAuthToken({ id: u._id, isAdmin: u.isAdmin }, "7d"),
+    user: { name: u.name, email: u.email, isAdmin: u.isAdmin },
+});
+
+// POST /api/firmen/panel/konto { token } (+ opcjonalnie Bearer) — stan konta dla panelu z linku; zalogowany właściciel adresu = połączenie
+// viewer: linked (połączone, newly = właśnie teraz) | other (zalogowany ktoś inny: bez danych) | anonymous (accountExists, email, imię)
+export const linkStatus = async (req: Request, res: Response) => {
+    const c = await linkCompany(req, res);
+    if (!c) return;
+    res.setHeader("Cache-Control", "no-store");
+    const u = await optionalUser(req);
+    if (u) {
+        const uid = String(u._id);
+        // ważny link + sesja właściciela adresu: połączenie i nowy token (wydany po połączeniu, patrz tokenIat)
+        if (isContactUser(c, u)) {
+            const newly = isLinked(c, uid) ? false : await linkUser(c, uid, "link");
+            return res.json({ viewer: "linked", newly, ...accountSession(u) });
+        }
+        return res.json({ viewer: "other" });
+    }
+    const exists = !!(await findUserByEmail(c.contact.email, "_id"));
+    res.json({ viewer: "anonymous", accountExists: exists, email: c.contact.email, firstName: c.contact.firstName, lastName: c.contact.lastName });
+};
+
+// POST /api/firmen/panel/anmelden { token, password } — logowanie na adres osoby kontaktowej (adres z firmy, nie z formularza) i połączenie
+export const linkLogin = async (req: Request, res: Response) => {
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+    if (!password) return res.status(400).json({ code: "MISSING_FIELDS" });
+    const c = await linkCompany(req, res);
+    if (!c) return;
+    const u: any = await findUserByEmail(c.contact.email);
+    if (!u || u.companyId || !(await u.comparePassword(password))) return res.status(400).json({ code: "LOGIN_FAILED" });
+    await linkUser(c, String(u._id), "login");
+    res.json(accountSession(u));
+};
+
+// POST /api/firmen/panel/registrieren { token, firstName, lastName, password, language? } — konto na adres osoby kontaktowej, od razu połączone
+export const linkRegister = async (req: Request, res: Response) => {
+    const firstName = cleanName(req.body?.firstName), lastName = cleanName(req.body?.lastName);
+    const password = typeof req.body?.password === "string" ? req.body.password : "";
+    if (!firstName || !lastName || !password) return res.status(400).json({ code: "MISSING_FIELDS" });
+    if (firstName.length > MAX_NAME || lastName.length > MAX_NAME) return res.status(400).json({ code: "NAME_TOO_LONG" });
+    if (password.length < MIN_PW || password.length > MAX_PW) return res.status(400).json({ code: "PASSWORD_LENGTH" });
+    const c = await linkCompany(req, res);
+    if (!c) return;
+    const email = normalizeEmail(c.contact.email);
+    if (await findUserByEmail(email, "_id")) return res.status(409).json({ code: "ACCOUNT_EXISTS" });
+    const language: CompanyLang = LANGS.includes(req.body?.language) ? req.body.language : c.language;
+    let u: any;
+    try {
+        u = await User.create({ name: `${firstName} ${lastName}`, firstName, lastName, email, password, isAdmin: false, language });
+    } catch (e: any) {
+        if (e?.code === 11000) return res.status(409).json({ code: "ACCOUNT_EXISTS" });
+        throw e;
+    }
+    emailService.sendWelcomeEmail(u.email, u.name, language).catch((e: any) => console.error("[Firmen] Willkommens-Mail:", e?.message));
+    await linkUser(c, String(u._id), "register");
+    res.status(201).json(accountSession(u));
+};
+
+// POST /api/firmen/panel/passwort { token } — link do zmiany hasła na adres osoby kontaktowej (odpowiedź zawsze ta sama)
+export const linkForgot = async (req: Request, res: Response) => {
+    const c = await linkCompany(req, res);
+    if (!c) return;
+    res.json({ ok: true });
+    requestPasswordReset(c.contact.email).catch((e) => console.error("[Firmen] Passwort-Link:", e?.message));
+};
+
+/** Firma dostępna z konta: połączona, adres konta nadal = osoba kontaktowa, link nie zablokowany, firma aktywna albo planowana */
+type Access = "ok" | "revoked" | "inactive" | "expired";
+async function sessionAccess(c: CompanyDoc, u: any, iat: number): Promise<Access | null> {
+    const linkedAt = linkedAtOf(c, String(u._id));
+    if (!linkedAt || !isContactUser(c, u)) return null;
+    if (iat < Math.floor(+new Date(linkedAt) / 1000)) return null; // token sprzed połączenia
+    
+    const st = companyState(c);
+    if (st === "inactive") return "inactive";
+    const withToken = await Company.findById(c._id).select("+panelTokenHash").lean();
+    if (!withToken?.panelTokenHash) return "revoked";
+    return st === "expired" ? "expired" : "ok";
+}
+
+// GET /api/firmen/meine — firmy połączone z kontem (kafelek „Firmenbereich” w /dashboard)
+// Zablokowany link albo wyłączona firma: firmy nie ma na liście. Po terminie: na liście ze stanem, bez wejścia.
+export const myCompanies = async (req: AuthRequest, res: Response) => {
+    const u = req.user as any;
+    res.setHeader("Cache-Control", "no-store");
+    if (u?.companyId) return res.json({ companies: [] });
+    const list = await Company.find({ "linkedUsers.userId": String(u._id) }).limit(20);
+    const out = [];
+    for (const c of list) {
+        const a = await sessionAccess(c, u, tokenIat(req));
+        if (a !== "ok" && a !== "expired") continue;
+        const info = await courseInfo(c.courseId);
+        const seats = await CompanySeat.countDocuments({ companyId: String(c._id) });
+        const used = await CompanySeat.countDocuments({ companyId: String(c._id), userId: { $exists: true } });
+        out.push({ id: String(c._id), name: c.name, course: info ? info.title : {}, state: companyState(c), validFrom: toYmd(c.validFrom), validTo: toYmd(c.validTo),
+            seats, used, language: c.language });
+    }
+    res.json({ companies: out });
+};
+
+/** Firma z konta albo odpowiedź: 404 dla obcej firmy (bez zdradzania, że istnieje), 403 z kodem dla zablokowanej */
+async function myCompany(req: AuthRequest, res: Response) {
+    const id = req.params.id;
+    const c = validId(id) ? await Company.findById(id) : null;
+    const a = c ? await sessionAccess(c, req.user, tokenIat(req)) : null;
+    if (!c || !a) { res.status(404).json({ code: "NOT_FOUND" }); return null; }
+    if (a !== "ok") {
+        res.status(403).json({ code: a === "revoked" ? "LINK_REVOKED" : a === "inactive" ? "INACTIVE" : "EXPIRED", name: c.name, language: c.language, validTo: toYmd(c.validTo) });
+        return null;
+    }
+    return c;
+}
+
+// GET /api/firmen/meine/:id — to samo, co panel z linku
+export const myCompanyGet = async (req: AuthRequest, res: Response) => {
+    const c = await myCompany(req, res);
+    if (!c) return;
+    res.setHeader("Cache-Control", "no-store");
+    res.json(await panelPayload(c));
+};
+
+// GET /api/firmen/meine/:id/pdf?seat= — karty wolnych kodów
+export const myCompanyPdf = async (req: AuthRequest, res: Response) => {
+    const c = await myCompany(req, res);
+    if (!c) return;
+    await sendPdf(res, c, String(req.query.seat || ""));
+};
+
+/* ════════════════ admin: podgląd panelu i połączone konta ════════════════ */
+
+// GET /api/firmen/admin/:id/vorschau — panel firmy oczami firmy, tylko do odczytu (bez tokenu, nic nie wysyła, działa też przy zablokowanym linku)
+export const adminPreview = async (req: AuthRequest, res: Response) => {
+    if (!validId(req.params.id)) return res.status(404).json({ message: "Firma nicht gefunden" });
+    const c = await Company.findById(req.params.id);
+    if (!c) return res.status(404).json({ message: "Firma nicht gefunden" });
+    console.info(`[Firmen] Vorschau: firma=${String(c._id)} admin=${who(req)}`);
+    res.setHeader("Cache-Control", "no-store");
+    const withToken = await Company.findById(c._id).select("+panelTokenHash").lean();
+    res.json({ ...(await panelPayload(c)), preview: { state: companyState(c), panelLinkActive: !!withToken?.panelTokenHash } });
+};
+
+// DELETE /api/firmen/admin/:id/konten/:userId — połączenie konta z firmą usunięte (konto zostaje, link z maila działa dalej)
+export const adminUnlinkAccount = async (req: AuthRequest, res: Response) => {
+    const { id, userId } = req.params;
+    if (!validId(id)) return res.status(404).json({ message: "Firma nicht gefunden" });
+    const c = await Company.findById(id);
+    if (!c) return res.status(404).json({ message: "Firma nicht gefunden" });
+    const r = await Company.updateOne({ _id: c._id, "linkedUsers.userId": String(userId) }, { $pull: { linkedUsers: { userId: String(userId) } } });
+    if (!r.matchedCount) return res.status(404).json({ message: "Verbindung nicht gefunden" });
+    console.info(`[Firmen] Verbindung getrennt: firma=${String(c._id)} admin=${who(req)}`);
+    res.json({ company: await adminView((await Company.findById(c._id))!) });
 };

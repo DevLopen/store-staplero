@@ -1,0 +1,41 @@
+/* 7.12: panel firmy i konto osoby kontaktowej. Karta konta w panelu z linku (FirmaKonto), kafelek w koncie
+   (FirmenKachel), pasek podglądu admina i link powrotu do konta. Kolory z makiety: akcent tylko na przycisku. */
+
+/* karta konta w panelu z linku: tekst z lewej, przycisk z prawej; formularz rozwija się pod spodem */
+.stp .bereich .f-konto{grid-template-columns:minmax(0,1fr) auto;align-items:center;border-left:4px solid var(--beton-2)}
+.stp .bereich .f-konto>div{display:grid;gap:4px;min-width:0}
+.stp .bereich .f-konto h2{margin:0;font-size:1.1rem}
+.stp .bereich .f-konto .k-hilfe{margin:0;overflow-wrap:anywhere}
+.stp .bereich .f-konto-ok{border-left-color:#17603A}
+.stp .bereich .f-konto-offen{grid-template-columns:minmax(0,1fr)}
+.stp .f-konto-form{display:grid;gap:12px;max-width:560px}
+.stp .f-konto-form .k-fehler,.stp .f-konto-form .k-status,.stp .f-konto-form .konto-neben{margin:0}
+.stp .f-konto-knoepfe{display:flex;flex-wrap:wrap;gap:10px}
+.stp .f-konto-knoepfe .knopf,.stp .f-konto .knopf{min-height:44px}
+
+/* kafelek w koncie */
+.stp .b-firma>div{display:grid;gap:6px;min-width:0}
+.stp .b-firma h2{margin:0;overflow-wrap:anywhere}
+.stp .b-firma .k-hilfe{margin:0}
+.stp .b-firma-kopf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+
+/* panel z konta: link powrotu nad nagłówkiem */
+.stp .f-zurueck{margin:0}
+.stp .f-zurueck a{display:inline-flex;align-items:center;min-height:44px}
+
+/* podgląd admina: stały pasek pod nagłówkiem, ciemny i spokojny, bez akcentu */
+.stp .f-vorschau{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;
+  padding:12px clamp(16px,4vw,40px);background:var(--tinte);color:#fff}
+.stp .f-vorschau p{margin:0;max-width:880px;line-height:1.45}
+.stp .f-vorschau .knopf{min-height:44px;background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.stp .firma-vorschau .fc-akt .knopf:disabled,.stp .firma-vorschau .f-codes .knopf:disabled{opacity:.55;cursor:not-allowed}
+
+@media (max-width:860px){
+  .stp .bereich .f-konto{grid-template-columns:minmax(0,1fr)}
+  .stp .bereich .f-konto>.knopf,.stp .f-konto-knoepfe .knopf{flex:1 1 100%;width:100%}
+  .stp .f-vorschau{position:static}
+  .stp .f-vorschau .knopf{width:100%}
+}
+
+/* /start: wymagany wybór języka kursu (KursspracheWahl bez „Alle Sprachen”), flagi mieszczą się w jednej linii także na telefonie */
+.stp .st-sprachen .chips.ks-wahl.ks-pflicht{min-height:50px}

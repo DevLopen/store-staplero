@@ -11,6 +11,7 @@ import { MyCourse, useMyCourses } from "@/learning/api";
 import { Lang, tx } from "@/learning/types";
 import WalletCard from "@/components/dashboard/WalletCard";
 import OrderSeats from "@/components/dashboard/OrderSeats";
+import FirmenKachel from "@/components/dashboard/FirmenKachel";
 import { KasseSeite } from "@/components/staplero/Kasse";
 import { ENDONYM } from "@/components/staplero/sprache";
 import "@/styles/staplero/makieta-bereich.css";
@@ -223,6 +224,9 @@ export default function Panel() {
                 <h1 id="t-start" ref={h1Ref}>{fill(t("panel.hello"), { name: firstName })}</h1>
                 <p className="konto-lead">{subtitle}</p>
             </div>
+
+            {/* 7.12: panel firmy osoby kontaktowej (tylko firmy połączone z kontem) */}
+            <FirmenKachel lang={lang as Language} />
 
             {main && (
                 <div className="blatt b-weiter">

@@ -120,6 +120,9 @@ const AppContent = () => {
           <Route path="/einladung/:token" element={<Invitation />} />
           {/* Firmenzugang: panel firmy (link z maila) i start pracownika kodem z karty */}
           <Route path="/firma/:token" element={<FirmaPanel />} />
+          {/* 7.12: ten sam panel z konta osoby kontaktowej (sesja) i podgląd admina (tylko odczyt); /firma/... jest noindex */}
+          <Route path="/firma/konto/:id" element={<FirmaPanel modus="konto" />} />
+          <Route path="/firma/vorschau/:id" element={<FirmaPanel modus="admin" />} />
           <Route path="/start" element={<StartCode />} />
 
           {/* --- PANEL UŻYTKOWNIKA --- */}

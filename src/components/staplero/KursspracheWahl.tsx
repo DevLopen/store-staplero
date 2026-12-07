@@ -8,13 +8,14 @@ import type { CourseLanguage } from "@/types/product.types";
  * „Alle Sprachen” jako tekst, języki jako same flagi z ukośnym cięciem jak w hero; nazwa w title, aria-label i ukrytym tekście.
  * Zawija się w dwie linie na telefonie (bez przewijania w bok). Pod spodem linia „Ihre Kurssprache: …” z zarezerwowanym miejscem.
  * Style: .ks-wahl w kurse-uklad.css.
+ * Bez `alle` (np. /start, gdzie wybór jest wymagany): bez opcji „Alle Sprachen”, klasa ks-pflicht (jedna linia flag).
  */
 const KursspracheWahl = ({ name, sprachen, wert, alle, onWahl }: {
   name: string;
   sprachen: CourseLanguage[];
   wert: CourseLanguage | string;
-  /** wartość opcji „wszystkie” („alle” na liście, „all” w karcie kursu) */
-  alle: string;
+  /** wartość opcji „wszystkie” („alle” na liście, „all” w karcie kursu); bez niej wybór jest wymagany */
+  alle?: string;
   onWahl: (v: string) => void;
 }) => {
   const { language } = useLanguage();
@@ -22,8 +23,8 @@ const KursspracheWahl = ({ name, sprachen, wert, alle, onWahl }: {
   const gewaehlt = (sprachen as string[]).includes(wert) ? (wert as CourseLanguage) : null;
   return (
     <>
-      <div className="chips ks-wahl">
-        <label className="chip ks-alle"><input type="radio" name={name} value={alle} checked={!gewaehlt} onChange={() => onWahl(alle)} /><span>{tr(KURSSEITE.alleSprachen)}</span></label>
+      <div className={`chips ks-wahl${alle === undefined ? " ks-pflicht" : ""}`}>
+        {alle !== undefined && <label className="chip ks-alle"><input type="radio" name={name} value={alle} checked={!gewaehlt} onChange={() => onWahl(alle)} /><span>{tr(KURSSEITE.alleSprachen)}</span></label>}
         {sprachen.map((s) => (
           <label className="ks-flagge" key={s} title={ENDONYM[s]}>
             <input type="radio" name={name} value={s} aria-label={ENDONYM[s]} checked={gewaehlt === s} onChange={() => onWahl(s)} />
