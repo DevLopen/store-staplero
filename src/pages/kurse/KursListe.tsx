@@ -5,9 +5,10 @@ import Kopf from "@/components/staplero/Kopf";
 import Fuss from "@/components/staplero/Fuss";
 import Seo from "@/components/Seo";
 import OnlineBand from "@/components/staplero/OnlineBand";
+import KursspracheWahl from "@/components/staplero/KursspracheWahl";
 import { ENDONYM } from "@/components/staplero/sprache";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { HERO, KURSE as KTX, KURSSEITE, fill } from "@/i18n/startseite.i18n";
+import { KURSE as KTX, KURSSEITE, fill } from "@/i18n/startseite.i18n";
 import { getProductBySlug, getProducts } from "@/api/product.api";
 import { COURSE_LANGUAGES, CourseLanguage, Product, ProductLocation, currentPrice, grossOf, localize, localizeList } from "@/types/product.types";
 import { LISTE, SITE_URL, kursSeo, listeJsonLd } from "@/seo/kurse.seo";
@@ -54,20 +55,7 @@ const KursListe = () => {
               <form className="kz-filter" onSubmit={(e) => e.preventDefault()}>
                 <fieldset className="kauf-feld">
                   <legend>{t("products.courseLanguage")}</legend>
-                  {/* Same flagi (jak w hero), nazwa języka w title i w tekście dla czytników; pod spodem linia z wybranym językiem */}
-                  <div className="chips kz-flaggen">
-                    <label className="chip kz-alle"><input type="radio" name="klsprache" value="alle" checked={gewaehlt === "alle"} onChange={() => setSprache("alle")} /><span>{tr(KURSSEITE.alleSprachen)}</span></label>
-                    {sprachen.map((s) => (
-                      <label className="kz-flagge" key={s} title={ENDONYM[s]}>
-                        <input type="radio" name="klsprache" value={s} aria-label={ENDONYM[s]} checked={gewaehlt === s} onChange={() => setSprache(s)} />
-                        <i className={`fl fl-${s}`} aria-hidden="true" />
-                        <span className="kz-fl-name" lang={s}>{ENDONYM[s]}</span>
-                      </label>
-                    ))}
-                  </div>
-                  <p className="kz-gewaehlt" aria-live="polite">
-                    {gewaehlt !== "alle" && <>{tr(HERO.kurssprache)} <strong lang={gewaehlt}>{ENDONYM[gewaehlt]}</strong></>}
-                  </p>
+                  <KursspracheWahl name="klsprache" sprachen={sprachen} wert={gewaehlt} alle="alle" onWahl={(v) => setSprache(v as CourseLanguage | "alle")} />
                 </fieldset>
               </form>
             )}

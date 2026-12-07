@@ -7,6 +7,7 @@ import {
 import RichText, { renderInline } from "@/components/RichText";
 import Seo from "@/components/Seo";
 import OnlineBand from "@/components/staplero/OnlineBand";
+import KursspracheWahl from "@/components/staplero/KursspracheWahl";
 import { ENDONYM } from "@/components/staplero/sprache";
 import { FAQ, FRAGEN, KOPF, KURSSEITE, fill } from "@/i18n/startseite.i18n";
 import { SITE_URL, kursJsonLd, kursSeo, kursUrl } from "@/seo/kurse.seo";
@@ -515,15 +516,7 @@ const ProductDetail = () => {
                     {availableLanguages.length > 1 && (
                       <fieldset className="kauf-feld">
                         <legend>{t("products.courseLanguage")}</legend>
-                        <div className="chips">
-                          <label className="chip"><input type="radio" name="kaufsprache" checked={languageFilter === "all"} onChange={() => setLanguageFilter("all")} /><span>{t("products.filterAll")}</span></label>
-                          {availableLanguages.map((code) => (
-                            <label className="chip" key={code}>
-                              <input type="radio" name="kaufsprache" checked={languageFilter === code} onChange={() => setLanguageFilter(code)} />
-                              <span lang={code}><i className={`sw-fl fl-${code}`} aria-hidden="true" />{ENDONYM[code]}</span>
-                            </label>
-                          ))}
-                        </div>
+                        <KursspracheWahl name="kaufsprache" sprachen={availableLanguages} wert={languageFilter} alle="all" onWahl={(v) => setLanguageFilter(v as CourseLanguage | "all")} />
                       </fieldset>
                     )}
                     <div className="kauf-wahl" role="radiogroup" aria-labelledby="kauf-titel">
