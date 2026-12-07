@@ -112,7 +112,7 @@
 .lp .seg button:first-child { border-left: 0; }
 .lp .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 
-/* karty typów: przewijanie poziome z przyciąganiem */
+/* karty typów: na telefonie przewijanie poziome z przyciąganiem i strzałkami, od 900 px siatka bez przewijania */
 .lp .deck { display: grid; grid-auto-flow: column; grid-auto-columns: 86%; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 6px; margin: 0 -20px; padding-inline: 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
 .lp .deck::-webkit-scrollbar { display: none; }
 .lp .tcard { scroll-snap-align: center; border: 1px solid var(--line); border-radius: 14px; background: #fff; overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
@@ -127,10 +127,22 @@
 .lp .tcard dd { margin: 0; color: var(--g700); }
 .lp .tcard .lic { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 600; width: fit-content; background: var(--amber50); color: var(--amber700); }
 .lp .tcard .lic.no { background: var(--red50); color: var(--red); }
-.lp .dots { display: flex; justify-content: center; gap: 6px; }
-.lp .dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--g200); transition: width .25s, background .25s; }
-.lp .dots button.on { width: 22px; background: var(--ink); }
-.lp .dots button.seen:not(.on) { background: var(--g400); }
+.lp .deck:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.lp .deck-nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 12px; }
+.lp .deck-name { text-align: center; font-size: 14px; font-weight: 600; color: var(--g700); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lp .deck-btn { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1.5px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); transition: background .2s, color .2s, opacity .2s; }
+.lp .deck-btn:not(:disabled):hover { background: var(--ink); color: #fff; }
+.lp .deck-btn:disabled { border-color: var(--g200); color: var(--g300); }
+.lp .deck.wide { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; overflow: visible; scroll-snap-type: none; margin: 0; padding: 0; }
+.lp .deck.wide .tcard dl div { grid-template-columns: 1fr; gap: 2px; }
+.lp .tk-pick { position: relative; display: block; width: 100%; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: var(--paper); cursor: pointer; text-align: left; }
+.lp .tk-pick > span:first-child { display: block; }
+.lp .tk-pick .tk { border-bottom: 0; }
+.lp .tk-3d { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(24,27,32,.82); color: #fff; font-size: 12.5px; font-weight: 600; }
+.lp .tk-3d .ic { width: 16px; height: 16px; }
+.lp .tk-pick:hover .tk-3d { background: var(--ink); }
+.lp .tk-pick:focus-visible { outline: 0; }
+.lp .tk-pick:focus-visible::after { content: ""; position: absolute; inset: 3px; border: 2px solid var(--primary); border-radius: 11px; pointer-events: none; z-index: 2; }
 
 /* rozpoznawanie typu */
 .lp .idf { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--paper); }

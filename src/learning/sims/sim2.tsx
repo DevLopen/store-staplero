@@ -198,17 +198,39 @@ export function MastSim({ data, last, finishLabel }: StepProps<SimData>) {
     </>;
 }
 
-/* ───────── typy wózków: karty przewijane w poziomie ───────── */
+/* ───────── typy wózków: na komputerze wszystkie karty naraz, na telefonie przewijane palcem ze strzałkami ───────── */
 interface TypeCard { type: TruckType; name: LText; aka?: LText; what: LText; use: LText; note?: LText; lic: LText; licKind?: "extra" | "other" }
+/** Od tej szerokości karty stoją obok siebie w siatce (bez przewijania). Poniżej: rząd przewijany palcem. */
+const DECK_WIDE = "(min-width: 900px)";
+function useWide(q: string) {
+    const [on, setOn] = useState(() => typeof matchMedia === "function" && matchMedia(q).matches);
+    useEffect(() => {
+        const m = matchMedia(q), f = () => setOn(m.matches);
+        f(); m.addEventListener("change", f);
+        return () => m.removeEventListener("change", f);
+    }, [q]);
+    return on;
+}
+const DECK_UI = {
+    prev: { de: "Vorherige Karte", en: "Previous card", pl: "Poprzednia karta", uk: "Попередня картка" },
+    next: { de: "Nächste Karte", en: "Next card", pl: "Następna karta", uk: "Наступна картка" },
+    view3d: { de: "In 3D ansehen", en: "View in 3D", pl: "Zobacz w 3D", uk: "Переглянути в 3D" },
+};
+const Left = () => <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>;
+const Right = () => <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>;
+const Rotate = () => <svg className="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" /></svg>;
 export function TypesSim({ data, last, finishLabel }: StepProps<SimData>) {
-    const { x, useStepState } = usePlayer();
+    const { x, lang, useStepState } = usePlayer();
     const T = useSimText(data);
     const cards = (data.cards ?? []) as TypeCard[];
     const ui = use3dUi();
+    const wide = useWide(DECK_WIDE);
     const [st, setSt] = useStepState<{ cur: number; seen: Record<number, boolean> }>({ cur: 0, seen: { 0: true } });
     const deck = useRef<HTMLDivElement>(null);
+    // na komputerze kursant widzi wszystkie karty naraz
+    useEffect(() => { if (wide) setSt(s => ({ ...s, seen: Object.fromEntries(cards.map((_, i) => [i, true])) })); }, [wide, cards.length]); // eslint-disable-line react-hooks/exhaustive-deps
     const onScroll = () => {
-        const el = deck.current; if (!el) return;
+        const el = deck.current; if (!el || wide) return;
         const mid = el.scrollLeft + el.clientWidth / 2;
         let i = 0, best = Infinity;
         [...el.children].forEach((c, k) => { const h = c as HTMLElement, d = Math.abs(h.offsetLeft - el.offsetLeft + h.offsetWidth / 2 - mid); if (d < best) { best = d; i = k; } });
@@ -216,20 +238,41 @@ export function TypesSim({ data, last, finishLabel }: StepProps<SimData>) {
         if (i !== st.cur || !st.seen[i]) setSt(s => ({ cur: i, seen: { ...s.seen, [i]: true } }));
     };
     const go = (i: number) => {
-        const el = deck.current; if (!el) return;
-        const card = el.children[i] as HTMLElement | undefined;
-        if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - 20, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        i = Math.max(0, Math.min(cards.length - 1, i));
+        const el = deck.current;
+        const card = el?.children[i] as HTMLElement | undefined;
+        if (el && card && !wide) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - 20, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
         setSt(s => ({ cur: i, seen: { ...s.seen, [i]: true } }));
     };
+    // strzałki w rzędzie kart przewijają karty (nie zmieniają kroku lekcji)
+    const onKey = (e: React.KeyboardEvent) => {
+        if (wide || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+        e.preventDefault(); e.stopPropagation();
+        go(st.cur + (e.key === "ArrowRight" ? 1 : -1));
+    };
     const n = Object.keys(st.seen).length;
+    const L = (k: keyof typeof DECK_UI) => DECK_UI[k][lang] ?? DECK_UI[k].de;
     return <>
         <h2 className="q">{x(data.title)}</h2>
-        {x(data.lead as LText) && <p className="small">{x(data.lead as LText)}</p>}
-        <Progress n={n} m={cards.length} label={T(n >= cards.length ? "Alle Bauarten angesehen" : "Wische durch die Karten")} />
-        <div className="deck" ref={deck} onScroll={onScroll} role="list">
+        {/* wstęp kursu to instrukcja przesuwania: na komputerze nie ma czego przesuwać */}
+        {!wide && x(data.lead as LText) && <p className="small">{x(data.lead as LText)}</p>}
+        {!wide && <Progress n={n} m={cards.length} label={T(n >= cards.length ? "Alle Bauarten angesehen" : "Wische durch die Karten")} />}
+        {/* strzałki nad kartami: widać je na pierwszym ekranie obok wystającej następnej karty */}
+        {!wide && cards.length > 1 && (
+            <div className="deck-nav">
+                <button type="button" className="deck-btn" onClick={() => go(st.cur - 1)} disabled={st.cur <= 0} aria-label={L("prev")}><Left /></button>
+                <span className="deck-name" aria-live="polite">{x(cards[st.cur]?.name)}</span>
+                <button type="button" className="deck-btn" onClick={() => go(st.cur + 1)} disabled={st.cur >= cards.length - 1} aria-label={L("next")}><Right /></button>
+            </div>
+        )}
+        <div className={`deck ${wide ? "wide" : ""}`} ref={deck} onScroll={onScroll} onKeyDown={onKey} role="list" tabIndex={wide ? undefined : 0} aria-label={x(data.title)}>
             {cards.map((c, i) => (
-                <article key={i} className={`tcard tk-${c.type}`} role="listitem" aria-label={x(c.name)}>
+                <article key={i} className={`tcard tk-${c.type}`} role="listitem" aria-label={x(c.name)} aria-current={!wide && i === st.cur ? true : undefined}>
                     {i === st.cur ? <div className="tk3"><S3 cls="s3d-truck" fallback={<div dangerouslySetInnerHTML={{ __html: truckSVG(c.type, x(c.name)) }} />}><TruckStage type={c.type} label={x(c.name)} hint={ui.hint} /></S3></div>
+                        : wide ? <button type="button" className="tk-pick" onClick={() => go(i)} aria-label={`${x(c.name)}: ${L("view3d")}`}>
+                            <span dangerouslySetInnerHTML={{ __html: truckSVG(c.type, x(c.name)) }} />
+                            <span className="tk-3d" aria-hidden="true"><Rotate />{L("view3d")}</span>
+                        </button>
                         : <div dangerouslySetInnerHTML={{ __html: truckSVG(c.type, x(c.name)) }} />}
                     <div className="tb">
                         <div className="tn2"><b>{x(c.name)}</b></div>
@@ -244,7 +287,6 @@ export function TypesSim({ data, last, finishLabel }: StepProps<SimData>) {
                 </article>
             ))}
         </div>
-        <div className="dots">{cards.map((c, i) => <button key={i} type="button" aria-label={x(c.name)} className={`${i === st.cur ? "on" : ""} ${st.seen[i] ? "seen" : ""}`} onClick={() => go(i)} />)}</div>
         <Nav label={last ? finishLabel : undefined} />
     </>;
 }
