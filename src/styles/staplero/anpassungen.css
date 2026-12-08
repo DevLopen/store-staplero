@@ -201,3 +201,25 @@ html.hero-sichtbar .chat-knopf{opacity:0;pointer-events:none;transform:scale(.8)
   .stp .sw-kopf .sw-knopf{gap:6px;padding:0 10px}
   .stp .sw-kopf .sw-knopf .sw-name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+
+/* ═════════ 8.12.2026 (właściciel): flagi w hero mniejsze, zdjęcie na telefonie odsłonięte ═════════
+   Wygląd bez zmian (same flagi w ukośnym cięciu, pod nimi „Ihre Kurssprache: …”, taśmy CTA), zmienia się tylko rozmiar i odstępy.
+   Komputer: flaga 38 x 26 zamiast 58 x 40, pole 52 x 44. Telefon: jeden rząd flag 30 x 22 w polu dotyku 44 x 44,
+   tafla tak szeroka jak treść (zdjęcie widać po prawej), jasny welon tylko za nagłówkiem i zdaniem, bez rozjaśniania dołu. */
+:root .stp .sprachtafel{padding:12px 16px 12px}
+:root .stp .st-titel{font-size:1rem}
+:root .stp .st-liste{gap:clamp(4px,.5vw,8px);margin-top:6px}
+:root .stp .st-opt,:root .stp .st-opt:nth-child(-n+3){width:52px;min-height:44px}
+:root .stp .st-opt .fl,:root .stp .st-opt .fl-pl{left:7px;right:7px;top:9px;bottom:9px}
+:root .stp .st-opt:has(input:checked) .fl{transform:skewX(var(--schraeg)) translateY(-2px);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--signal),0 10px 16px -7px rgba(29,33,37,.6)}
+:root .stp .st-fuss{font-size:.92rem}
+@media (max-width:860px){
+  :root .stp .sprachtafel{width:fit-content;max-width:100%;padding:9px 12px 8px}
+  :root .stp .st-titel{font-size:.92rem}
+  :root .stp .st-liste{justify-content:flex-start;gap:2px;margin:4px 0 0 -4px}
+  :root .stp .st-opt,:root .stp .st-opt:nth-child(-n+3){width:44px;min-height:44px}
+  :root .stp .st-opt .fl,:root .stp .st-opt .fl-pl{left:7px;right:7px;top:11px;bottom:11px}
+  :root .stp .st-fuss{margin-top:0;font-size:.86rem;white-space:normal}
+  /* Welon: pełny za tekstem (do 38 % wysokości sceny + zapas na trzy linie zdania po ukraińsku), potem szybkie przejście do czystego zdjęcia */
+  :root .stp .buehne::after{background:linear-gradient(180deg,rgba(243,245,246,.94) 0,rgba(243,245,246,.9) calc(38% + 14px),rgba(243,245,246,.4) calc(38% + 40px),rgba(243,245,246,0) calc(38% + 72px),rgba(243,245,246,0) 100%)}
+}
