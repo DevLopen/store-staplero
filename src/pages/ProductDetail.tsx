@@ -178,12 +178,6 @@ const LocationTab = ({ active, onClick, children }: { active: boolean; onClick: 
   </button>
 );
 
-/**
- * Pasek z ceną i przyciskiem na dole ekranu. Na telefonie, gdy jest widoczny, belka „Menü / Anrufen” chowa się
- * (dwa paski naraz zasłaniały za dużo ekranu). W pasku tylko cena i przycisk zakupu (właściciel, 7.12.2026);
- * menu jest w górnym nagłówku tej strony (Kopf menueOben), a po przewinięciu w górę wraca też dolna belka.
- * Klasy na <html>, wygląd w kurse-uklad.css.
- */
 const PfeilRunter = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M6 13l6 6 6-6" /></svg>
 );
@@ -200,24 +194,11 @@ const zuSektion = (e: React.MouseEvent<HTMLAnchorElement>) => {
   history.replaceState(null, "", `#${id}`);
 };
 
+/**
+ * Pasek z ceną i przyciskiem na dole ekranu: tylko cena i przycisk zakupu (właściciel, 7.12.2026).
+ * Menu jest w górnym nagłówku, jak na każdej stronie (dolnej belki na telefonie nie ma od 8.12.2026). Wygląd w kurse-uklad.css.
+ */
 const KaufLeiste = ({ children }: { children: React.ReactNode }) => {
-  useEffect(() => {
-    const html = document.documentElement;
-    html.classList.add("stp-kaufleiste");
-    let letzte = window.scrollY;
-    let anker = letzte;
-    const f = () => {
-      const y = window.scrollY;
-      if (y > letzte) { anker = y; html.classList.remove("stp-leiste-zeigen"); }
-      else if (anker - y > 48) html.classList.add("stp-leiste-zeigen");
-      letzte = y;
-    };
-    window.addEventListener("scroll", f, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", f);
-      html.classList.remove("stp-kaufleiste", "stp-leiste-zeigen");
-    };
-  }, []);
   return (
     <div className="kauf-leiste">
       {children}
@@ -483,7 +464,7 @@ const ProductDetail = () => {
         sprachen: availableLanguages,
         termine: allDates.filter(({ date }) => date.availableSpots > 0).map(({ date }) => ({ startDate: date.startDate, endDate: date.endDate, languages: date.languages })),
       })} />}
-      <Navbar cta={false} menueOben />
+      <Navbar cta={false} />
       <main id="inhalt" className="strecke">
         {/* Karta kursu jak karta produktu: z lewej treść (nagłówek, zdjęcie, co zawiera, opis, pytania),
             z prawej blok zakupu, który na komputerze stoi w miejscu przy przewijaniu. Na telefonie blok zakupu zaraz po nagłówku. */}

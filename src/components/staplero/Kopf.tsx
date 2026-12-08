@@ -16,8 +16,6 @@ export interface KopfProps {
   variante?: "start" | "seite" | "kasse";
   /** Odcinek „Termin wählen” w belce, domyślnie lista kursów /schulungen (także na stronie głównej). false = strona ma własny przycisk zakupu. */
   cta?: false | { href: string; label?: string };
-  /** Telefon: przycisk menu w górnym nagłówku (karta kursu, gdzie dolną belkę zastępuje pasek zakupu) */
-  menueOben?: boolean;
   // Dawne propsy Navbar (stare strony je przekazują, źródłem prawdy jest AuthContext)
   isLoggedIn?: boolean;
   isAdmin?: boolean;
@@ -40,9 +38,10 @@ const Pfeil = () => (
 /**
  * Belka-taśma z ukośnym cięciem, menu-tablica i nagłówek na telefonie (makieta 2026-12-04, rundy 10-13 i 21).
  * Komputer: logo w lewym górnym rogu, z prawej taśma: język, telefon, Anmelden, Termin wählen, Menü.
- * Telefon: u góry logo, język i konto; na dole belka pod kciukiem: Menü, Anrufen, Termin wählen.
+ * Telefon (do 860 px): jeden górny nagłówek na każdej stronie: logo, język, konto i menu (właściciel, 8.12.2026).
+ * Bez dolnej belki; telefon i e-mail są w pasie kontaktu otwartego menu, zamyka je przycisk w rogu menu.
  */
-const Kopf = ({ variante = "seite", cta, menueOben, isLoggedIn: propLoggedIn, isAdmin: propAdmin, onLogout }: KopfProps) => {
+const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: propAdmin, onLogout }: KopfProps) => {
   const { language, waehleSeite } = useKurssprache();
   const auth = useAuth();
   const navigate = useNavigate();
@@ -58,6 +57,7 @@ const Kopf = ({ variante = "seite", cta, menueOben, isLoggedIn: propLoggedIn, is
   const vorladen = useCallback(() => { queryClient.prefetchQuery(KURSE_QUERY); }, [queryClient]);
   const [swOffen, setSwOffen] = useState<"kopf" | "leiste" | null>(null);
   const menueKnopf = useRef<HTMLButtonElement>(null);
+  const kopfKnopf = useRef<HTMLButtonElement>(null);
   const tafel = useRef<HTMLElement>(null);
 
   // Na stronie głównej linki do sekcji działają w miejscu, z innych stron prowadzą na „/#sekcja”
@@ -67,7 +67,11 @@ const Kopf = ({ variante = "seite", cta, menueOben, isLoggedIn: propLoggedIn, is
   const oeffneMenue = useCallback((auf: boolean, fokusZurueck: boolean) => {
     setMenue(auf);
     if (auf) { setSwOffen(null); setWarOffen(true); }
-    if (!auf && fokusZurueck) menueKnopf.current?.focus({ preventScroll: true });
+    // Fokus wraca na widoczny przycisk menu: w taśmie (komputer) albo w nagłówku (telefon)
+    if (!auf && fokusZurueck) {
+      const knopf = [menueKnopf.current, kopfKnopf.current].find((k) => k && k.offsetParent !== null);
+      knopf?.focus({ preventScroll: true });
+    }
   }, []);
 
   // Stan menu w <html>: blokada przewijania i ukrycie „Termin wählen” sterują się z CSS (jak w makiecie)
@@ -95,13 +99,6 @@ const Kopf = ({ variante = "seite", cta, menueOben, isLoggedIn: propLoggedIn, is
     return () => { removeEventListener("scroll", f); html.classList.remove("gescrollt"); };
   }, []);
 
-  // Dolna belka na telefonie: inne pływające elementy (czat) wiedzą, ile miejsca zajmuje
-  useEffect(() => {
-    const html = document.documentElement;
-    html.classList.toggle("stp-mit-leiste", variante !== "kasse");
-    return () => html.classList.remove("stp-mit-leiste");
-  }, [variante]);
-
   const abmelden = () => {
     auth.logout();
     onLogout?.();
@@ -118,16 +115,16 @@ const Kopf = ({ variante = "seite", cta, menueOben, isLoggedIn: propLoggedIn, is
     <div className="stp stp-kopfbereich" data-variante={variante}>
       {variante === "start" && <a className="sprung" href="#inhalt">{t(KOPF.sprung)}</a>}
 
-      <header className="kopf" data-menue-oben={menueOben ? "" : undefined}>
+      <header className="kopf">
         <Link className="logo" to="/" aria-label={t(KOPF.startseite)}>
           <img src={logo} alt="Staplero" width={134} height={48} />
         </Link>
         <Sprachwahl ort="kopf" sprache={language} offen={swOffen === "kopf"}
           setOffen={(a) => { setSwOffen(a ? "kopf" : null); if (a) setMenue(false); }} onWahl={waehleSeite} />
         <Link className="login-kopf" to={kontoZiel} aria-label={kontoAria}><IconPerson /><span>{kontoText}</span></Link>
-        {menueOben && (
-          <button type="button" className="kopf-menue" aria-label={menue ? t(KOPF.schliessen) : t(KOPF.menue)} aria-expanded={menue} aria-controls="menue"
-            onTouchStart={vorladen} onFocus={vorladen} onClick={() => oeffneMenue(!menue, false)}>
+        {variante !== "kasse" && (
+          <button ref={kopfKnopf} type="button" className="kopf-menue" aria-label={menue ? t(KOPF.schliessen) : t(KOPF.menue)} aria-expanded={menue} aria-controls="menue"
+            onTouchStart={vorladen} onFocus={vorladen} onClick={() => oeffneMenue(!menue, true)}>
             <span className="striche" aria-hidden="true"><i /><i /></span>
           </button>
         )}
@@ -157,6 +154,10 @@ const Kopf = ({ variante = "seite", cta, menueOben, isLoggedIn: propLoggedIn, is
       {/* Menü, runda 12: najpierw trzy drogi, które sprzedają, obok trzy spokojne strony, na dole kontakt jako jeden pas.
           „Anmelden” i „Termin wählen” są w belce i nie powtarzają się tutaj. */}
       <nav className="tafel" id="menue" aria-label={t(KOPF.hauptmenue)} ref={tafel}>
+        {/* Telefon: zamknięcie w rogu menu, w miejscu przycisku menu z nagłówka (na komputerze zamyka przycisk w taśmie) */}
+        <button type="button" className="tafel-zu" aria-label={t(KOPF.schliessen)} onClick={() => oeffneMenue(false, true)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
         <ul className="tafel-links tafel-haupt">
           <li>
             <Link to="/schulungen" onClick={zu}><span className="tl-titel">{t(KOPF.kurseT)}</span><span className="tl-text">{t(KOPF.kurseX)}</span><Pfeil /></Link>
