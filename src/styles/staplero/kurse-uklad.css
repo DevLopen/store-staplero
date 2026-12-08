@@ -224,13 +224,18 @@
 }
 
 /* ═════════ Telefon, karta kursu: jeden pasek na dole ═════════
-   W pasku tylko cena i przycisk zakupu; menu jest w górnym nagłówku jak na każdej stronie (anpassungen.css, 8.12.2026). */
+   Gdy widać pasek z ceną, belka „Menü / Anrufen” jest schowana i wraca po przewinięciu w górę (nad paskiem).
+   W pasku tylko cena i przycisk zakupu; menu jest też w górnym nagłówku. Wjazd belki i reduced-motion w anpassungen.css. */
 @media (max-width:860px){
   .stp .kauf-leiste{gap:12px}
   .stp .kauf-leiste>div{flex:1 1 auto;min-width:0}
   .stp .kauf-leiste .knopf{flex:none;padding:0 16px;white-space:nowrap}
   .stp .kauf-leiste .kl-info{font-size:.8rem;line-height:1.2}
+  html.stp-kaufleiste:not(.stp-leiste-zeigen) .stp .leiste{transform:translateY(calc(100% + 120px))!important;opacity:0;visibility:hidden;pointer-events:none;
+    transition:transform .32s var(--kurve),opacity .24s,visibility 0s .32s}
+  html.stp-kaufleiste:not(.stp-leiste-zeigen) .stp.stp-kopfbereich::after{opacity:0}
 }
+@media (max-width:860px) and (prefers-reduced-motion:reduce){html.stp-kaufleiste .stp .leiste{transition:none!important}}
 
 /* ═════════ Wybór „Kurssprache” (lista kursów i karta kursu, komponent KursspracheWahl; właściciel, 7.12.2026) ═════════
    Same flagi z ukośnym cięciem jak w hero, „Alle Sprachen” jako tekst, zawijanie zamiast przewijania w bok.

@@ -38,8 +38,9 @@ const Pfeil = () => (
 /**
  * Belka-taśma z ukośnym cięciem, menu-tablica i nagłówek na telefonie (makieta 2026-12-04, rundy 10-13 i 21).
  * Komputer: logo w lewym górnym rogu, z prawej taśma: język, telefon, Anmelden, Termin wählen, Menü.
- * Telefon (do 860 px): jeden górny nagłówek na każdej stronie: logo, język, konto i menu (właściciel, 8.12.2026).
- * Bez dolnej belki; telefon i e-mail są w pasie kontaktu otwartego menu, zamyka je przycisk w rogu menu.
+ * Telefon (do 860 px): u góry logo, język, konto i menu; na dole belka pod kciukiem: Menü, Anrufen, Termin wählen.
+ * Na stronach z przyciskami w pierwszym ekranie belka wjeżdża dopiero po przewinięciu poniżej nich (useHeroCta),
+ * wcześniej menu jest w górnym nagłówku (właściciel, 8.12.2026). Otwarte menu zajmuje cały ekran nad belką.
  */
 const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: propAdmin, onLogout }: KopfProps) => {
   const { language, waehleSeite } = useKurssprache();
@@ -58,6 +59,7 @@ const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: prop
   const [swOffen, setSwOffen] = useState<"kopf" | "leiste" | null>(null);
   const menueKnopf = useRef<HTMLButtonElement>(null);
   const kopfKnopf = useRef<HTMLButtonElement>(null);
+  const oeffner = useRef<HTMLButtonElement | null>(null);
   const tafel = useRef<HTMLElement>(null);
 
   // Na stronie głównej linki do sekcji działają w miejscu, z innych stron prowadzą na „/#sekcja”
@@ -67,9 +69,10 @@ const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: prop
   const oeffneMenue = useCallback((auf: boolean, fokusZurueck: boolean) => {
     setMenue(auf);
     if (auf) { setSwOffen(null); setWarOffen(true); }
-    // Fokus wraca na widoczny przycisk menu: w taśmie (komputer) albo w nagłówku (telefon)
+    // Fokus wraca na przycisk, który otworzył menu (belka albo nagłówek), a gdy jest schowany, na inny widoczny
     if (!auf && fokusZurueck) {
-      const knopf = [menueKnopf.current, kopfKnopf.current].find((k) => k && k.offsetParent !== null);
+      const sichtbar = (k: HTMLElement | null) => !!k && k.offsetParent !== null && getComputedStyle(k).visibility !== "hidden";
+      const knopf = [oeffner.current, menueKnopf.current, kopfKnopf.current].find(sichtbar);
       knopf?.focus({ preventScroll: true });
     }
   }, []);
@@ -99,6 +102,13 @@ const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: prop
     return () => { removeEventListener("scroll", f); html.classList.remove("gescrollt"); };
   }, []);
 
+  // Dolna belka na telefonie: inne pływające elementy (czat, „Nach oben”, stopka) wiedzą, ile miejsca zajmuje
+  useEffect(() => {
+    const html = document.documentElement;
+    html.classList.toggle("stp-mit-leiste", variante !== "kasse");
+    return () => html.classList.remove("stp-mit-leiste");
+  }, [variante]);
+
   const abmelden = () => {
     auth.logout();
     onLogout?.();
@@ -124,7 +134,7 @@ const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: prop
         <Link className="login-kopf" to={kontoZiel} aria-label={kontoAria}><IconPerson /><span>{kontoText}</span></Link>
         {variante !== "kasse" && (
           <button ref={kopfKnopf} type="button" className="kopf-menue" aria-label={menue ? t(KOPF.schliessen) : t(KOPF.menue)} aria-expanded={menue} aria-controls="menue"
-            onTouchStart={vorladen} onFocus={vorladen} onClick={() => oeffneMenue(!menue, true)}>
+            onTouchStart={vorladen} onFocus={vorladen} onClick={(e) => { oeffner.current = e.currentTarget; oeffneMenue(!menue, true); }}>
             <span className="striche" aria-hidden="true"><i /><i /></span>
           </button>
         )}
@@ -145,7 +155,7 @@ const Kopf = ({ variante = "seite", cta, isLoggedIn: propLoggedIn, isAdmin: prop
         )}
         <button ref={menueKnopf} className="leiste-menue" id="menue-knopf" type="button" aria-expanded={menue} aria-controls="menue"
           onPointerEnter={vorladen} onFocus={vorladen} onTouchStart={vorladen}
-          onClick={() => oeffneMenue(!menue, true)}>
+          onClick={(e) => { oeffner.current = e.currentTarget; oeffneMenue(!menue, true); }}>
           <span className="striche" aria-hidden="true"><i /><i /></span>
           <span className="leiste-wort">{menue ? t(KOPF.schliessen) : t(KOPF.menue)}</span>
         </button>

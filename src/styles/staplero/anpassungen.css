@@ -66,6 +66,12 @@ html:has(.stp-start){scroll-behavior:smooth}
   .stp-kopfbereich[data-variante="kasse"] .leiste,.stp-kopfbereich[data-variante="kasse"] .tafel,.stp-kopfbereich[data-variante="kasse"] .schleier{display:none}
   .stp.stp-kopfbereich[data-variante="kasse"]::after{display:none}
 }
+/* Miejsce dolnej belki dla innych pływających elementów (czat, „Nach oben”, stopka); 0, gdy belka jest schowana */
+html{--leiste-h:0px}
+@media (max-width:860px){
+  html.stp-mit-leiste{--leiste-h:74px}
+  html.stp-mit-leiste.stp-hero-cta,html.stp-mit-leiste.stp-kaufleiste:not(.stp-leiste-zeigen){--leiste-h:0px}
+}
 
 /* „Nach oben” obok czatu: na komputerze nad przyciskiem czatu, na telefonie z lewej nad belką */
 html.stp-mit-chat .stp .nach-oben{bottom:calc(24px + 52px + 16px)}
@@ -221,23 +227,30 @@ html.hero-sichtbar .chat-knopf{opacity:0;pointer-events:none;transform:scale(.8)
   :root .stp .buehne::after{background:linear-gradient(180deg,rgba(243,245,246,.94) 0,rgba(243,245,246,.9) calc(38% + 14px),rgba(243,245,246,.4) calc(38% + 40px),rgba(243,245,246,0) calc(38% + 72px),rgba(243,245,246,0) 100%)}
 }
 
-/* ═════════ 8.12.2026 (właściciel): telefon bez dolnej belki, menu w górnym nagłówku na każdej stronie ═════════
-   Nagłówek telefonu jak na karcie kursu: logo, język, konto, menu. Telefon i e-mail są w pomarańczowym pasie otwartego menu.
-   Menu zajmuje cały ekran, rozwija się od góry (od przycisku), zamyka je przycisk w tym samym rogu. Komputer bez zmian. */
+/* ═════════ 8.12.2026 (właściciel): menu w górnym nagłówku telefonu, dolna belka dopiero pod przyciskami hero ═════════
+   Nagłówek telefonu: logo, język, konto, menu. Dolna belka (Menü / Anrufen / Termin wählen) działa jak wcześniej, ale na stronach
+   z przyciskami w pierwszym ekranie (główna, firmy) stoi schowana pod ekranem, dopóki te przyciski są w kadrze
+   (klasa stp-hero-cta z useHeroCta), i wjeżdża po przewinięciu poniżej nich. Otwarte menu zajmuje cały ekran nad belką,
+   telefon i e-mail w pomarańczowym pasie, zamyka je przycisk w rogu. Komputer bez zmian. */
 .stp .kopf-menue,.stp .tafel-zu{display:none}
 @media (max-width:860px){
-  .stp .leiste{display:none}
-  .stp.stp-kopfbereich::after{display:none}
   .stp .kopf .kopf-menue{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;margin-left:6px;padding:0;border:0;border-radius:2px;
     background:var(--karte);color:var(--text);box-shadow:inset 0 0 0 1.5px rgba(29,33,37,.55);cursor:pointer}
   .stp .kopf .login-kopf{margin-left:6px}
-  /* Pierwszy ekran: bez belki na dole przyciski stoją niżej, nad krawędzią zdjęcia */
+  /* Pierwszy ekran: belki na dole jeszcze nie ma, przyciski stoją niżej, nad krawędzią zdjęcia */
   .stp .hero-text{min-height:calc(max(100svh,600px) - 16px - env(safe-area-inset-bottom))}
-  /* Stopka i pływające przyciski: bez miejsca na belkę (pasek zakupu karty kursu ustawia --cta-bar-h) */
-  .stp .fuss{padding-bottom:calc(24px + var(--cta-bar-h,0px) + env(safe-area-inset-bottom))}
-  .stp .nach-oben,html.stp-mit-chat .stp .nach-oben{bottom:calc(14px + var(--cta-bar-h,0px) + env(safe-area-inset-bottom))}
-  /* Otwarte menu: pełna wysokość ekranu, pas kontaktu nad bezpiecznym marginesem na dole, nic go nie zasłania; przy niskim ekranie menu się przewija */
-  .stp .tafel{top:0;bottom:0;height:auto;max-height:none;padding:68px 10px calc(14px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;
+  /* Belka wjeżdża z dołu (transform i opacity); schowana nie łapie dotyku ani fokusu */
+  .stp .leiste{transition:transform .32s var(--kurve),opacity .24s,visibility 0s}
+  .stp.stp-kopfbereich::after{transition:opacity .32s}
+  html.stp-hero-cta .stp .leiste{transform:translateY(calc(100% + 24px + env(safe-area-inset-bottom)))!important;opacity:0;visibility:hidden;pointer-events:none;
+    transition:transform .32s var(--kurve),opacity .24s,visibility 0s .32s}
+  html.stp-hero-cta .stp.stp-kopfbereich::after{opacity:0}
+  /* Stopka i pływające przyciski: miejsce na belkę, gdy jest widoczna, i na pasek zakupu karty kursu (--cta-bar-h);
+     w stopce dodatkowo rząd „Nach oben” i czatu (44-48 px + odstęp), żeby nie leżały na ostatniej linii */
+  .stp .fuss{padding-bottom:calc(80px + var(--leiste-h,0px) + var(--cta-bar-h,0px) + env(safe-area-inset-bottom))}
+  .stp .nach-oben,html.stp-mit-chat .stp .nach-oben{bottom:calc(max(14px,8px + var(--leiste-h,0px)) + var(--cta-bar-h,0px) + env(safe-area-inset-bottom))}
+  /* Otwarte menu: pełna wysokość ekranu nad belką (wyższy z-index), pas kontaktu nad bezpiecznym marginesem na dole; przy niskim ekranie menu się przewija */
+  .stp .tafel{z-index:72;top:0;bottom:0;height:auto;max-height:none;padding:68px 10px calc(14px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;
     clip-path:polygon(0 0,100% 0,100% 0,0 0,0 0)}
   html[data-menue="offen"] .stp .tafel{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0)}
   .stp .tafel-zu{position:absolute;top:14px;right:var(--gx);display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:2px;
@@ -246,6 +259,7 @@ html.hero-sichtbar .chat-knopf{opacity:0;pointer-events:none;transform:scale(.8)
   .stp .tafel-zu:hover{background:var(--tinte-2)}
   .stp .tafel-zu:focus-visible{outline-color:var(--signal)}
 }
+@media (max-width:860px) and (prefers-reduced-motion:reduce){.stp .leiste,html.stp-hero-cta .stp .leiste,.stp.stp-kopfbereich::after{transition:none!important}}
 
 /* ═════════ 8.12.2026 (właściciel): tafla języków na telefonie tak szeroka jak dwa przyciski pod nią, niższa ═════════
    Przyciski to taśmy z ukośnym cięciem: lewy dolny róg pierwszego i prawy górny róg drugiego sięgają krawędzi kolumny,

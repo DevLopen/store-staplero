@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Seo from "@/components/Seo";
+import { useHeroCta } from "@/components/staplero/heroCta";
 import { useToast } from "@/hooks/use-toast";
 import { getRecaptchaToken, loadRecaptcha } from "@/lib/recaptcha";
 import "@/styles/staplero/makieta-kurs.css";
@@ -101,6 +102,9 @@ const FirmenschulungBerlin = () => {
     });
     const [sending, setSending] = useState(false);
     const formLoadedAtRef = useRef(Date.now());
+    // Telefon: dolna belka wjeżdża dopiero po przewinięciu poniżej przycisków hero
+    const heroAktion = useRef<HTMLDivElement>(null);
+    useHeroCta(heroAktion);
 
     useEffect(() => { loadRecaptcha(); }, []);
 
@@ -183,7 +187,7 @@ const FirmenschulungBerlin = () => {
                             in Berlin, nach DGUV Vorschrift 68 und DGUV Grundsatz 308-001. Mehrsprachig, flexibel geplant und mit
                             bundesweit anerkanntem Staplerschein.
                         </p>
-                        <div className="hero-aktion">
+                        <div className="hero-aktion" ref={heroAktion}>
                             <a className="knopf knopf-signal knopf-gross" href="#anfrage">Angebot anfordern</a>
                             <a className="knopf knopf-glas knopf-gross" href={`tel:${CONTACT.phones[0].href}`}>{CONTACT.phones[0].display}</a>
                         </div>

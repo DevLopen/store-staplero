@@ -5,6 +5,7 @@ import { HERO, KOPF } from "@/i18n/startseite.i18n";
 import type { CourseLanguage } from "@/types/product.types";
 import { ENDONYM, KURS_SPRACHEN } from "@/components/staplero/sprache";
 import { useHeroKamera, useHeroSichtbar } from "./bewegung";
+import { useHeroCta } from "@/components/staplero/heroCta";
 
 const B = "/img/start/";
 const quer = (typ: string) => [1280, 1600, 2000, 2400].map((w) => `${B}hero-quer-${w}.${typ} ${w}w`).join(", ");
@@ -32,6 +33,8 @@ const Hero = ({ kurssprache, onSprache }: Props) => {
   const cta = useRef<HTMLAnchorElement>(null);
   useHeroKamera(hero);
   useHeroSichtbar(cta);
+  const aktion = useRef<HTMLDivElement>(null);
+  useHeroCta(aktion);
   const tr = (o: Record<string, string>) => o[language] ?? o.de;
   const unterzeile = t("hero.subheadline");
 
@@ -73,7 +76,7 @@ const Hero = ({ kurssprache, onSprache }: Props) => {
           </div>
         </div>
 
-        <div className="hero-aktion">
+        <div className="hero-aktion" ref={aktion}>
           <Link className="knopf knopf-signal knopf-gross" id="hero-cta" to="/schulungen" ref={cta}>
             {tr(KOPF.termin)}
             <svg className="pfeil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
