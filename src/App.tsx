@@ -11,6 +11,7 @@ import RobotsMeta from "@/components/RobotsMeta";
 import CookieBanner from "./components/CookieBanner";
 import { ConfirmProvider } from "./components/ConfirmDialog";
 import { czatUkryty } from "@/lib/chatSeite";
+import BladLadowania from "@/components/BladLadowania";
 
 // Importy stron: strona główna w głównym pliku, pozostałe ładowane dopiero przy wejściu na nie (mniej JS na pierwszym ekranie)
 import Index from "./pages/Index";
@@ -102,6 +103,8 @@ const AppContent = () => {
       <>
         <ScrollToTop />
         <RobotsMeta />
+        {/* Błąd ładowania strony (np. stary plik po wdrożeniu): jedno przeładowanie, potem komunikat zamiast pustego ekranu */}
+        <BladLadowania resetKey={location.pathname}>
         <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
         <Routes>
           {/* --- FRONTEND --- */}
@@ -163,9 +166,10 @@ const AppContent = () => {
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Suspense>
+        </BladLadowania>
         {!isPanelArea && <CookieBanner />}
         {/* Renderuj czat tylko jeśli NIE jesteśmy w panelu */}
-        {!hideChat && chatGotowy && <Suspense fallback={null}><ChatWidget /></Suspense>}
+        {!hideChat && chatGotowy && <BladLadowania fallback={null}><Suspense fallback={null}><ChatWidget /></Suspense></BladLadowania>}
       </>
   );
 };
