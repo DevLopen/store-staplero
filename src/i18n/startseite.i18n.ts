@@ -97,16 +97,16 @@ export const HERO = {
 
 export const THEORIE = {
   altDesktop: d(
-    "Online-Theoriekurs von Staplero am Computer: Kursübersicht links, daneben die Lektion „Der klassische Frontstapler“ mit einem 3D-Stapler zum Erkunden",
-    "Staplero online theory course on a computer: course overview on the left, next to it the lesson on the classic counterbalance forklift with a 3D forklift to explore",
-    "Kurs teorii online Staplero na komputerze: po lewej spis lekcji, obok lekcja o klasycznym wózku czołowym z modelem 3D do obejrzenia",
-    "Онлайн-курс теорії Staplero на комп’ютері: ліворуч зміст курсу, поруч урок про класичний фронтальний навантажувач із 3D-моделлю"
+    "Online-Theoriekurs von Staplero am Computer: Kursübersicht links, daneben die Lektion „Der klassische Frontstapler“ mit der Karte „Das Prinzip Gegengewicht“ und einem Foto des Staplers mit Schwerpunkt und Kippkante",
+    "Staplero online theory course on a computer: course overview on the left, next to it the lesson on the classic counterbalance forklift with the card on the counterbalance principle and a photo of the forklift showing the centre of gravity and the tipping edge",
+    "Kurs teorii online Staplero na komputerze: po lewej spis lekcji, obok lekcja o klasycznym wózku czołowym z kartą o zasadzie przeciwwagi i zdjęciem wózka ze środkiem ciężkości i krawędzią wywrotu",
+    "Онлайн-курс теорії Staplero на комп’ютері: ліворуч зміст курсу, поруч урок про класичний фронтальний навантажувач із карткою про принцип противаги та фото навантажувача з центром ваги і кромкою перекидання"
   ),
   altHandy: d(
-    "Dieselbe Lektion am Handy: Am 3D-Stapler ist der Gabelträger markiert und erklärt",
-    "The same lesson on a phone: the fork carriage is marked and explained on the 3D forklift",
-    "Ta sama lekcja na telefonie: na modelu 3D zaznaczona i objaśniona jest karetka wideł",
-    "Той самий урок на телефоні: на 3D-моделі позначено й пояснено каретку вил"
+    "Dieselbe Lektion am Handy: Foto des Staplers mit Last, Gesamtschwerpunkt und Kippkante",
+    "The same lesson on a phone: photo of the forklift with the load, the overall centre of gravity and the tipping edge",
+    "Ta sama lekcja na telefonie: zdjęcie wózka z ładunkiem, wspólnym środkiem ciężkości i krawędzią wywrotu",
+    "Той самий урок на телефоні: фото навантажувача з вантажем, загальним центром ваги і кромкою перекидання"
   ),
   bildText: d(
     "Aus dem Online-Kurs: Lektion „Der klassische Frontstapler“ am Computer und am Handy",
