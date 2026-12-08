@@ -1,7 +1,7 @@
 import express from "express";
 import { protect, admin } from "../middleware/authMiddleware";
 import {
-    companyCodeRateLimiter, companyPanelRateLimiter, loginRateLimiter, registerRateLimiter, forgotPasswordRateLimiter,
+    companyCodeRateLimiter, companyPanelRateLimiter, myCompanyIpRateLimiter, myCompanyUserRateLimiter, loginRateLimiter, registerRateLimiter, forgotPasswordRateLimiter,
 } from "../middleware/rateLimiter";
 import {
     adminListCompanies, adminCourseOptions, adminGetCompany, adminCreateCompany, adminUpdateCompany, adminSendLink, adminRevokeLink,
@@ -38,10 +38,11 @@ router.post("/panel/anmelden", companyPanelRateLimiter, loginRateLimiter, wrap(l
 router.post("/panel/registrieren", companyPanelRateLimiter, registerRateLimiter, wrap(linkRegister));
 router.post("/panel/passwort", companyPanelRateLimiter, forgotPasswordRateLimiter, wrap(linkForgot));
 
-// 7.12: panel firmy z konta (sesja), tylko firmy połączone z kontem
-router.get("/meine", companyPanelRateLimiter, protect, wrap(myCompanies));
-router.get("/meine/:id", companyPanelRateLimiter, protect, wrap(myCompanyGet));
-router.get("/meine/:id/pdf", companyPanelRateLimiter, protect, wrap(myCompanyPdf));
+// 7.12: panel firmy z konta (sesja), tylko firmy połączone z kontem.
+// Własne limity (IP + na konto), panel z linku (/panel) zostaje na companyPanelRateLimiter.
+router.get("/meine", myCompanyIpRateLimiter, protect, myCompanyUserRateLimiter, wrap(myCompanies));
+router.get("/meine/:id", myCompanyIpRateLimiter, protect, myCompanyUserRateLimiter, wrap(myCompanyGet));
+router.get("/meine/:id/pdf", myCompanyIpRateLimiter, protect, myCompanyUserRateLimiter, wrap(myCompanyPdf));
 
 router.post("/code/check", companyCodeRateLimiter, wrap(codeCheck));
 router.post("/code/claim", companyCodeRateLimiter, wrap(codeClaim));

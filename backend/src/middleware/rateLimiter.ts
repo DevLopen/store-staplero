@@ -1,4 +1,4 @@
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 
 // Kontaktowy limiter: max 5 wysłanych wiadomości / 15 minut z jednego IP.
 export const contactRateLimiter = rateLimit({
@@ -177,6 +177,36 @@ export const companyPanelRateLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false,
     validate: { xForwardedForHeader: false },
+});
+
+// Panel firmy z konta (/api/firmen/meine*, kafelek „Firmenbereich” na /dashboard): osobne liczniki,
+// niezależne od panelu z linku. Dwa progi:
+// 1) przed `protect`: hamulec na IP, wysoki, bo cała sala szkoleniowa siedzi za jednym NAT-em
+//    (każde wejście na /dashboard to jedno zapytanie); chroni bazę przed zalewem zapytań z fałszywym tokenem;
+// 2) po `protect`: limit na zalogowanego użytkownika (id konta), więc jedna osoba nie zużywa limitu innych.
+export const myCompanyIpRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 600,
+    message: { code: "RATE_LIMITED", message: "Zu viele Anfragen. Bitte versuchen Sie es später erneut." },
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
+    skip: skipLocalAuth,
+});
+
+export const myCompanyUserRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 120,
+    message: { code: "RATE_LIMITED", message: "Zu viele Anfragen. Bitte versuchen Sie es später erneut." },
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
+    // Wymaga wcześniej `protect` (req.user); bez użytkownika liczymy po IP
+    keyGenerator: (req) => {
+        const id = (req as { user?: { _id?: unknown } }).user?._id;
+        return id ? `u:${String(id)}` : `ip:${ipKeyGenerator(req.ip ?? "")}`;
+    },
+    skip: skipLocalAuth,
 });
 
 // Zdjęcie na /verify/<numer>: max 60 / 15 min z jednego IP (numery są losowe, limit utrudnia zgadywanie)
