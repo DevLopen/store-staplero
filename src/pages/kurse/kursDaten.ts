@@ -8,9 +8,9 @@ type Tx = Record<Language, string>;
 
 /** Rendery wózków z makiety (przezroczyste tło) według rodzaju kursu z src/seo/kurse.seo.ts */
 export const BILD: Record<"front" | "reach" | "duo", { src: string; srcSet?: string; w: number; h: number; alt: Tx }> = {
-  front: { src: `${B}front.webp`, w: 1100, h: 614, alt: KTX.altFront },
-  reach: { src: `${B}reach.webp`, w: 900, h: 847, alt: KTX.altReach },
-  duo: { src: `${B}kurse-duo.webp`, srcSet: `${B}kurse-duo-750.webp 750w, ${B}kurse-duo.webp 1500w`, w: 1500, h: 999, alt: KTX.altDuo },
+  front: { src: `${B}front-480.webp`, srcSet: `${B}front-240.webp 240w, ${B}front-480.webp 480w, ${B}front.webp 1100w`, w: 1100, h: 614, alt: KTX.altFront },
+  reach: { src: `${B}reach-480.webp`, srcSet: `${B}reach-240.webp 240w, ${B}reach-480.webp 480w, ${B}reach.webp 900w`, w: 900, h: 847, alt: KTX.altReach },
+  duo: { src: `${B}kurse-duo.webp`, srcSet: `${B}kurse-duo-240.webp 240w, ${B}kurse-duo-750.webp 750w, ${B}kurse-duo.webp 1500w`, w: 1500, h: 999, alt: KTX.altDuo },
 };
 
 const LOCALE: Record<string, string> = { de: "de-DE", en: "en-GB", pl: "pl-PL", uk: "uk-UA" };

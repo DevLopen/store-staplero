@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import path from "path";
 import fs from "fs";
 import { convertFileToWebp } from "../utils/imageToWebp";
+import { warianteLoeschen, warianteVorbereiten } from "../services/bildWarianten";
 
 const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(process.cwd(), "uploads");
 const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
@@ -56,6 +57,9 @@ export const uploadFile = async (req: Request, res: Response) => {
     const fileUrl = `${baseUrl}/uploads/${filename}`;
 
     const category = getCategory(mimetype, filename);
+
+    // Mniejsze wersje WebP dla srcset na stronie: w tle, odpowiedź nie czeka (gdy się nie uda, powstaną przy pierwszym wyświetleniu)
+    if (category === "image" && mimetype !== "image/gif") void warianteVorbereiten(filename);
 
     res.status(201).json({
       url: fileUrl,
@@ -147,6 +151,7 @@ export const deleteFile = async (req: Request, res: Response) => {
     }
 
     fs.unlinkSync(filePath);
+    warianteLoeschen(filename);
     res.json({ message: "Plik usunięty" });
   } catch (err) {
     res.status(500).json({ message: "Delete failed", error: err });

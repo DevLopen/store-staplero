@@ -8,15 +8,16 @@ import { Product, currentPrice, grossOf, localize } from "@/types/product.types"
 import OnlineBand from "@/components/staplero/OnlineBand";
 import { Wp } from "./Hero";
 import { WischHinweis } from "./Sektionen";
+import UploadBild from "@/components/UploadBild";
 
 const B = "/img/start/";
 const LOCALE: Record<string, string> = { de: "de-DE", en: "en-GB", pl: "pl-PL", uk: "uk-UA" };
 
 /** Grafiki wózków z makiety (rendery) według rodzaju kursu; inne kursy pokazują miniaturę z panelu albo nic */
 const bildFuer = (p: Product) => {
-  if (p.slug.includes("kombi")) return { src: `${B}kurse-duo.webp`, srcSet: `${B}kurse-duo-750.webp 750w, ${B}kurse-duo.webp 1500w`, w: 1500, h: 999, alt: KURSE.altDuo };
-  if (p.slug.includes("schubmast") || p.slug.includes("stufe2")) return { src: `${B}reach.webp`, w: 900, h: 847, alt: KURSE.altReach };
-  if (p.slug.includes("stufe-1") || p.slug.includes("staplerschein")) return { src: `${B}front.webp`, w: 1100, h: 614, alt: KURSE.altFront };
+  if (p.slug.includes("kombi")) return { src: `${B}kurse-duo-750.webp`, srcSet: `${B}kurse-duo-240.webp 240w, ${B}kurse-duo-750.webp 750w, ${B}kurse-duo.webp 1500w`, w: 1500, h: 999, alt: KURSE.altDuo };
+  if (p.slug.includes("schubmast") || p.slug.includes("stufe2")) return { src: `${B}reach-480.webp`, srcSet: `${B}reach-240.webp 240w, ${B}reach-480.webp 480w, ${B}reach.webp 900w`, w: 900, h: 847, alt: KURSE.altReach };
+  if (p.slug.includes("stufe-1") || p.slug.includes("staplerschein")) return { src: `${B}front-480.webp`, srcSet: `${B}front-240.webp 240w, ${B}front-480.webp 480w, ${B}front.webp 1100w`, w: 1100, h: 614, alt: KURSE.altFront };
   return null;
 };
 
@@ -63,9 +64,9 @@ const Kurse = ({ onGeladen }: { onGeladen?: () => void }) => {
           return (
             <article className={`kurs${i === 0 && p.nextDate ? " kurs-haupt" : ""}`} key={p._id}>
               {bild
-                ? <img className="kurs-bild" src={bild.src} srcSet={bild.srcSet} sizes={bild.srcSet ? "(max-width: 860px) 80vw, 20vw" : undefined}
+                ? <img className="kurs-bild" src={bild.src} srcSet={bild.srcSet} sizes={bild.srcSet ? "(max-width: 860px) 200px, 330px" : undefined}
                     alt={tr(bild.alt)} width={bild.w} height={bild.h} loading="lazy" decoding="async" />
-                : p.thumbnailUrl ? <img className="kurs-bild" src={p.thumbnailUrl} alt="" loading="lazy" decoding="async" /> : <span className="kurs-bild" aria-hidden="true" />}
+                : p.thumbnailUrl ? <UploadBild className="kurs-bild" url={p.thumbnailUrl} breiten={[320, 480, 640]} sizes="(max-width: 860px) 200px, 330px" alt="" loading="lazy" decoding="async" /> : <span className="kurs-bild" aria-hidden="true" />}
               <div className="kurs-text">
                 <h3><Link to={ziel} className="kurs-titel">{titel}</Link></h3>
                 <p>{klar(localize(p.shortDescription, language))}</p>

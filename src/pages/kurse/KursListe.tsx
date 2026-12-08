@@ -15,6 +15,7 @@ import { LISTE, SITE_URL, kursSeo, listeJsonLd } from "@/seo/kurse.seo";
 import { BILD, geldFormat, datumFormat, naechsterTermin, freiText } from "./kursDaten";
 import "@/styles/staplero/makieta-kurs.css";
 import "@/styles/staplero/kurse-uklad.css";
+import UploadBild from "@/components/UploadBild";
 
 /**
  * /schulungen: wszystkie kursy z API (jak produkcja: getProducts()), jako zwarta lista do porównania (jeden kurs = jeden wiersz).
@@ -96,7 +97,7 @@ const KursZeile = ({ p, sprache, orte, geld, datum }: {
     <li className={`kz-kurs${passt ? "" : " kz-aus"}`}>
       {bild
         ? <img className="kz-bild" src={bild.src} srcSet={bild.srcSet} sizes={bild.srcSet ? "(max-width: 860px) 30vw, 130px" : undefined} alt={tr(bild.alt)} width={bild.w} height={bild.h} loading="lazy" decoding="async" />
-        : p.thumbnailUrl ? <img className="kz-bild kz-foto" src={p.thumbnailUrl} alt="" loading="lazy" decoding="async" /> : <span className="kz-bild" aria-hidden="true" />}
+        : p.thumbnailUrl ? <UploadBild className="kz-bild kz-foto" url={p.thumbnailUrl} breiten={[320, 480]} sizes="(max-width: 860px) 88px, 130px" alt="" loading="lazy" decoding="async" /> : <span className="kz-bild" aria-hidden="true" />}
       <div className="kz-text">
         <h2><Link to={ziel}>{titel}</Link></h2>
         <p>{localize(p.shortDescription, language).replace(/\*\*([^*]+)\*\*/g, "$1")}</p>

@@ -28,6 +28,7 @@ import productRoutes     from "./routes/productRoutes";
 import learningRoutes    from "./routes/learningRoutes";
 import inboxRoutes       from "./routes/inbox.routes";
 import companyRoutes     from "./routes/company.routes";
+import bildRoutes        from "./routes/bild.routes";
 
 import orderService from "./services/order.service";
 import { pollInbox, imapEnabled } from "./services/inboxImap.service";
@@ -79,7 +80,11 @@ const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(process.cwd(), "uploads
 app.use("/uploads", (_req, res, next) => {
   res.setHeader("Accept-Ranges", "bytes");
   next();
-}, express.static(UPLOADS_DIR, { acceptRanges: true }));
+}, express.static(UPLOADS_DIR, {
+  acceptRanges: true,
+  // Nazwy uploadów są unikalne (czas + losowy hex), więc przeglądarka może trzymać plik 7 dni bez ponownego pytania
+  maxAge: "7d",
+}));
 
 // ── Routes ────────────────────────────────────────────────────────────────────
 app.use("/api/auth",                   authRoutes);
@@ -100,6 +105,7 @@ app.use("/api/upload",                 uploadRoutes);
 app.use("/api/products",               productRoutes);
 app.use("/api/learning",               learningRoutes);
 app.use("/api/firmen",                 companyRoutes);
+app.use("/api/bild",                   bildRoutes);   // mniejsze wersje WebP zdjęć z /uploads (srcset)
 
 // ── MongoDB ───────────────────────────────────────────────────────────────────
 const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017/staplerschein";

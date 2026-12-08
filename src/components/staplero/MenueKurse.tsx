@@ -7,6 +7,7 @@ import { MENUE_KURSE as MK } from "@/i18n/menue.i18n";
 import { KURSE as SEO_KURSE, kursSeo } from "@/seo/kurse.seo";
 import { localize, type Product } from "@/types/product.types";
 import "@/styles/staplero/menue-kurse.css";
+import UploadBild from "@/components/UploadBild";
 
 /** Ten sam klucz i to samo zapytanie co lista /schulungen (KursListe.tsx), więc dane są wspólne w pamięci podręcznej */
 export const KURSE_QUERY = { queryKey: ["products", "alle"], queryFn: async () => (await getProducts()).products } as const;
@@ -141,7 +142,8 @@ const KursZeile = ({ z, tr, sprache, aktiv, onClick }: {
       <Link className="mk-kurs" to={`/schulungen/${z.slug}`} onClick={onClick}>
         <span className={`mk-bild${z.online ? " mk-bild-online" : ""}`} aria-hidden="true">
           {/* Obrazy dopiero po pierwszym otwarciu menu, żeby nie ładowały się razem ze stroną */}
-          {aktiv && (z.bild || z.foto) && <img src={z.bild || z.foto} alt="" width={88} height={60} decoding="async" className={z.foto ? "mk-foto" : undefined} />}
+          {aktiv && z.bild && <img src={z.bild} alt="" width={88} height={60} decoding="async" />}
+          {aktiv && !z.bild && z.foto && <UploadBild url={z.foto} breiten={[320]} alt="" width={88} height={60} decoding="async" className="mk-foto" />}
           {!z.bild && !z.foto && (z.online ? <IconSchirm /> : <IconStapler />)}
         </span>
         <span className="mk-name">{z.name}</span>

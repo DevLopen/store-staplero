@@ -1,4 +1,5 @@
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
+import { istBreite, istDatei, wariantAktuell } from "../services/bildWarianten";
 
 // Kontaktowy limiter: max 5 wysłanych wiadomości / 15 minut z jednego IP.
 export const contactRateLimiter = rateLimit({
@@ -207,6 +208,22 @@ export const myCompanyUserRateLimiter = rateLimit({
         return id ? `u:${String(id)}` : `ip:${ipKeyGenerator(req.ip ?? "")}`;
     },
     skip: skipLocalAuth,
+});
+
+// Warianty zdjęć (/api/bild): liczą się tylko zapytania, dla których wariant trzeba dopiero przeliczyć
+// (gotowe idą z dysku bez limitu). 300 przeliczeń / 15 min na IP chroni procesor przed zalewem.
+export const bildRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 300,
+    message: { code: "RATE_LIMITED", message: "Zu viele Anfragen. Bitte versuchen Sie es später erneut." },
+    standardHeaders: true,
+    legacyHeaders: false,
+    validate: { xForwardedForHeader: false },
+    skip: (req) => {
+        const breite = Number(req.params?.breite);
+        const datei = String(req.params?.datei ?? "");
+        return istBreite(breite) && istDatei(datei) && wariantAktuell(breite, datei);
+    },
 });
 
 // Zdjęcie na /verify/<numer>: max 60 / 15 min z jednego IP (numery są losowe, limit utrudnia zgadywanie)

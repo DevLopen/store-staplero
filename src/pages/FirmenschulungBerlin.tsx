@@ -190,7 +190,7 @@ const FirmenschulungBerlin = () => {
                     </div>
                     <figure className="fa-bild duo">
                         <img src={`${B}echt-parcours.webp`} alt="Schulungshalle von Staplero in Berlin: Übungsparcours mit Pylonen, Absperrpfosten und Bodenmarkierungen"
-                            width={680} height={510} decoding="async" />
+                            width={680} height={510} decoding="async" {...{ fetchpriority: "high" }} />
                     </figure>
                     <ul className="fakten beleg fa-beleg" aria-label="Auf einen Blick">
                         {FACTS.map(({ value, label }) => <li key={value}><strong>{value}</strong><span>{label}</span></li>)}

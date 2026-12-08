@@ -28,6 +28,7 @@ import {
   Product, ProductLocation, ProductLocationDate, CourseLanguage, COURSE_LANGUAGES,
   localize, localizeList, currentPrice, formatCourseDate, grossOf, formatEuro,
 } from "@/types/product.types";
+import UploadBild from "@/components/UploadBild";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_ADDITIONAL_PARTICIPANTS = 5;
@@ -629,9 +630,10 @@ const ProductDetail = () => {
           <div className="kp-inhalt">
             <div className="kp-schau">
               <figure className="karte-bild kp-bild">
-                {product.thumbnailUrl && <img className="k-foto" src={product.thumbnailUrl} alt={title} loading="eager" decoding="async" />}
+                {/* Główne zdjęcie kursu: WebP w rozmiarze kolumny (srcset), pobierane z wysokim priorytetem */}
+                {product.thumbnailUrl && <UploadBild className="k-foto" url={product.thumbnailUrl} sizes="(max-width: 860px) 92vw, 420px" alt={title} loading="eager" decoding="async" priorytet />}
                 {/* Wycięty wózek tylko zamiast zdjęcia (kurs bez zdjęcia); na zdjęciu kursu wózki już są, nakładka dublowała (właściciel, 7.12.2026) */}
-                {bild && !product.thumbnailUrl && <img className="k-stapler" src={bild.src} alt={bild.alt[language] ?? bild.alt.de} width={bild.w} height={bild.h} decoding="async" />}
+                {bild && !product.thumbnailUrl && <img className="k-stapler" src={bild.src} srcSet={bild.srcSet} sizes="(max-width: 860px) 92vw, 420px" alt={bild.alt[language] ?? bild.alt.de} width={bild.w} height={bild.h} decoding="async" {...{ fetchpriority: "high" }} />}
               </figure>
               {benefits.length > 0 && (
                 <section className="kp-enthalten" id="enthalten">

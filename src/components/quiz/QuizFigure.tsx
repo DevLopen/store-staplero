@@ -2,7 +2,8 @@ import type { QuizFigure as QuizFigureKey } from "@/seo/staplerQuiz.seo";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { FIGURE_TEXT } from "@/i18n/staplerQuiz.i18n";
 import plaketteImage from "@/assets/quiz-plakette.webp";
-import rampeImage from "@/assets/quiz-rampe.jpg";
+import rampeImage from "@/assets/quiz-rampe-640.webp";
+import rampeImage900 from "@/assets/quiz-rampe-900.webp";
 
 // Rysunki przeniesione z quizu klienta; kolory z motywu strony (foreground / primary / border).
 
@@ -80,8 +81,8 @@ const Diagramm = ({ t }: { t: FigureText }) => {
     );
 };
 
-const Photo = ({ src, alt, width, height }: { src: string; alt: string; width: number; height: number }) => (
-    <img src={src} alt={alt} width={width} height={height} loading="lazy"
+const Photo = ({ src, srcSet, alt, width, height }: { src: string; srcSet?: string; alt: string; width: number; height: number }) => (
+    <img src={src} srcSet={srcSet} sizes={srcSet ? "(max-width: 860px) 92vw, 450px" : undefined} alt={alt} width={width} height={height} loading="lazy" decoding="async"
         className="block h-auto max-h-[360px] w-auto max-w-full rounded-md border border-border bg-muted object-contain" />
 );
 
@@ -92,7 +93,7 @@ const QuizFigure = ({ figure }: { figure: QuizFigureKey }) => {
         case "plakette":
             return <Photo src={plaketteImage} width={733} height={1100} alt={t.plaketteAlt} />;
         case "rampe":
-            return <Photo src={rampeImage} width={1018} height={820} alt={t.rampePhotoAlt} />;
+            return <Photo src={rampeImage} srcSet={`${rampeImage} 640w, ${rampeImage900} 900w`} width={900} height={725} alt={t.rampePhotoAlt} />;
         case "rampe-leer":
             return <Ramp loaded={false} t={t} />;
         case "diagramm":
