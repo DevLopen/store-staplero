@@ -47,16 +47,37 @@ export interface Kontext {
 export const normSprache = (s: unknown): string =>
     typeof s === "string" && (SEITEN_SPRACHEN as readonly string[]).includes(s) ? s : "de";
 
-/** Tylko bezpieczna ścieżka strony (bez zapytań, długości ograniczone) */
-export const normSeite = (s: unknown): string | undefined =>
-    typeof s === "string" && /^\/[a-z0-9\-/]{0,80}$/i.test(s) ? s : undefined;
+/** Stałe, publiczne strony bez parametrów (ta sama lista co src/lib/chatSeite.ts we froncie) */
+const OEFFENTLICHE_SEITEN = new Set([
+    "/",
+    "/schulungen",
+    "/practical-course",
+    "/firmenschulung-berlin",
+    "/staplerschein-test",
+    "/verify",
+    "/agb",
+    "/impressum",
+    "/datenschutz",
+]);
+
+/**
+ * Tylko publiczna strona: stały adres z listy albo karta kursu /schulungen/<slug>.
+ * Każdy inny adres (np. /reset-password/<token>, /einladung/<token>, /verify/<numer>, /firma/<token>)
+ * jest odrzucany i nie trafia do promptu ani do dostawcy AI.
+ */
+export const normSeite = (s: unknown): string | undefined => {
+    if (typeof s !== "string" || s.length > 100) return undefined;
+    if (OEFFENTLICHE_SEITEN.has(s)) return s;
+    return /^\/schulungen\/[a-z0-9-]{1,80}$/.test(s) ? s : undefined;
+};
 
 function kontextText(kontext: Kontext, kurse: Kurs[], heute: string): string {
     const z = [`- Heute: ${datumDe(heute)} (Zeitzone Europe/Berlin)`, `- Sprache der Website: ${SPRACHNAME[normSprache(kontext.sprache)]}`];
     const seite = normSeite(kontext.seite);
-    if (seite) {
-        const slug = seite.match(/^\/schulungen\/([a-z0-9-]+)/i)?.[1];
-        const kurs = slug ? kurse.find((k) => k.slug === slug) : undefined;
+    const slug = seite?.match(/^\/schulungen\/([a-z0-9-]+)$/)?.[1];
+    const kurs = slug ? kurse.find((k) => k.slug === slug) : undefined;
+    // Karta kursu tylko ze slugiem istniejącego kursu; nieznany slug nie idzie do promptu
+    if (seite && (!slug || kurs)) {
         z.push(`- Der Besucher ist gerade auf der Seite ${seite}${kurs ? ` (Kurs: ${kurs.titel}). Fragen wie "dieser Kurs" oder "der nächste Termin" beziehen sich auf diesen Kurs.` : ""}`);
     }
     return z.join("\n");

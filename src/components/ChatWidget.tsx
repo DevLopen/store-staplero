@@ -10,6 +10,7 @@ import {
 } from "@/services/chatApi";
 import "@/styles/staplero/makieta.css";
 import "@/styles/staplero/chat.css";
+import { chatSeite } from "@/lib/chatSeite";
 
 interface Message {
     id: string;
@@ -205,7 +206,7 @@ const ChatWidget = () => {
                 }));
 
             // Wywołaj AI API
-            const aiResponse = await sendChatMessage(text, conversationHistory, { language, page: window.location.pathname });
+            const aiResponse = await sendChatMessage(text, conversationHistory, { language, page: chatSeite(window.location.pathname) });
 
             const assistantMessage: Message = {
                 id: (Date.now() + 1).toString(),

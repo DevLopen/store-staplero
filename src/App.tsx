@@ -10,6 +10,7 @@ import ScrollToTop from "@/components/ScrollToTop";
 import RobotsMeta from "@/components/RobotsMeta";
 import CookieBanner from "./components/CookieBanner";
 import { ConfirmProvider } from "./components/ConfirmDialog";
+import { czatUkryty } from "@/lib/chatSeite";
 
 // Importy stron: strona główna w głównym pliku, pozostałe ładowane dopiero przy wejściu na nie (mniej JS na pierwszym ekranie)
 import Index from "./pages/Index";
@@ -87,16 +88,15 @@ const AppContent = () => {
   const location = useLocation();
   const chatGotowy = usePoLadowaniu();
 
-  // Sprawdzamy, czy aktualna ścieżka powinna UKRYĆ czat.
-  // Czat znika na: /admin, /dashboard, /course
+  // Panel kursanta i admin: bez czatu i bez baneru cookies
   const isPanelArea =
       location.pathname.startsWith("/admin") ||
       location.pathname.startsWith("/dashboard") ||
       location.pathname.startsWith("/course") ||
       location.pathname.startsWith("/lernen");
 
-  // Na kasie czat zasłania formularz i dolny pasek z ceną (zwłaszcza na mobile)
-  const hideChat = isPanelArea || location.pathname === "/checkout" || location.pathname.startsWith("/firma/") || location.pathname === "/start";
+  // Czat znika w panelach, w kasie (zasłania pasek z ceną) i na każdej trasie z tokenem lub kodem w adresie
+  const hideChat = czatUkryty(location.pathname);
 
   return (
       <>
