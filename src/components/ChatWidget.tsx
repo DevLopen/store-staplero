@@ -11,6 +11,7 @@ import {
 import "@/styles/staplero/makieta.css";
 import "@/styles/staplero/chat.css";
 import { chatSeite } from "@/lib/chatSeite";
+import ChatText from "@/components/ChatText";
 
 interface Message {
     id: string;
@@ -18,40 +19,6 @@ interface Message {
     role: "user" | "assistant";
     timestamp: Date;
 }
-
-// Renders assistant text — converts [label](url) markdown into clickable links
-const renderMessage = (text: string): React.ReactNode => {
-    const LINK_RE = /\[([^\]]+)\]\(([^)]+)\)/g;
-    const nodes: React.ReactNode[] = [];
-    let last = 0;
-    let m: RegExpExecArray | null;
-    // eslint-disable-next-line no-cond-assign
-    while ((m = LINK_RE.exec(text)) !== null) {
-        if (m.index > last) nodes.push(text.slice(last, m.index));
-        const label = m[1];
-        const href  = m[2];
-        // Tylko linki strony, tel:, mailto: i https (backend też filtruje); inne zostają zwykłym tekstem
-        if (!/^(\/(?!\/)|#|tel:|mailto:|https:\/\/)/i.test(href)) {
-            nodes.push(m[0].slice(1, m[0].indexOf("](")));
-            last = m.index + m[0].length;
-            continue;
-        }
-        const isExternal = href.startsWith("http");
-        nodes.push(
-            <a
-                key={m.index}
-                href={href}
-                target={isExternal ? "_blank" : "_self"}
-                rel={isExternal ? "noopener noreferrer" : undefined}
-            >
-                {label}
-            </a>
-        );
-        last = m.index + m[0].length;
-    }
-    if (last < text.length) nodes.push(text.slice(last));
-    return nodes.length > 0 ? <>{nodes}</> : text;
-};
 
 // Proste ikony funkcjonalne (dymek rozmowy, zamknięcie, wysłanie, telefon, e-mail), bez gwiazdek i iskier
 const IconDymek = () => (
@@ -355,7 +322,7 @@ const ChatWidget = () => {
                                 {message.id === "welcome"
                                     ? tr(CHAT.willkommen)
                                     : message.role === "assistant"
-                                        ? renderMessage(message.content)
+                                        ? <ChatText text={message.content} poLinku={() => { if (istTelefon()) schliessen(); }} />
                                         : message.content}
                             </div>
                         ))}

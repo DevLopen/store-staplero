@@ -57,6 +57,24 @@
 .stp .sc-nachricht a{font-weight:600;color:var(--text);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
 .stp .sc-nachricht a:hover{color:#A84A00}
 .stp .sc-nachricht a:focus-visible{outline-color:var(--tinte)}
+/* Odpowiedź asystenta z prostym formatowaniem (ChatText.tsx): akapity, listy, pogrubienie, kursywa */
+.stp .sc-text{white-space:normal}
+.stp .sc-text p,.stp .sc-text li{white-space:pre-line}
+.stp .sc-text>:first-child{margin-top:0}
+.stp .sc-text>:last-child{margin-bottom:0}
+.stp .sc-text p{margin:0 0 .6em}
+.stp .sc-text ul,.stp .sc-text ol{margin:.2em 0 .6em;padding-left:1.25em}
+.stp .sc-text ul{list-style:none}
+.stp .sc-text ul>li{position:relative}
+.stp .sc-text ul>li::before{content:"";position:absolute;left:-.95em;top:.66em;width:.4em;height:2px;background:var(--tinte)}
+.stp .sc-text ol{list-style:decimal}
+.stp .sc-text ol>li::marker{font-weight:600;color:var(--tinte)}
+.stp .sc-text li{margin:0 0 .3em;padding-left:.1em}
+.stp .sc-text li:last-child{margin-bottom:0}
+.stp .sc-text li>p{margin:0}
+.stp .sc-text li>ul,.stp .sc-text li>ol{margin:.3em 0 0}
+.stp .sc-text strong{font-weight:650;color:var(--text)}
+.stp .sc-text em{font-style:italic}
 
 /* Szybkie pytania: zwykłe przyciski jak lista kursów w menu */
 .stp .sc-fragen{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
